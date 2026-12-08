@@ -269,10 +269,11 @@
       <div id="tab-slip" class="hidden space-y-3">
         <div id="print-area" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
           <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-3">
-            <div>
-              <h3 class="text-xs font-extrabold text-slate-900">RINCIAN GAJI (CUT-OFF 21–20)</h3>
-              <p class="text-[11px] text-slate-500">Periode: <strong id="slip-periode">-</strong></p>
-            </div>
+           <div>
+          <h3 class="text-xs font-extrabold text-slate-900">RINCIAN GAJI (CUT-OFF 21-20)</h3>
+          <p class="text-[11px] text-slate-500">Periode: <strong id="slip-periode">-</strong></p>
+          <p class="text-[11px] text-slate-700 font-bold mt-0.5"><span id="slip-nama">-</span> (<span id="slip-id">-</span>)</p>
+        </div>
             <button onclick="loadSlipGaji()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">↻ Refresh</button>
           </div>
 
@@ -1594,30 +1595,32 @@ function kembaliKeBeranda() {
     const rp = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
 
     async function loadSlipGaji(targetId = null) {
-      const idCek = targetId || currentUser.id;
-      showLoader("Memuat rincian gaji...");
-      try {
-        const res = await apiCall({ action: "get_slip", id: idCek });
-        hideLoader();
-        if (res.status !== "success") return alert(res.message);
-        const s = res.slip;
-      document.getElementById("slip-periode").innerText = s.periode || "-";
-      document.getElementById("slip-hadir").innerText = (s.hadir ?? s.jml_hadir ?? s.hari_hadir ?? 0) + " Hari";
-      document.getElementById("slip-lembur-hari").innerText = (s.lembur_shift ?? s.jml_lembur ?? s.shift_lembur ?? 0) + " Shift";
-      document.getElementById("slip-gapok").innerText = rp(s.gapok);
-      document.getElementById("slip-tjab").innerText = rp(s.tjab ?? s.tunj_jabatan);
-      document.getElementById("slip-tbpjs").innerText = rp(s.tbpjs ?? s.tunj_bpjs);
-      document.getElementById("slip-patroli").innerText = rp(s.patroli ?? s.uang_patroli);
-      document.getElementById("slip-lembur").innerText = "+ " + rp(s.lembur_rp ?? s.nominal_lembur);
-      document.getElementById("slip-tlain").innerText = "+ " + rp(s.tlain ?? s.tunj_lain);
-      document.getElementById("slip-pot-absen").innerText = "- " + rp(s.pot_absen ?? s.pot_alpa);
-      document.getElementById("slip-pot-kasbon").innerText = "- " + rp(s.pot_kasbon ?? s.potongan_kasbon);
-      document.getElementById("slip-thp").innerText = rp(s.thp ?? s.total_gaji);
-      } catch (e) {
-        hideLoader();
-        alert("Gagal memuat slip gaji.");
-      }
-    }
+  const idCek = targetId || currentUser.id;
+  showLoader("Memuat rincian gaji...");
+  try {
+    const res = await apiCall({ action: "get_slip", id: idCek });
+    hideLoader();
+    if (res.status !== "success") return alert(res.message);
+    const s = res.slip;
+    document.getElementById("slip-periode").innerText = s.periode || "-";
+    document.getElementById("slip-nama").innerText = s.nama || (idCek === currentUser.id ? currentUser.nama : idCek);
+    document.getElementById("slip-id").innerText = s.id || idCek;
+    document.getElementById("slip-hadir").innerText = (s.hadir ?? s.jml_hadir ?? s.hari_hadir ?? 0) + " Hari";
+    document.getElementById("slip-lembur-hari").innerText = (s.lembur_shift ?? s.jml_lembur ?? s.shift_lembur ?? 0) + " Shift";
+    document.getElementById("slip-gapok").innerText = rp(s.gapok);
+    document.getElementById("slip-tjab").innerText = rp(s.tjab ?? s.tunj_jabatan);
+    document.getElementById("slip-tbpjs").innerText = rp(s.tbpjs ?? s.tunj_bpjs);
+    document.getElementById("slip-patroli").innerText = rp(s.patroli ?? s.uang_patroli);
+    document.getElementById("slip-lembur").innerText = "+ " + rp(s.lembur_rp ?? s.nominal_lembur);
+    document.getElementById("slip-tlain").innerText = "+ " + rp(s.tlain ?? s.tunj_lain);
+    document.getElementById("slip-pot-absen").innerText = "- " + rp(s.pot_absen ?? s.pot_alpa);
+    document.getElementById("slip-pot-kasbon").innerText = "- " + rp(s.pot_kasbon ?? s.potongan_kasbon);
+    document.getElementById("slip-thp").innerText = rp(s.thp ?? s.total_gaji);
+  } catch (e) {
+    hideLoader();
+    alert("Gagal memuat slip gaji.");
+  }
+}
 
 async function loadAdminData() {
   const box = document.getElementById("admin-list");
