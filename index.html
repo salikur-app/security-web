@@ -800,7 +800,7 @@
       }
     }
 
-function switchTab(t) {
+function switchTab(t, skipLoadSlip = false) {
   const mainContainer = document.querySelector("#page-app > .p-4");
   ["absen", "jadwal", "ajuan", "slip", "admin", "akun"].forEach(k => {
     const elTab = document.getElementById("tab-" + k);
@@ -822,7 +822,7 @@ function switchTab(t) {
   if (targetNav) targetNav.classList.replace("text-slate-500", "text-emerald-600");
   if (t === "jadwal") loadJadwalKalender();
   if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
-  if (t === "slip") loadSlipGaji();
+  if (t === "slip" && !skipLoadSlip) loadSlipGaji();
   if (t === "admin") { loadMonitoringAbsen(); loadPengajuan(); loadAdminData(); }
   terapkanHakAksesKetua();
 }
@@ -1757,9 +1757,9 @@ async function simpanAbsenManualAdmin() {
 }
 
     function bukaSlipPersonil(idTarget) {
-      switchTab("slip");
-      loadSlipGaji(idTarget);
-    }
+  switchTab("slip", true);
+  loadSlipGaji(idTarget);
+}
 
     function bukaModalEdit(id, nama, tlain) {
       document.getElementById("edit-id-val").value = id;
