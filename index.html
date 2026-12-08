@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Security Marrakesh">
+  <title>Security De Marrakesh</title>
+  <link rel="icon" href="data:,">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: #f1f5f9; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 96px; }
+    .hidden { display: none !important; }
+    .min-h-screen { min-height: 100vh; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-around { justify-content: space-around; }
+    .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .w-full { width: 100%; }
+    .w-5 { width: 20px; } .h-5 { height: 20px; }
+    .w-16 { width: 64px; } .h-16 { height: 64px; }
+      .max-w-xs { max-width: 320px; } .max-w-sm { max-width: 480px; width: 100%; } .max-w-md { max-width: 100% !important; width: 100% !important; } @media (min-width: 768px) { .max-w-sm { max-width: 520px !important; } }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 2px; } .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-4 { margin-top: 16px; }
+    .mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+    .pt-1 { padding-top: 4px; } .pb-3 { padding-bottom: 12px; }
+    .p-2 { padding: 8px; } .p-2\.5 { padding: 10px; } .p-3 { padding: 12px; } .p-3\.5 { padding: 14px; } .p-4 { padding: 16px; } .p-5 { padding: 20px; } .p-6 { padding: 24px; }
+    .px-2 { padding-left: 8px; padding-right: 8px; } .px-2\.5 { padding-left: 10px; padding-right: 10px; } .px-3 { padding-left: 12px; padding-right: 12px; } .px-3\.5 { padding-left: 14px; padding-right: 14px; } .px-6 { padding-left: 24px; padding-right: 24px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; } .py-1\.5 { padding-top: 6px; padding-bottom: 6px; } .py-2 { padding-top: 8px; padding-bottom: 8px; } .py-2\.5 { padding-top: 10px; padding-bottom: 10px; } .py-3 { padding-top: 12px; padding-bottom: 12px; } .py-4 { padding-top: 16px; padding-bottom: 16px; }
+    .pr-10 { padding-right: 40px; } .pr-11 { padding-right: 44px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .rounded-lg { border-radius: 8px; } .rounded-xl { border-radius: 12px; } .rounded-2xl { border-radius: 16px; } .rounded-full { border-radius: 9999px; } .rounded-b-3xl { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+    .border { border: 1px solid #e2e8f0; } .border-b { border-bottom: 1px solid #e2e8f0; } .border-t { border-top: 1px solid #e2e8f0; }
+    .border-slate-200 { border-color: #e2e8f0; } .border-slate-300 { border-color: #cbd5e1; } .border-amber-200 { border-color: #fde68a; } .border-red-200 { border-color: #fecaca; }
+    .bg-white { background-color: #ffffff; } .bg-slate-50 { background-color: #f8fafc; } .bg-slate-100 { background-color: #f1f5f9; } .bg-slate-800 { background-color: #1e293b; } .bg-slate-900 { background-color: #0f172a; }
+    .bg-emerald-100 { background-color: #d1fae5; } .bg-emerald-600 { background-color: #059669; }
+    .bg-amber-100 { background-color: #fef3c7; } .bg-amber-500 { background-color: #f59e0b; }
+    .bg-rose-100 { background-color: #ffe4e6; } .bg-rose-600 { background-color: #e11d48; } .bg-red-50 { background-color: #fef2f2; }
+    .bg-black { background-color: #000000; }
+    .text-white { color: #ffffff; } .text-slate-400 { color: #94a3b8; } .text-slate-500 { color: #64748b; } .text-slate-600 { color: #475569; } .text-slate-700 { color: #334155; } .text-slate-800 { color: #1e293b; } .text-slate-900 { color: #0f172a; }
+    .text-emerald-400 { color: #34d399; } .text-emerald-600 { color: #059669; } .text-emerald-700 { color: #047857; }
+    .text-amber-700 { color: #b45309; } .text-amber-800 { color: #92400e; }
+    .text-rose-600 { color: #e11d48; } .text-rose-700 { color: #be123c; } .text-red-600 { color: #dc2626; } .text-red-700 { color: #b91c1c; } .text-blue-600 { color: #2563eb; }
+    .text-\[10px\] { font-size: 10px; } .text-\[11px\] { font-size: 11px; } .text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; } .text-lg { font-size: 18px; }
+    .font-normal { font-weight: 400; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; }
+    .uppercase { text-transform: uppercase; } .italic { font-style: italic; } .underline { text-decoration: underline; } .text-center { text-align: center; }
+    .shadow { box-shadow: 0 1px 3px rgba(0,0,0,0.1); } .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.05); } .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); } .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); } .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
+    .relative { position: relative; } .fixed { position: fixed; } .absolute { position: absolute; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; } .bottom-0 { bottom: 0; } .left-0 { left: 0; } .right-0 { right: 0; } .right-3 { right: 12px; } .top-1\/2 { top: 50%; }
+    .-translate-y-1\/2 { transform: translateY(-50%); }
+    .z-30 { z-index: 30; } .z-40 { z-index: 40; } .z-50 { z-index: 50; }
+    .object-contain { object-fit: contain; } .block { display: block; }
+    input, select, button { font-family: inherit; outline: none; }
+    button { cursor: pointer; border: none; background: transparent; }
+    button.bg-slate-900 { background-color: #0f172a; } button.bg-slate-800 { background-color: #1e293b; } button.bg-slate-100 { background-color: #f1f5f9; } button.bg-emerald-600 { background-color: #059669; } button.bg-amber-500 { background-color: #f59e0b; } button.bg-rose-600 { background-color: #e11d48; }
+    hr { border: 0; border-top: 1px solid #e2e8f0; margin: 8px 0; }
+    .animate-spin { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; left: 0; top: 0; width: 100%; background: white; padding: 16px; }
+    }
+  </style>
+  <style>
+  /* 1. Background Dashboard: Soft Emerald-Slate Mesh + Pola Titik Halus */
+  body {
+    background-color: #eef2f6 !important;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.16) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(15, 23, 42, 0.14) 0px, transparent 50%),
+      radial-gradient(#cbd5e1 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 20px 20px !important;
+    background-attachment: fixed !important;
+  }
+
+  /* 2. Halaman Login: Latar Gelap Command Center + Kartu Login Besar & Proporsional di PC */
+  body > div:first-of-type:not(.hidden) {
+    transition: all 0.25s ease;
+  }
+  #view-login, #page-login, #login-view, #login-screen, #login-box {
+    background: linear-gradient(135deg, #064e3b 0%, #0f172a 55%, #020617 100%) !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 24px !important;
+  }
+  #view-login.hidden, #page-login.hidden, #login-view.hidden, #login-screen.hidden, #login-box.hidden {
+    display: none !important;
+  }
+  #view-login > div, #page-login > div, #login-view > div, #login-screen > div, #login-box > div {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55) !important;
+    padding: 32px !important;
+    width: 100% !important;
+    max-width: 480px !important;
+  }
+</style>
+
+</head>
+
+  <div id="loader" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center">
+    <div class="bg-white px-6 py-4 rounded-2xl shadow-lg flex items-center gap-3">
+      <div class="w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+      <span id="loader-text" class="text-xs font-semibold text-slate-700">Memproses...</span>
+    </div>
+  </div>
+
+  <div id="page-login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-md p-6 border border-slate-200">
+           <div class="flex justify-center items-center gap-4 mb-4">
+        <img id="img-logo-kiri" src="https://drive.google.com/thumbnail?id=1UDBMNLBMtGfOnqedx1FXr6UAZIRXHmO9&sz=w400" alt="Logo Forum RT" class="w-16 h-16 object-contain">
+        <img id="img-logo-kanan" src="https://drive.google.com/thumbnail?id=1FgCyOYMZO0i2Y5J3Nep3hNRbcFHgWeu1&sz=w400" alt="Logo Security" class="w-16 h-16 object-contain">
+      </div>
+      <div class="text-center mb-5">
+        <h1 class="text-lg font-extrabold text-slate-900">SECURITY DE MARRAKESH</h1>
+        <p class="text-xs text-slate-500">Sistem Absensi, Pengajuan & Penggajian</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ID Personil</label>
+          <input type="text" id="login-id" placeholder="Contoh: FRM-01 / DMS24-..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm uppercase focus:outline-none focus:border-emerald-600">
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-semibold text-slate-600">PIN Akses</label>
+            <button type="button" onclick="lupaPinEmail()" class="text-[11px] font-semibold text-emerald-600 hover:underline">Lupa PIN?</button>
+          </div>
+          <div class="relative">
+            <input type="password" id="login-pin" inputmode="numeric" placeholder="Masukkan PIN" class="w-full px-3.5 py-2.5 pr-11 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-emerald-600">
+            <button type="button" onclick="toggleLihatPin('login-pin', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-base select-none">👁️</button>
+          </div>
+          <p id="login-error-box" class="hidden text-xs text-red-600 font-semibold mt-2 bg-red-50 border border-red-200 p-2.5 rounded-xl">
+            PIN salah! <button type="button" onclick="lupaPinEmail()" class="underline font-bold text-red-700">Klik di sini untuk kirim PIN baru ke WhatsApp Anda.</button>
+          </p>
+        </div>
+        <button onclick="doLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-sm transition">MASUK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-app" class="hidden max-w-md md:max-w-4xl">
+    <div class="bg-slate-900 text-white p-5 rounded-b-3xl shadow">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <p class="text-[11px] text-emerald-400 font-semibold" id="prof-jabatan">-</p>
+          <h2 class="text-base font-bold" id="prof-nama">-</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">ID: <span id="prof-id">-</span> • <span id="prof-bank">-</span></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="kembaliKeBeranda()" style="background-color: #059669; color: #ffffff; border: 1px solid #34d399; padding: 7px 12px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;">🏠 Beranda</button>
+          <button onclick="doLogout()" style="background-color: #e11d48; color: #ffffff; border: 1px solid #fb7185; padding: 7px 14px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;">Keluar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4">
+      <div id="tab-absen" class="space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-xs font-bold text-slate-500 uppercase mb-3">1. Lokasi GPS Pos</h3>
+          <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span id="gps-status" class="text-xs text-slate-600">Belum cek lokasi</span>
+            <button onclick="cekGPS()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">📍 Cek GPS</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-xs font-bold text-slate-500 uppercase mb-3">2. Foto Selfie Live</h3>
+          <video id="video-cam" autoplay playsinline class="hidden w-full rounded-xl bg-black mb-2"></video>
+          <img id="foto-preview" class="hidden w-full rounded-xl mb-2 border">
+          <canvas id="canvas-cam" class="hidden"></canvas>
+          <div class="flex gap-2">
+            <button onclick="bukaKamera()" class="flex-1 bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl">📷 Buka Kamera</button>
+            <button onclick="ambilFoto()" id="btn-jepret" class="hidden flex-1 bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl">📸 Ambil Foto</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-xs font-bold text-slate-500 uppercase">3. Data Kehadiran</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Shift</label>
+            <select id="absen-shift" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+              <option value="Shift Pagi (08.00 - 20.00)">Shift Pagi (08.00 - 20.00)</option>
+              <option value="Shift Malam (20.00 - 08.00)">Shift Malam (20.00 - 08.00)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kehadiran</label>
+            <select id="absen-status" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+              <option value="Hadir Reguler">Hadir Reguler</option>
+              <option value="Lembur Back-up">Lembur Back-up</option>
+            </select>
+          </div>
+          <button onclick="kirimAbsen()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs shadow">✅ KIRIM ABSENSI SEKARANG</button>
+        </div>
+      </div>
+      <div id="tab-ajuan" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-xs font-bold text-slate-800 uppercase">Form Pengajuan Personil</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pengajuan</label>
+            <select id="ajuan-jenis" onchange="ubahFormAjuan()" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+              <option value="Kasbon">Kasbon (Maks Rp 500.000 — Potong 1x)</option>
+              <option value="Soft Loan">Soft Loan (Pinjaman Lunak — Cicilan Bulanan Rp 500.000)</option>
+              <option value="Cuti">Cuti Tahunan (Maks H-3 — Tetap Dibayar)</option>
+              <option value="Cuti Mendadak (CM)">Cuti Mendadak / CM (Hanya Hari-H — Potong Upah)</option>
+              <option value="Sakit (SKD)">Sakit dengan Surat Dokter / SKD (Tetap Dibayar)</option>
+              <option value="Sakit (Non-SKD)">Sakit Tanpa SKD (Potong Gapok ÷ Hari Kerja)</option>
+              <option value="Izin">Izin Tidak Masuk (Hanya Hari-H — Potong Upah)</option>
+              <option value="Dispensasi Pekerja Menikah">Dispensasi Pekerja Menikah (3 Hari — Dibayar)</option>
+              <option value="Dispensasi Istri Melahirkan">Dispensasi Istri Melahirkan (3 Hari — Dibayar)</option>
+              <option value="Dispensasi Khitanan Anak">Dispensasi Khitanan Anak (2 Hari — Dibayar)</option>
+              <option value="Dispensasi Nikahan Anak">Dispensasi Nikahan Anak (2 Hari — Dibayar)</option>
+              <option value="Dispensasi Duka Cita (Keluarga Inti)">Dispensasi Duka Cita Keluarga Inti (2 Hari — Dibayar)</option>
+              <option value="Dispensasi Duka Cita (Serumah)">Dispensasi Duka Cita Serumah (1 Hari — Dibayar)</option>
+              <option value="Dispensasi Istri/Anak Rawat Inap">Dispensasi Istri / Anak Dirawat Inap (Sesuai Surat RS — Dibayar)</option>
+            </select>
+          </div>
+          <div>
+            <label id="label-nominal-hari" class="block text-xs font-semibold text-slate-600 mb-1">Nominal / Jumlah Hari</label>
+            <input type="number" id="ajuan-nominal-hari" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+            <p id="info-kalkulasi-ajuan" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
+          </div>
+          <div id="box-rentang-tgl" class="grid grid-cols-2 gap-2">
+            <div>
+              <label id="label-tgl-mulai" class="block text-xs font-semibold text-slate-600 mb-1">Dari Tanggal</label>
+              <input type="date" id="ajuan-tgl" onchange="hitungHariRentang()" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+            </div>
+            <div id="col-tgl-sampai">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
+              <input type="date" id="ajuan-tgl-sampai" onchange="hitungHariRentang()" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan / Alasan (Wajib)</label>
+            <input type="text" id="ajuan-ket" placeholder="Tulis alasan singkat..." class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+          </div>
+          <div id="box-upload-skd" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Foto Surat Dokter (SKD) / Bukti RS</label>
+            <input type="file" id="ajuan-file" accept="image/*" onchange="bacaFileAjuan(this)" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50">
+            <p id="status-file-ajuan" class="text-[11px] font-semibold mt-1 text-slate-500"></p>
+          </div>
+          <button onclick="kirimPengajuan()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs shadow">📤 KIRIM PENGAJUAN</button>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs font-bold text-slate-800">Riwayat Pengajuan Saya</h3>
+            <button onclick="loadPengajuan()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
+          </div>
+          <div id="list-ajuan-user" class="space-y-2 text-xs text-slate-600">Memuat riwayat...</div>
+        </div>
+      </div>
+
+      <div id="tab-slip" class="hidden space-y-3">
+        <div id="print-area" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-3">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900">RINCIAN GAJI (CUT-OFF 21–20)</h3>
+              <p class="text-[11px] text-slate-500">Periode: <strong id="slip-periode">-</strong></p>
+            </div>
+            <button onclick="loadSlipGaji()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">↻ Refresh</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 mb-3 text-center">
+            <div>
+              <p class="text-[10px] text-slate-500">Hadir / Cuti Sah</p>
+              <p class="text-xs font-extrabold text-slate-900" id="slip-hadir">0 Hari</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-500">Lembur Back-up</p>
+              <p class="text-xs font-extrabold text-emerald-600" id="slip-lembur-hari">0 Shift</p>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-slate-600">Gaji Pokok</span><span class="font-semibold" id="slip-gapok">Rp 0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Tunjangan Jabatan</span><span class="font-semibold" id="slip-tjab">Rp 0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Tunjangan BPJS</span><span class="font-semibold" id="slip-tbpjs">Rp 0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Uang Patroli</span><span class="font-semibold" id="slip-patroli">Rp 0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Lembur</span><span class="font-semibold text-emerald-600" id="slip-lembur">+ Rp 0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600">Tunjangan Lain / Bonus</span><span class="font-semibold text-emerald-600" id="slip-tlain">+ Rp 0</span></div>
+            <hr class="border-slate-200">
+            <div class="flex justify-between text-rose-600"><span>Potongan Tidak Masuk</span><span id="slip-pot-absen">- Rp 0</span></div>
+            <div class="flex justify-between text-rose-600"><span>Potongan Kasbon / Soft Loan</span><span id="slip-pot-kasbon">- Rp 0</span></div>
+          </div>
+
+          <div class="mt-4 bg-emerald-600 text-white p-3.5 rounded-xl flex justify-between items-center">
+            <span class="text-xs font-bold">TOTAL DITERIMA</span>
+            <span class="text-base font-extrabold" id="slip-thp">Rp 0</span>
+          </div>
+        </div>
+        <button onclick="window.print()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl text-xs shadow">📄 CETAK / SIMPAN SLIP GAJI (PDF)</button>
+      </div>
+
+            <div id="tab-admin" class="hidden space-y-3">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-300 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-xs font-extrabold text-emerald-900 uppercase">📊 Monitoring Absensi Harian</h3>
+            <div class="flex items-center gap-1.5">
+              <input type="date" id="mon-absen-tgl" onchange="loadMonitoringAbsen()" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs bg-white">
+              <button onclick="loadMonitoringAbsen()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">↻ Cek</button>
+            </div>
+          </div>
+          <div id="mon-absen-ringkasan" class="grid grid-cols-4 gap-1.5 text-center text-[11px]"></div>
+          <div id="mon-absen-detail" class="space-y-2 text-xs">Memuat data kehadiran...</div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-2">
+            <h3 id="judul-box-approval" class="text-xs font-bold text-amber-700 uppercase">⏳ Persetujuan Kasbon / Cuti / Izin</h3>
+            <button onclick="loadPengajuan()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
+          </div>
+                  <div id="box-saklar-softloan" class="hidden mb-3 p-3 rounded-xl border border-indigo-200 bg-indigo-50 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-indigo-900">🎛️ Pengaturan Fitur Soft Loan</p>
+            <p id="lbl-status-softloan" class="text-[11px] text-indigo-700">Status: NONAKTIF (OFF)</p>
+          </div>
+          <button id="btn-toggle-softloan" onclick="toggleSoftLoanAdmin()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-600 text-white shadow-sm">
+            Aktifkan (ON)
+          </button>
+        </div>
+
+          <div id="admin-ajuan-list" class="space-y-2 text-xs text-slate-600">Memuat...</div>
+        </div>
+                      <!-- KOREKSI / INPUT ABSENSI MANUAL ADMIN -->
+        <div id="box-admin-absen-manual" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">🗓️ Input / Koreksi Absensi Manual</h3>
+            <button type="button" onclick="toggleModeAbsenManual()" id="btn-mode-absen" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">⚡ Mode Massal</button>
+          </div>
+          <p class="text-[11px] text-slate-500">Pilih tanggal, lalu input satuan atau centang banyak anggota sekaligus (anti salah ketik).</p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Dari Tanggal</label>
+              <input type="date" id="adm-abs-tgl" onchange="document.getElementById('adm-abs-tgl-akhir').value = this.value" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Sampai Tanggal</label>
+              <input type="date" id="adm-abs-tgl-akhir" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Shift</label>
+                           <select id="adm-abs-shift" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="Pagi">Shift Pagi</option>
+                <option value="Malam">Shift Malam</option>
+                <option value="Pagi + Lembur Malam (24 Jam)">Shift Pagi + Lembur Malam (24 Jam)</option>
+                <option value="Malam + Lembur Pagi (24 Jam)">Shift Malam + Lembur Pagi (24 Jam)</option>
+                <option value="-">Libur / Off (-)</option>
+              </select>
+
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Status Kehadiran</label>
+              <select id="adm-abs-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="Hadir">✅ Hadir (Normal)</option>
+                <option value="Lembur">⚡ Lembur Back-up</option>
+                <option value="Hadir + Lembur">🔥 Hadir + Lembur (24 Jam)</option>
+                <option value="Cuti">🏖️ Cuti Resmi</option>
+                <option value="Sakit SKD">🏥 Sakit (SKD)</option>
+                <option value="Dispensasi">📜 Dispensasi</option>
+                <option value="Tukar Jaga">🔄 Tukar Jaga (Potong Upah)</option>
+                <option value="Off">🛌 Off / Libur</option>
+                <option value="Sakit Non SKD">🤒 Sakit (Non SKD)</option>
+                <option value="Izin">📝 Izin Pribadi</option>
+                <option value="Alpa">❌ Alpa</option>
+                <option value="HAPUS">🗑️ Hapus Data</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- MODE SATUAN -->
+          <div id="box-abs-satuan">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Pilih Personil (Satuan)</label>
+            <select id="adm-abs-user" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+          </div>
+
+          <!-- MODE MASSAL (CENTANG BANYAK) -->
+          <div id="box-abs-massal" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-[11px] font-bold text-slate-600">Centang Personil yang Masuk:</label>
+              <button type="button" onclick="centangSemuaAbsen()" class="text-[11px] font-bold text-blue-600 underline">Pilih / Batal Semua</button>
+            </div>
+            <div id="adm-abs-checklist" class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-2 bg-slate-50 space-y-1 text-xs"></div>
+          </div>
+
+          <button onclick="simpanAbsenManualAdmin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs">💾 Simpan Absensi Manual</button>
+        </div>
+
+
+
+        <div id="box-admin-rekap-gaji" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h3 class="text-xs font-bold text-slate-800">Rekap Gaji Seluruh Personil</h3>
+              <p class="text-[11px] text-slate-500">Periode Aktif: <strong id="prof-periode">-</strong></p>
+            </div>
+            <button onclick="loadAdminData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">↻ Refresh</button>
+          </div>
+          <div id="admin-list" class="space-y-2 text-xs">Memuat data personil...</div>
+        </div>
+      </div>
+
+      <div id="tab-akun" class="hidden space-y-3">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-xs font-bold text-slate-800 uppercase">Keamanan Akun & Ganti PIN</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Lama</label>
+            <div class="relative">
+              <input type="password" id="pin-lama" inputmode="numeric" class="w-full p-2.5 pr-10 border border-slate-300 rounded-xl text-xs">
+              <button type="button" onclick="toggleLihatPin('pin-lama', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">👁️</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Baru (4–6 Digit Angka)</label>
+            <div class="relative">
+              <input type="password" id="pin-baru" inputmode="numeric" class="w-full p-2.5 pr-10 border border-slate-300 rounded-xl text-xs">
+              <button type="button" onclick="toggleLihatPin('pin-baru', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">👁️</button>
+            </div>
+          </div>
+          <button onclick="gantiPin()" style="background-color:#0f172a !important; color:#ffffff !important;" class="w-full font-bold py-3 rounded-xl text-xs">SIMPAN PIN BARU</button>
+        </div>
+      </div>
+
+      <!-- TAB JADWAL KERJA GRUP A, B, C & HARI LIBUR -->
+  <div id="tab-jadwal" class="hidden space-y-4 pb-24">
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+      <h2 class="text-sm font-extrabold text-slate-900">📅 Jadwal Regu Security De Marrakesh</h2>
+      <p class="text-[11px] text-slate-500">Siklus tetap 4 hari kerja (2 Pagi, 2 Malam) & 2 hari libur sejak 21 Nov 2026.</p>
+      <div class="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+        <div class="p-2 rounded-xl bg-blue-50 border border-blue-200">
+          <p class="font-extrabold text-blue-900">GROUP A</p>
+          <p id="list-anggota-A" class="text-blue-700 leading-tight mt-0.5">Supriatna, Wawan, Dandi, Raditya</p>
+        </div>
+        <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+          <p class="font-extrabold text-emerald-900">GROUP B</p>
+          <p id="list-anggota-B" class="text-emerald-700 leading-tight mt-0.5">Hadi, Atep, Dadan, Rendra</p>
+        </div>
+        <div class="p-2 rounded-xl bg-purple-50 border border-purple-200">
+          <p class="font-extrabold text-purple-900">GROUP C</p>
+          <p id="list-anggota-C" class="text-purple-700 leading-tight mt-0.5">Ijang, Agus, Rama, Dani</p>
+        </div>
+      </div>
+
+
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-extrabold text-slate-800">Pilih Bulan Jadwal:</label>
+        <input type="month" id="jadwal-bulan" onchange="loadJadwalKalender()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold">
+      </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs text-center border-collapse">
+          <thead class="bg-slate-900 text-white text-[11px]">
+            <tr>
+              <th class="py-2 px-2 text-left">Tanggal</th>
+              <th class="py-2 px-1">Grup A</th>
+              <th class="py-2 px-1">Grup B</th>
+              <th class="py-2 px-1">Grup C</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-jadwal-body" class="divide-y divide-slate-200 bg-white">
+            <tr><td colspan="4" class="py-4 text-slate-400">Memuat jadwal...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="panel-admin-jadwal" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-300 space-y-3">
+        <h3 class="text-xs font-extrabold text-amber-900 uppercase">✏️ Revisi / Tukar Jadwal Manual (Admin)</h3>
+        <div class="grid grid-cols-3 gap-2">
+          <input type="date" id="rev-jad-tgl" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+          <select id="rev-jad-grup" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="A">Group A</option>
+            <option value="B">Group B</option>
+            <option value="C">Group C</option>
+          </select>
+          <select id="rev-jad-shift" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="Pagi">Shift Pagi</option>
+            <option value="Malam">Shift Malam</option>
+            <option value="Libur">Libur</option>
+            <option value="DEFAULT">♻️ Reset Otomatis</option>
+          </select>
+        </div>
+        <input type="text" id="rev-jad-ket" placeholder="Catatan revisi (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+        <button onclick="simpanRevisiJadwal()" style="background-color:#d97706 !important; color:#ffffff !important;" class="w-full font-bold py-2.5 rounded-xl text-xs shadow-sm">💾 Simpan Perubahan Jadwal</button>
+      </div>
+      
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-300 space-y-3">
+        <h3 class="text-xs font-extrabold text-blue-900 uppercase">🔄 Rolling Personil Antar Grup (A / B / C)</h3>
+        <p class="text-[11px] text-slate-500">Pindahkan anggota dari satu regu ke regu lainnya (jadwal siklus regu tetap berjalan otomatis).</p>
+        <div class="grid grid-cols-3 gap-2">
+          <select id="roll-nama" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="">-- Pilih Personil --</option>
+          </select>
+          <select id="roll-grup" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+            <option value="A">Pindah ke Group A</option>
+            <option value="B">Pindah ke Group B</option>
+            <option value="C">Pindah ke Group C</option>
+          </select>
+          <input type="date" id="roll-tgl" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+        </div>
+        <input type="text" id="roll-ket" placeholder="Catatan rolling (misal: Tukar posisi / penyegaran regu)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+        <button onclick="simpanRollingAnggota()" style="background-color:#2563eb !important; color:#ffffff !important;" class="w-full font-bold py-2.5 rounded-xl text-xs shadow-sm">🔄 Simpan Rolling Personil</button>
+      </div>
+
+            <div id="card-penentuan-hari-libur" class="bg-white p-4 rounded-2xl shadow-sm border border-rose-300 space-y-3">
+        <h3 class="text-xs font-extrabold text-rose-900 uppercase">🚩 Penentuan Hari Libur Nasional / Hari Besar</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="date" id="lib-tgl" class="px-3 py-2 rounded-xl border border-slate-300 text-xs">
+          <input type="number" id="lib-insentif" placeholder="Insentif Lembur (Rp, opsional)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs">
+        </div>
+        <input type="text" id="lib-nama" placeholder="Nama Hari Libur (misal: Hari Raya Natal / Tahun Baru)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+        <button onclick="simpanHariLibur()" style="background-color:#e11d48 !important; color:#ffffff !important;" class="w-full font-bold py-2.5 rounded-xl text-xs shadow-sm">➕ Tambahkan Hari Libur</button>
+
+        <div id="daftar-hari-libur" class="space-y-1.5 pt-1 text-xs"></div>
+      </div>
+    </div>
+  </div>
+    </div>
+
+  <div id="nav-bar-bawah" style="position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; width:100% !important; background:#ffffff !important; border-top:1px solid #cbd5e1 !important; z-index:2147483647 !important; box-shadow:0 -4px 12px rgba(0,0,0,0.08); padding-bottom:env(safe-area-inset-bottom);">
+    <table style="width:100%; max-width:56rem; margin:0 auto; border-collapse:collapse; text-align:center;">
+      <tr>
+        <td style="padding:8px 0;"><button onclick="switchTab('absen')" id="nav-absen" class="text-emerald-600 text-[11px] font-bold">📍<br>Absen</button></td>
+        <td style="padding:8px 0;"><button onclick="switchTab('jadwal')" id="nav-jadwal" class="text-slate-500 text-[11px] font-bold">📅<br>Jadwal</button></td>
+        <td style="padding:8px 0;"><button onclick="switchTab('ajuan')" id="nav-ajuan" class="text-slate-500 text-[11px] font-bold">📝<br>Ajuan</button></td>
+        <td style="padding:8px 0;"><button onclick="switchTab('slip')" id="nav-slip" class="text-slate-500 text-[11px] font-bold">💵<br>Slip Gaji</button></td>
+        <td style="padding:8px 0;"><button onclick="switchTab('admin')" id="nav-admin" class="hidden text-slate-500 text-[11px] font-bold">⚙️<br>Admin</button></td>
+        <td style="padding:8px 0;"><button onclick="switchTab('akun')" id="nav-akun" class="text-slate-500 text-[11px] font-bold">🔑<br>PIN</button></td>
+      </tr>
+    </table>
+  </div>
+
+
+
+  </div>
+
+  <div id="modal-edit" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3 shadow-xl">
+      <h3 class="text-sm font-bold text-slate-900">Edit Bonus / Tunjangan Lain</h3>
+      <p class="text-xs text-slate-500" id="edit-nama-label">-</p>
+      <input type="hidden" id="edit-id-val">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Tunjangan Lain / Bonus (Rp)</label>
+        <input type="number" id="edit-tlain-val" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="tutupModalEdit()" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Batal</button>
+        <button onclick="simpanEditAdmin()" class="flex-1 bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">Simpan</button>
+      </div>
+    </div>
+  </div>
+  <script>
+        const API_URL = window.location.origin + "/api";
+    let currentUser = null;
+    let userLat = null, userLng = null;
+    let fotoBase64 = null, lampiranAjuanBase64 = null;
+    let streamCam = null;
+    let maksKasbonAktif = 500000;
+    let cicilanSoftLoanAktif = 500000;
+
+    function showLoader(txt = "Memproses...") {
+      document.getElementById("loader-text").innerText = txt;
+      document.getElementById("loader").classList.remove("hidden");
+    }
+    function hideLoader() {
+      document.getElementById("loader").classList.add("hidden");
+    }
+
+    function apiCall(payload) {
+      return new Promise((resolve, reject) => {
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler((res) => resolve(res))
+            .withFailureHandler((err) => reject(err))
+            .prosesApiDariClient(payload);
+        } else {
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+
+            .then((r) => r.json())
+            .then((d) => resolve(d))
+            .catch((e) => reject(e));
+        }
+      });
+    }
+
+    function terapkanHakAksesKetua() {
+      if (!currentUser) return;
+      const myId = String(currentUser.id || "").trim().toUpperCase();
+      const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
+      const myNama = String(currentUser.nama || "").trim().toUpperCase();
+      const myRole = String(currentUser.role || "").trim().toUpperCase();
+
+      const isChief = (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO"));
+      const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
+      const isAdmin = (myRole === "ADMIN" || isChief || isKetua);
+
+      const boxAbs = document.getElementById("box-admin-absen-manual");
+      const boxGaji = document.getElementById("box-admin-rekap-gaji");
+      const panelJad = document.getElementById("panel-admin-jadwal");
+
+      if (boxAbs) boxAbs.classList.toggle("hidden", isKetua || isChief);
+      if (boxGaji) boxGaji.classList.toggle("hidden", isKetua || isChief);
+      if (panelJad) panelJad.classList.toggle("hidden", !isAdmin || isKetua);
+      const cardLibur = document.getElementById("card-penentuan-hari-libur");
+      if (cardLibur) cardLibur.classList.toggle("hidden", isChief);
+
+      // Sembunyikan Absen & Ajuan untuk Ketua & Chief; Slip Gaji tetap tampil untuk Chief & Anggota
+      ["absen", "ajuan"].forEach(function(k) {
+        const navBtn = document.getElementById("nav-" + k);
+        if (navBtn) {
+          navBtn.classList.toggle("hidden", isKetua || isChief);
+          if (navBtn.parentElement) navBtn.parentElement.style.display = (isKetua || isChief) ? "none" : "";
+        }
+      });
+
+      const navSlip = document.getElementById("nav-slip");
+      if (navSlip) {
+        navSlip.classList.toggle("hidden", isKetua);
+        if (navSlip.parentElement) navSlip.parentElement.style.display = isKetua ? "none" : "";
+      }
+
+      // Sembunyikan tombol hijau "Beranda" (absensi) di header atas khusus untuk Ketua & Chief
+      document.querySelectorAll("header button, #app-header button").forEach(function(b) {
+        if (String(b.textContent || "").includes("Beranda")) {
+          b.style.display = (isKetua || isChief) ? "none" : "";
+        }
+      });
+
+      // Tab Admin/Approval muncul untuk Bendahara, Ketua, dan Chief
+      const navAdm = document.getElementById("nav-admin");
+      if (navAdm) {
+        navAdm.classList.toggle("hidden", !isAdmin);
+        if (navAdm.parentElement) navAdm.parentElement.style.display = isAdmin ? "" : "none";
+        if (isAdmin && (isKetua || isChief)) navAdm.innerHTML = "✅<br>Approval";
+        else if (isAdmin) navAdm.innerHTML = "⚙️<br>Admin";
+      }
+
+      // Pastikan Jadwal & PIN selalu muncul untuk semua user
+      ["jadwal", "akun"].forEach(function(k) {
+        const navBtn = document.getElementById("nav-" + k);
+        if (navBtn) {
+          navBtn.classList.remove("hidden");
+          if (navBtn.parentElement) navBtn.parentElement.style.display = "";
+        }
+      });
+
+      // Sesuaikan judul kotak persetujuan
+      const judulApp = document.getElementById("judul-box-approval");
+      if (judulApp) {
+        if (isChief) judulApp.innerText = "⏳ Persetujuan Level 1 (Cuti / Izin / Dispensasi)";
+        else if (isKetua) judulApp.innerText = "⏳ Persetujuan Ketua (Soft Loan & Final Cuti/Izin)";
+        else judulApp.innerText = "⏳ Persetujuan Kasbon / Soft Loan / Cuti / Izin";
+      }
+            // Sembunyikan tombol hijau "Beranda" di header atas khusus Ketua & Chief
+      document.querySelectorAll("button").forEach(function(b) {
+        if (String(b.innerText || "").includes("Beranda")) {
+          b.style.display = (isKetua || isChief) ? "none" : "";
+        }
+      });
+
+      // Saat Chief atau Ketua baru login, langsung buka halaman Approval (admin) tanpa Form Pengajuan
+      if ((isChief || isKetua) && !window._sudahAutoTab) {
+        window._sudahAutoTab = true;
+        if (typeof switchTab === "function") switchTab("admin");
+        else if (typeof showPage === "function") showPage("page-admin");
+      }
+    }
+
+    function toggleLihatPin(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.innerText = "🙈";
+      } else {
+        inp.type = "password";
+        btn.innerText = "👁️";
+      }
+    }
+
+    async function lupaPinEmail() {
+      const idVal = document.getElementById("login-id").value.trim().toUpperCase();
+      if (!idVal) {
+        alert("Ketik ID Personil Anda terlebih dahulu di kolom atas (contoh: DMS24-0887008), lalu klik Lupa PIN!");
+        document.getElementById("login-id").focus();
+        return;
+      }
+      if (!confirm("Kirim PIN akses baru untuk ID " + idVal + " ke WhatsApp yang terdaftar?")) return;
+      showLoader("Mengirim PIN baru ke WhatsApp...");
+      try {
+        const res = await apiCall({ action: "reset_pin_email", id: idVal });
+        hideLoader();
+        if (res.status === "success") {
+          alert(res.message);
+        } else {
+          const waAdmin = "6281220818101";
+          const teksWa = encodeURIComponent("Halo Admin, saya lupa PIN akses aplikasi Security De Marrakesh.\nID Personil: " + idVal + "\nMohon bantu reset PIN saya. Terima kasih.");
+          if (confirm(res.message + "\n\nKlik OK untuk langsung chat WhatsApp Admin agar PIN segera di-reset.")) {
+            window.open("https://wa.me" + waAdmin + "?text=" + teksWa, "_blank");
+          }
+        }
+      } catch (e) {
+        hideLoader();
+        alert("Gagal terhubung ke server. Periksa koneksi internet Anda.");
+      }
+    }
+
+
+    async function doLogin() {
+      const id = document.getElementById("login-id").value.trim().toUpperCase();
+      const pin = document.getElementById("login-pin").value.trim();
+      const errBox = document.getElementById("login-error-box");
+      if (errBox) errBox.classList.add("hidden");
+      if (!id || !pin) return alert("Masukkan ID Personil dan PIN!");
+
+      showLoader("Memeriksa akun...");
+      try {
+        const res = await apiCall({ action: "login", id: id, pin: pin });
+        hideLoader();
+        if (res.status !== "success") {
+          if (errBox) errBox.classList.remove("hidden");
+          return alert(res.message);
+        }
+        currentUser = res.user;
+        localStorage.setItem("sec_user", JSON.stringify(currentUser));
+        tampilkanDashboard();
+      } catch (e) {
+        hideLoader();
+        alert("Gagal login. Periksa koneksi internet.");
+      }
+    }
+
+    function doLogout() {
+      localStorage.removeItem("sec_user");
+      currentUser = null;
+      if (streamCam) streamCam.getTracks().forEach(t => t.stop());
+      document.getElementById("page-app").classList.add("hidden");
+      document.getElementById("page-login").classList.remove("hidden");
+      const nb = document.getElementById("nav-bar-bawah"); if (nb) nb.classList.add("hidden");
+    }
+
+    function tampilkanDashboard() {
+      document.getElementById("page-login").classList.add("hidden");
+      document.getElementById("page-app").classList.remove("hidden");
+      document.getElementById("prof-jabatan").innerText = currentUser.jabatan;
+      document.getElementById("prof-nama").innerText = currentUser.nama;
+      document.getElementById("prof-id").innerText = currentUser.id;
+      const namaBank = currentUser.bank || currentUser.nama_bank || "";
+      const noRek = currentUser.rekening || currentUser.no_rek || currentUser.rek || "";
+      document.getElementById("prof-bank").innerText = [namaBank, noRek].filter(Boolean).join(" • ");
+
+
+      const isAdmin = String(currentUser.role || "").toUpperCase() === "ADMIN";
+      const statusApp = String(currentUser.status_app || "SHIFT").toUpperCase();
+      const noAbsen = (statusApp === "FLAT_NO_ABSEN");
+      const navBar = document.getElementById("nav-bar-bawah");
+      if (navBar) {
+        document.body.appendChild(navBar);
+        navBar.classList.remove("hidden");
+      }
+      document.getElementById("nav-admin").classList.toggle("hidden", !isAdmin);
+      document.getElementById("nav-absen").classList.toggle("hidden", noAbsen);
+
+      if (noAbsen) {
+        switchTab(isAdmin ? "admin" : "ajuan");
+      } else {
+        switchTab("absen");
+      }
+      terapkanHakAksesKetua();
+      const isKetuaLogin = (String(currentUser.id || "").trim().toUpperCase() === "FRM-01" || String(currentUser.jabatan || "").trim().toUpperCase().includes("KETUA"));
+      if (isKetuaLogin) {
+        switchTab("admin");
+      }
+    }
+
+function switchTab(t) {
+  const mainContainer = document.querySelector("#page-app > .p-4");
+  ["absen", "jadwal", "ajuan", "slip", "admin", "akun"].forEach(k => {
+    const elTab = document.getElementById("tab-" + k);
+    const elNav = document.getElementById("nav-" + k);
+    if (elTab) {
+      if (mainContainer && elTab.parentElement !== mainContainer) {
+        mainContainer.appendChild(elTab);
+      }
+      elTab.classList.add("hidden");
+    }
+    if (elNav) elNav.classList.replace("text-emerald-600", "text-slate-500");
+  });
+  const targetTab = document.getElementById("tab-" + t);
+  const targetNav = document.getElementById("nav-" + t);
+  if (targetTab) {
+    targetTab.classList.remove("hidden");
+    targetTab.style.display = "";
+  }
+  if (targetNav) targetNav.classList.replace("text-slate-500", "text-emerald-600");
+  if (t === "jadwal") loadJadwalKalender();
+  if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
+  if (t === "slip") loadSlipGaji();
+  if (t === "admin") { loadMonitoringAbsen(); loadPengajuan(); loadAdminData(); }
+  terapkanHakAksesKetua();
+}
+
+function kembaliKeBeranda() {
+  if (!currentUser) return;
+  const isAdmin = String(currentUser.role || "").toUpperCase() === "ADMIN";
+  const statusApp = String(currentUser.status_app || "SHIFT").toUpperCase();
+  const isKetua = (String(currentUser.id || "").trim().toUpperCase() === "FRM-01" || String(currentUser.jabatan || "").trim().toUpperCase().includes("KETUA"));
+  if (isKetua || statusApp === "FLAT_NO_ABSEN") {
+    switchTab(isAdmin ? "admin" : "ajuan");
+  } else {
+    switchTab("absen");
+  }
+}
+
+    function cekGPS() {
+      const st = document.getElementById("gps-status");
+      st.innerText = "⏳ Mencari koordinat GPS...";
+      st.className = "text-xs text-amber-600 font-semibold";
+      if (!navigator.geolocation) {
+        st.innerText = "Browser tidak mendukung GPS";
+        st.className = "text-xs text-rose-600 font-semibold";
+        return;
+      }
+
+      const onSukses = (pos) => {
+        userLat = pos.coords.latitude;
+        userLng = pos.coords.longitude;
+        st.innerText = `✅ Terkunci (${userLat.toFixed(5)}, ${userLng.toFixed(5)})`;
+        st.className = "text-xs text-emerald-700 font-semibold";
+      };
+
+      const onGagal = (err) => {
+        let msg = "❌ Gagal ambil GPS. Izinkan lokasi di browser!";
+        if (err && err.code === 1) {
+          msg = "❌ Izin lokasi ditolak iPhone/Browser! Buka Pengaturan > Privasi > Layanan Lokasi > Safari.";
+        } else if (err && err.code === 2) {
+          msg = "❌ Sinyal GPS tidak terbaca. Pastikan Lokasi HP aktif & pindah ke area terbuka.";
+        } else if (err && err.code === 3) {
+          msg = "❌ Sinyal GPS lambat (timeout). Tekan Cek GPS sekali lagi.";
+        }
+        st.innerText = msg;
+        st.className = "text-xs text-rose-600 font-semibold";
+      };
+
+      navigator.geolocation.getCurrentPosition(
+        onSukses,
+        () => {
+          navigator.geolocation.getCurrentPosition(onSukses, onGagal, {
+            enableHighAccuracy: false,
+            timeout: 12000,
+            maximumAge: 30000
+          });
+        },
+        { enableHighAccuracy: true, timeout: 7000, maximumAge: 0 }
+      );
+    }
+
+
+    async function bukaKamera() {
+      const video = document.getElementById("video-cam");
+      const btnJepret = document.getElementById("btn-jepret");
+      const preview = document.getElementById("foto-preview");
+      preview.classList.add("hidden");
+      fotoBase64 = null;
+      try {
+        streamCam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        video.srcObject = streamCam;
+        video.classList.remove("hidden");
+        btnJepret.classList.remove("hidden");
+      } catch (e) {
+            // Fallback otomatis untuk iPhone / iOS iframe (buka kamera depan bawaan HP)
+    let inpCam = document.getElementById("fallback-cam-ios");
+    if (!inpCam) {
+      inpCam = document.createElement("input");
+      inpCam.type = "file";
+      inpCam.id = "fallback-cam-ios";
+      inpCam.accept = "image/*";
+      inpCam.setAttribute("capture", "user");
+      inpCam.style.display = "none";
+      inpCam.onchange = function(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.getElementById("canvas-cam");
+            const preview = document.getElementById("foto-preview");
+            const w = 480;
+            const h = Math.round((img.height / img.width) * w) || 640;
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            fotoBase64 = canvas.toDataURL("image/jpeg", 0.75);
+            if (preview) {
+              preview.src = fotoBase64;
+              preview.classList.remove("hidden");
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+      document.body.appendChild(inpCam);
+    }
+    inpCam.value = "";
+    inpCam.click();
+
+      }
+    }
+
+    function ambilFoto() {
+      const video = document.getElementById("video-cam");
+      const canvas = document.getElementById("canvas-cam");
+      const preview = document.getElementById("foto-preview");
+      const btnJepret = document.getElementById("btn-jepret");
+
+      canvas.width = 480;
+      canvas.height = Math.round((video.videoHeight / video.videoWidth) * 480) || 640;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      fotoBase64 = canvas.toDataURL("image/jpeg", 0.75);
+
+      preview.src = fotoBase64;
+      preview.classList.remove("hidden");
+      video.classList.add("hidden");
+      btnJepret.classList.add("hidden");
+      if (streamCam) streamCam.getTracks().forEach(t => t.stop());
+    }
+
+    async function kirimAbsen() {
+  if (!userLat || !userLng) return alert("Klik 'Cek GPS' terlebih dahulu di pos jaga!");
+  if (!fotoBase64) return alert("Ambil foto selfie live terlebih dahulu!");
+  const shift = document.getElementById("absen-shift").value;
+  const status = document.getElementById("absen-status").value;
+
+  showLoader("Mengirim absensi...");
+  try {
+    const res = await apiCall({
+      action: "absen", id: currentUser.id, nama: currentUser.nama,
+      lat: userLat, lng: userLng, lon: userLng,
+      shift: shift, status: status, status_absen: status,
+      foto_base64: fotoBase64
+    });
+    hideLoader();
+    alert(res.message);
+    if (res.status === "success") {
+      fotoBase64 = null;
+      document.getElementById("foto-preview").classList.add("hidden");
+    }
+  } catch (e) {
+    hideLoader();
+    alert("Gagal mengirim absensi. Periksa koneksi internet.");
+  }
+}
+
+
+    function hitungHariRentang() {
+      const j = document.getElementById("ajuan-jenis").value;
+      if (j === "Kasbon" || j === "Soft Loan") return;
+      const inpMulai = document.getElementById("ajuan-tgl");
+      const inpSampai = document.getElementById("ajuan-tgl-sampai");
+      const inpHari = document.getElementById("ajuan-nominal-hari");
+
+      if (!inpMulai.value) return;
+      if (inpHari.readOnly && Number(inpHari.value) > 0 && inpSampai.readOnly) {
+        const d = new Date(inpMulai.value + "T00:00:00");
+        d.setDate(d.getDate() + (Number(inpHari.value) - 1));
+        inpSampai.value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        return;
+      }
+
+      inpSampai.min = inpMulai.value;
+      if (!inpSampai.value || inpSampai.value < inpMulai.value) {
+        inpSampai.value = inpMulai.value;
+      }
+      const d1 = new Date(inpMulai.value + "T00:00:00");
+      const d2 = new Date(inpSampai.value + "T00:00:00");
+      const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+      inpHari.value = diff > 0 ? diff : 1;
+    }
+
+    function ubahFormAjuan() {
+      const j = document.getElementById("ajuan-jenis").value;
+      const lbl = document.getElementById("label-nominal-hari");
+      const inp = document.getElementById("ajuan-nominal-hari");
+      const boxSkd = document.getElementById("box-upload-skd");
+      const info = document.getElementById("info-kalkulasi-ajuan");
+      const inpTgl = document.getElementById("ajuan-tgl");
+      const inpSampai = document.getElementById("ajuan-tgl-sampai");
+      const colSampai = document.getElementById("col-tgl-sampai");
+      const lblMulai = document.getElementById("label-tgl-mulai");
+
+      inp.readOnly = false;
+      inp.classList.remove("bg-slate-100");
+      inpTgl.removeAttribute("min");
+      inpTgl.removeAttribute("max");
+      inpTgl.readOnly = false;
+      inpTgl.classList.remove("bg-slate-100");
+      inpSampai.removeAttribute("min");
+      inpSampai.removeAttribute("max");
+      inpSampai.readOnly = false;
+      inpSampai.classList.remove("bg-slate-100");
+      document.getElementById("box-rentang-tgl").classList.remove("hidden");
+      colSampai.classList.remove("hidden");
+      lblMulai.innerText = "Dari Tanggal";
+      info.innerText = "";
+
+      const nowLocal = new Date();
+      const toYMD = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      const hariIni = toYMD(nowLocal);
+      const tglKemarinObj = new Date(nowLocal);
+      tglKemarinObj.setDate(tglKemarinObj.getDate() - 1);
+      const kemarinStr = toYMD(tglKemarinObj);
+
+            const jLow = j.toLowerCase();
+      let jatahHariAuto = 0;
+      if (jLow.includes("menikah")) jatahHariAuto = 3;
+      else if (jLow.includes("melahirkan")) jatahHariAuto = 3;
+      else if (jLow.includes("khitanan")) jatahHariAuto = 2;
+      else if (jLow.includes("nikahan")) jatahHariAuto = 2;
+      else if (jLow.includes("duka") && jLow.includes("inti")) jatahHariAuto = 2;
+      else if (jLow.includes("duka") && jLow.includes("serumah")) jatahHariAuto = 1;
+
+      const isTerencana = jLow.includes("menikah") || jLow.includes("khitanan") || jLow.includes("nikahan");
+
+            if (j === "Kasbon") {
+        lbl.innerText = `Nominal Kasbon (Maks Rp ${maksKasbonAktif.toLocaleString("id-ID")})`;
+        document.getElementById("box-rentang-tgl").classList.add("hidden");
+        inpTgl.value = hariIni;
+        inp.value = "";
+        inp.placeholder = `Maksimal ${maksKasbonAktif}`;
+        boxSkd.classList.add("hidden");
+      } else if (j === "Soft Loan") {
+        lbl.innerText = "Nominal Soft Loan (Rp)";
+        document.getElementById("box-rentang-tgl").classList.add("hidden");
+        inpTgl.value = hariIni;
+        inp.value = "";
+        inp.placeholder = "Contoh: 1500000";
+        info.innerText = `Cicilan otomatis Rp ${(cicilanSoftLoanAktif || 500000).toLocaleString("id-ID")}/bulan potong gaji.`;
+        boxSkd.classList.add("hidden");
+      } else if (j === "Cuti") {
+        const minCuti = new Date(nowLocal);
+        minCuti.setDate(minCuti.getDate() + 3);
+        inpTgl.min = toYMD(minCuti);
+        inpSampai.min = toYMD(minCuti);
+        lbl.innerText = "Total Hari Cuti (Otomatis)";
+        inp.readOnly = true;
+        inp.classList.add("bg-slate-100");
+        inp.value = "";
+        info.innerText = "Wajib diajukan minimal H-3 sebelum tanggal cuti (dibayar penuh).";
+        boxSkd.classList.add("hidden");
+      } else if (j === "Cuti Mendadak (CM)" || j === "Izin") {
+        inpTgl.value = hariIni;
+        inpTgl.min = hariIni;
+        inpTgl.max = hariIni;
+        inpTgl.readOnly = true;
+        inpTgl.classList.add("bg-slate-100");
+        inpSampai.value = hariIni;
+        inpSampai.readOnly = true;
+        inpSampai.classList.add("bg-slate-100");
+        lbl.innerText = `Total Hari ${j === "Izin" ? "Izin" : "CM"}`;
+        inp.value = 1;
+        inp.readOnly = true;
+        inp.classList.add("bg-slate-100");
+        info.innerText = `Hanya berlaku hari-H (${hariIni}) dan memotong upah (Gapok ÷ Hari Kerja).`;
+        boxSkd.classList.add("hidden");
+      } else if (jatahHariAuto > 0) {
+        if (isTerencana) {
+          inpTgl.min = hariIni;
+        } else {
+          inpTgl.value = hariIni;
+          inpTgl.min = kemarinStr;
+          inpTgl.max = hariIni;
+        }
+        lbl.innerText = "Jatah Hari Dispensasi (Otomatis)";
+        inp.value = jatahHariAuto;
+        inp.readOnly = true;
+        inp.classList.add("bg-slate-100");
+        inpSampai.readOnly = true;
+        inpSampai.classList.add("bg-slate-100");
+        info.innerText = `Hak dispensasi ${jatahHariAuto} hari kerja (tetap dibayar penuh).`;
+        boxSkd.classList.remove("hidden");
+        hitungHariRentang();
+      } else {
+        inpTgl.value = hariIni;
+        inpTgl.min = kemarinStr;
+        inpTgl.max = hariIni;
+        inpSampai.removeAttribute("max");
+        inpSampai.readOnly = false;
+        inpSampai.classList.remove("bg-slate-100");
+        lbl.innerText = "Total Hari Tidak Masuk (Otomatis)";
+        inp.readOnly = true;
+        inp.classList.add("bg-slate-100");
+        inp.value = "";
+        if (j === "Sakit (SKD)" || jLow.startsWith("dispensasi")) {
+          boxSkd.classList.remove("hidden");
+        } else {
+          boxSkd.classList.add("hidden");
+        }
+      }
+    }
+
+
+
+    function bacaFileAjuan(input) {
+      const st = document.getElementById("status-file-ajuan");
+      lampiranAjuanBase64 = null;
+      if (!input.files || !input.files[0]) {
+        if (st) st.innerText = "";
+        return;
+      }
+      if (st) { st.innerText = "⏳ Memproses lampiran..."; st.className = "text-[11px] font-semibold mt-1 text-amber-600"; }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxW = 800;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          lampiranAjuanBase64 = canvas.toDataURL("image/jpeg", 0.75);
+          if (st) { st.innerText = "✅ Lampiran foto siap dikirim!"; st.className = "text-[11px] font-semibold mt-1 text-emerald-600"; }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+    async function kirimPengajuan() {
+      const jenis = document.getElementById("ajuan-jenis").value;
+      const val = document.getElementById("ajuan-nominal-hari").value;
+      const nowLocal = new Date();
+      const hariIniStr = nowLocal.getFullYear() + "-" + String(nowLocal.getMonth() + 1).padStart(2, "0") + "-" + String(nowLocal.getDate()).padStart(2, "0");
+      const tglMulai = (jenis === "Kasbon") ? hariIniStr : document.getElementById("ajuan-tgl").value;
+      const tglSampai = document.getElementById("ajuan-tgl-sampai").value;
+      const ket = document.getElementById("ajuan-ket").value.trim();
+
+      if (!val || Number(val) <= 0) return alert("Isi nominal atau pilih rentang tanggal dengan benar!");
+      if (!tglMulai) return alert("Pilih tanggal terlebih dahulu!");
+      if (!ket) return alert("Keterangan / alasan wajib diisi!");
+      if ((jenis === "Sakit (SKD)" || jenis.startsWith("Dispensasi")) && !lampiranAjuanBase64) {
+        return alert(`Pengajuan ${jenis} wajib melampirkan foto bukti / surat keterangan!`);
+      }
+      if (jenis !== "Kasbon" && tglSampai && tglSampai < tglMulai) {
+        return alert("Sampai Tanggal tidak boleh lebih awal dari Dari Tanggal!");
+      }
+      if (jenis !== "Kasbon") {
+        const diffH = Math.round((new Date(tglMulai + "T00:00:00") - new Date(hariIniStr + "T00:00:00")) / 86400000);
+        const dispPlan = ["Dispensasi Pekerja Menikah", "Dispensasi Khitanan Anak", "Dispensasi Nikahan Anak"];
+        if (dispPlan.includes(jenis)) {
+          if (diffH < 0) return alert(`${jenis} adalah acara terencana, tanggal mulai tidak boleh sebelum hari ini (${hariIniStr})!`);
+        } else if (jenis.startsWith("Sakit") || jenis.startsWith("Dispensasi")) {
+          if (diffH < -1 || diffH > 0) return alert(`${jenis} hanya boleh diajukan untuk tanggal kemarin (H-1) sampai hari ini (${hariIniStr})!`);
+        }
+      }
+
+      const teksTgl = (jenis !== "Kasbon" && tglSampai && tglSampai !== tglMulai) ? `${tglMulai} s/d ${tglSampai}` : tglMulai;
+
+      showLoader("Mengirim pengajuan...");
+      try {
+        const res = await apiCall({
+          action: "kirim_pengajuan", id: currentUser.id, nama: currentUser.nama,
+          jenis: jenis, nominal_hari: Number(val), tgl_mulai: teksTgl,
+          keterangan: ket, lampiran_base64: lampiranAjuanBase64
+        });
+        hideLoader();
+        alert(res.message);
+        if (res.status === "success") {
+          if (!document.getElementById("ajuan-nominal-hari").readOnly) document.getElementById("ajuan-nominal-hari").value = "";
+          document.getElementById("ajuan-ket").value = "";
+          const inpFile = document.getElementById("ajuan-file");
+          if (inpFile) inpFile.value = "";
+          const stFile = document.getElementById("status-file-ajuan");
+          if (stFile) stFile.innerText = "";
+          lampiranAjuanBase64 = null;
+          loadPengajuan();
+        }
+      } catch (e) {
+        hideLoader();
+        alert("Gagal mengirim pengajuan. Periksa koneksi internet.");
+      }
+    }
+
+        function toggleCentangSemuaAjuan(src) {
+      document.querySelectorAll(".chk-ajuan-massal").forEach(cb => {
+        cb.checked = src.checked;
+      });
+      updateCounterAjuanMassal();
+    }
+
+    function updateCounterAjuanMassal() {
+      const terpilih = document.querySelectorAll(".chk-ajuan-massal:checked").length;
+      const lbl = document.getElementById("lbl-count-massal");
+      if (lbl) lbl.innerText = terpilih > 0 ? `(${terpilih} dipilih)` : "";
+    }
+
+ async function prosesApproveMassal(modeAksi) {
+   const terpilih = Array.from(document.querySelectorAll(".chk-ajuan-massal:checked"));
+   if (terpilih.length === 0) return alert("Centang minimal 1 pengajuan terlebih dahulu!");
+   const labelAksi = modeAksi === "DITOLAK" ? "TOLAK terpilih" : (modeAksi === "CHIEF_PROSES" ? "ACC Chief" : (modeAksi === "KETUA_PROSES" ? "ACC Ketua" : "Eksekusi Final Bendahara"));
+   if (!confirm("Proses " + terpilih.length + " pengajuan sekaligus (" + labelAksi + ")?")) return;
+
+   let sukses = 0, gagal = 0;
+   for (let i = 0; i < terpilih.length; i++) {
+     const idAjuan = terpilih.at(i).value;
+     const statusKirim = modeAksi === "DITOLAK" ? "DITOLAK" : (modeAksi === "CHIEF_PROSES" ? "ACC_CHIEF" : (modeAksi === "KETUA_PROSES" ? "ACC_KETUA" : "DISETUJUI"));
+     showLoader("Memproses " + (i + 1) + " dari " + terpilih.length + " ajuan...");
+     try {
+       const res = await apiCall({ action: "proses_pengajuan", id_pengajuan: idAjuan, id_req: idAjuan, status: statusKirim });
+       if (res && res.status === "success") sukses++;
+       else gagal++;
+     } catch (e) { gagal++; }
+   }
+   hideLoader();
+   alert("Selesai! Berhasil diproses: " + sukses + " ajuan" + (gagal > 0 ? ", Gagal: " + gagal : ""));
+   loadPengajuan();
+   if (typeof loadAdminData === "function") loadAdminData();
+ }
+
+
+    function toggleCentangSemuaAjuan(src) {
+      document.querySelectorAll(".chk-ajuan-massal").forEach(function(cb) {
+        cb.checked = src.checked;
+      });
+      updateCounterAjuanMassal();
+    }
+
+    function toggleCentangSemuaAjuan(src) {
+      document.querySelectorAll(".chk-ajuan-massal").forEach(function(cb) {
+        cb.checked = src.checked;
+      });
+      updateCounterAjuanMassal();
+    }
+
+    function updateCounterAjuanMassal() {
+      const terpilih = document.querySelectorAll(".chk-ajuan-massal:checked").length;
+      const lbl = document.getElementById("lbl-count-massal");
+      if (lbl) lbl.innerText = terpilih > 0 ? "(" + terpilih + " dipilih)" : "";
+    }
+
+    async function prosesApproveMassal(statusTarget) {
+      const terpilih = Array.from(document.querySelectorAll(".chk-ajuan-massal:checked")).map(function(cb) { return cb.value; });
+      if (terpilih.length === 0) return alert("Centang minimal 1 pengajuan terlebih dahulu!");
+      const labelAksi = statusTarget === "ACC_KETUA" ? "ACC Ketua & teruskan ke Bendahara" : "Eksekusi / Cairkan";
+      if (!confirm("Yakin ingin memproses " + terpilih.length + " pengajuan sekaligus (" + labelAksi + ")?")) return;
+
+      let sukses = 0, gagal = 0;
+      for (let i = 0; i < terpilih.length; i++) {
+        showLoader("Memproses " + (i + 1) + " dari " + terpilih.length + " ajuan...");
+        try {
+          const res = await apiCall({ action: "proses_pengajuan", id_pengajuan: terpilih.at(i), id_req: terpilih.at(i), status: statusTarget });
+          if (res && res.status === "success") sukses++;
+          else gagal++;
+        } catch (e) {
+          gagal++;
+        }
+      }
+      hideLoader();
+      alert("Selesai! Berhasil diproses: " + sukses + " ajuan" + (gagal > 0 ? ", Gagal: " + gagal : ""));
+      loadPengajuan();
+      if (typeof loadAdminData === "function") loadAdminData();
+    }
+    async function loadMonitoringAbsen() {
+      const inpTgl = document.getElementById("mon-absen-tgl");
+      const boxRingkas = document.getElementById("mon-absen-ringkasan");
+      const boxDetail = document.getElementById("mon-absen-detail");
+      if (!inpTgl || !boxDetail) return;
+
+      if (!inpTgl.value) {
+        const nowL = new Date();
+        inpTgl.value = nowL.getFullYear() + "-" + String(nowL.getMonth() + 1).padStart(2, "0") + "-" + String(nowL.getDate()).padStart(2, "0");
+      }
+
+      boxDetail.innerHTML = '<p class="text-slate-400 italic">Memuat jadwal regu & status absensi...</p>';
+      try {
+        const res = await apiCall({ action: "get_monitoring_absen", tanggal: inpTgl.value });
+        if (!res || res.status !== "success") {
+          boxDetail.innerHTML = '<p class="text-rose-600 font-semibold">Gagal: ' + (res && res.message ? res.message : JSON.stringify(res)) + '</p>';
+          return;
+        }
+
+
+        const r = res.ringkasan || { hadir: 0, izin: 0, belum: 0, libur: 0 };
+        if (boxRingkas) {
+          boxRingkas.innerHTML =
+            '<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200"><p class="font-extrabold text-emerald-700 text-sm">' + r.hadir + '</p><p class="text-[10px] text-emerald-800 font-semibold">✅ Hadir</p></div>' +
+            '<div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><p class="font-extrabold text-amber-700 text-sm">' + r.izin + '</p><p class="text-[10px] text-amber-800 font-semibold">📝 Izin/Cuti</p></div>' +
+            '<div class="p-2 rounded-xl bg-rose-50 border border-rose-200"><p class="font-extrabold text-rose-700 text-sm">' + r.belum + '</p><p class="text-[10px] text-rose-800 font-semibold">⚠️ Blm Absen</p></div>' +
+            '<div class="p-2 rounded-xl bg-slate-100 border border-slate-200"><p class="font-extrabold text-slate-700 text-sm">' + r.libur + '</p><p class="text-[10px] text-slate-600 font-semibold">🏖️ Libur</p></div>';
+        }
+
+        const daftarGrup = res.grup || [];
+        // Urutkan agar regu yang berdinas (Pagi dulu, lalu Siang/Malam) tampil di atas, Libur di bawah
+        const urutan = function(g) {
+          const s = String(g.shift || "").toUpperCase();
+          if (s.includes("PAGI")) return 1;
+          if (s.includes("SIANG") || s.includes("MALAM")) return 2;
+          return 3;
+        };
+        daftarGrup.sort(function(a, b) { return urutan(a) - urutan(b); });
+
+        let html = "";
+        daftarGrup.forEach(function(g) {
+          const sUp = String(g.shift || "").toUpperCase();
+          const isLibur = sUp.includes("LIBUR") || sUp === "OFF";
+          const isPagi = sUp.includes("PAGI");
+
+          const cardClass = isLibur
+            ? "border-slate-200 bg-slate-50"
+            : (isPagi ? "border-sky-200 bg-sky-50/40" : "border-indigo-200 bg-indigo-50/40");
+          const badgeShift = isLibur
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">🏖️ LIBUR REGU</span>'
+            : (isPagi
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">🌅 SHIFT PAGI</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">🌙 SHIFT ' + sUp + '</span>');
+
+          html += '<div class="p-3 rounded-xl border ' + cardClass + ' space-y-2">';
+          html += '<div class="flex justify-between items-center border-b border-slate-200/80 pb-1.5">';
+          html += '<p class="font-extrabold text-slate-800 text-xs">GROUP ' + g.grup + '</p>';
+          html += badgeShift + '</div>';
+
+          if (!g.personil || g.personil.length === 0) {
+            html += '<p class="text-[11px] text-slate-400 italic">Tidak ada personil di grup ini.</p>';
+          } else {
+            html += '<div class="space-y-1.5">';
+            g.personil.forEach(function(p) {
+              let statusHtml = "";
+              if (p.kondisi === "HADIR") {
+                const fotoIn = p.detail.foto_masuk ? ' <a href="' + p.detail.foto_masuk + '" target="_blank" class="text-blue-600 underline font-semibold">📷</a>' : "";
+                statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ Masuk ' + p.detail.jam_masuk + (p.detail.jam_pulang !== "-" ? " • Plg " + p.detail.jam_pulang : "") + '</span>' + fotoIn;
+              } else if (p.kondisi === "IZIN_CUTI") {
+                statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">📝 ' + p.detail.jenis + '</span>';
+              } else if (p.kondisi === "LIBUR") {
+                statusHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">🏖️ Libur</span>';
+              } else {
+                statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">⚠️ Belum Absen</span>';
+              }
+
+              html += '<div class="flex justify-between items-center gap-2 text-[11px]">';
+              html += '<span class="text-slate-800 font-medium">• <b>' + p.nama + '</b> <span class="text-slate-400">(' + p.id + ')</span></span>';
+              html += '<div class="flex items-center gap-1 shrink-0">' + statusHtml + '</div>';
+              html += '</div>';
+            });
+            html += '</div>';
+          }
+          html += '</div>';
+        });
+
+        boxDetail.innerHTML = html;
+      } catch (e) {
+        boxDetail.innerHTML = '<p class="text-rose-500">Terjadi kesalahan saat memuat monitoring absensi.</p>';
+      }
+    }
+
+        function renderKartuApprovalAdmin(x, isChief, isBendahara, isKetua, tanggalTerpakai) {
+      const st = String(x.status || "").trim().toUpperCase();
+      const jnsLow = String(x.jenis || "").trim().toLowerCase();
+      const isUang = (jnsLow === "kasbon" || jnsLow === "soft loan");
+      const reqId = x.id_req || x.id_pengajuan || x.id_ajuan || x.id || Object.values(x).at(0);
+      const userId = x.id_user || x.id_anggota || x.id_personil || Object.values(x).at(3) || "-";
+      const nilai = isUang ? "Rp " + Number(x.nominal_hari).toLocaleString("id-ID") : x.nominal_hari + " Hari (" + x.tgl_mulai + ")";
+      const linkFoto = (x.lampiran && x.lampiran.startsWith("http")) ? '<a href="' + x.lampiran + '" target="_blank" class="text-blue-600 underline text-[11px] block mt-1">📎 Lihat Lampiran</a>' : "";
+      const jmlBentrok = (!isUang && x.tgl_mulai) ? (tanggalTerpakai[x.tgl_mulai] || 0) : 0;
+      const infoBentrok = jmlBentrok > 0 ? '<div class="mt-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">⚠️ Info Kekuatan Pos: Sudah ada ' + jmlBentrok + ' personil lain izin/cuti pada ' + x.tgl_mulai + '</div>' : '';
+
+      let badge = "", tombol = "", bisaCentang = false;
+      function btn(aksi, warna, teks) { return '<button onclick="aksiApprove(\'' + reqId + '\', \'' + aksi + '\')" style="background-color:' + warna + ' !important; color:#ffffff !important;" class="flex-1 font-bold py-1.5 rounded-lg text-[11px]">' + teks + '</button>'; }
+      function waitBox(bg, col, teks) { return '<div class="w-full text-center py-1.5 rounded-lg ' + bg + ' ' + col + ' text-[11px]">' + teks + '</div>'; }
+
+      if (st === "PENDING" && isUang) {
+        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">' + x.jenis + ' • Tahap 1: Ketua Forum</span>';
+        if (isKetua || (!isChief && !isBendahara)) { bisaCentang = true; tombol = btn("ACC_KETUA", "#2563eb", "✅ ACC Ketua & Ke Bendahara") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
+        else { tombol = waitBox("bg-slate-100", "text-slate-600", "⏳ Menunggu Persetujuan Ketua Forum"); }
+      } else if (st === "PENDING") {
+        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Tahap 1: Approval Chief</span>';
+        if (isChief || (!isBendahara && !isKetua)) { bisaCentang = true; tombol = btn("ACC_CHIEF", "#0891b2", "✅ ACC Chief & Ke Ketua") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
+        else { tombol = waitBox("bg-slate-100", "text-slate-600", "⏳ Menunggu ACC Tahap 1 (Chief Mudjiono)"); }
+      } else if (st === "ACC_CHIEF") {
+        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Tahap 2: Approval Ketua Forum</span>';
+        if (isKetua || (!isChief && !isBendahara)) { bisaCentang = true; tombol = btn("ACC_KETUA", "#2563eb", "✅ ACC Ketua & Ke Bendahara") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
+        else { tombol = waitBox("bg-blue-50", "text-blue-700", "🔷 Sudah ACC Chief • Menunggu Ketua Forum"); }
+      } else if (st === "ACC_KETUA") {
+        const lblTahap = isUang ? x.jenis + " • Eksekusi Bendahara" : "Tahap 3: Eksekusi Final Bendahara";
+        const lblTombol = isUang ? "💸 Eksekusi / Cairkan " + x.jenis : "✅ Eksekusi & Setujui Final";
+        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">' + lblTahap + '</span>';
+        if (isBendahara || (!isChief && !isKetua)) { bisaCentang = true; tombol = btn("DISETUJUI", "#059669", lblTombol) + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
+        else { tombol = waitBox("bg-emerald-50", "text-emerald-700", "✅ Sudah ACC Ketua • Menunggu Eksekusi Bendahara"); }
+      }
+
+      const chkHtml = bisaCentang ? '<input type="checkbox" value="' + reqId + '" data-jenis="' + x.jenis + '" onchange="updateHitunganMassal()" class="chk-ajuan-massal w-4 h-4 mt-0.5 accent-emerald-600 cursor-pointer">' : '';
+      return '<div class="p-3 rounded-xl border border-slate-200 bg-white shadow-sm space-y-2"><div class="flex items-start justify-between gap-2"><div class="flex items-start gap-2">' + chkHtml + '<div><p class="font-bold text-slate-800 text-xs">' + x.nama + ' <span class="text-[10px] font-normal text-slate-500">(' + userId + ')</span></p><p class="text-[11px] font-semibold text-emerald-700">' + x.jenis + ' • ' + nilai + '</p></div></div>' + badge + '</div><p class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg">' + x.keterangan + linkFoto + infoBentrok + '</p><div class="flex gap-2 pt-1">' + tombol + '</div></div>';
+    }
+
+
+    async function loadPengajuan() {
+      if (!currentUser || !currentUser.id) return;
+      const boxUser = document.getElementById("list-ajuan-user");
+      const boxAdmin = document.getElementById("admin-ajuan-list");
+      try {
+        const res = await apiCall({ action: "get_pengajuan", id: currentUser.id, role: currentUser.role });
+        if (res.kelayakan) { maksKasbonAktif = res.kelayakan.maksKasbon || 500000; cicilanSoftLoanAktif = res.kelayakan.cicilanSoftLoan || 500000; }
+        if (typeof terapkanStatusSoftLoanUI === "function") terapkanStatusSoftLoanUI(Boolean(res.soft_loan_aktif));
+
+        const list = res.data || [];
+        const myId = String(currentUser.id || "").trim().toUpperCase();
+        const myRole = String(currentUser.role || "").trim().toUpperCase();
+        const myJabatan = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
+        const myNama = String(currentUser.nama || "").trim().toUpperCase();
+
+        const isChief = (myRole === "CHIEF" || myJabatan.includes("CHIEF") || myNama.includes("MUDJIONO"));
+        const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJabatan.includes("KETUA"));
+        const isBendahara = (myId === "FRM-02" || myRole === "BENDAHARA" || myJabatan.includes("BENDAHARA"));
+        const bolehBukaAdmin = (myRole === "ADMIN" || isChief || isKetua || isBendahara);
+
+        const myList = list.filter(function(x) { return String(x.id_user || x.id || "").trim().toUpperCase() === myId; });
+        if (boxUser) {
+          boxUser.innerHTML = myList.length === 0 ? '<p class="text-slate-400 italic">Belum ada riwayat pengajuan.</p>' : myList.map(function(x) {
+            const st = String(x.status || "").trim().toUpperCase();
+            const jnsLow = String(x.jenis || "").trim().toLowerCase();
+            const isUang = (jnsLow === "kasbon" || jnsLow === "soft loan");
+            const nilai = isUang ? "Rp " + Number(x.nominal_hari).toLocaleString("id-ID") : x.nominal_hari + " Hari (" + x.tgl_mulai + ")";
+            let badge = "bg-amber-100 text-amber-800", lbl = jnsLow === "kasbon" ? "⏳ Menunggu Eksekusi Bendahara" : (jnsLow === "soft loan" ? "⏳ Tahap 1: Menunggu Persetujuan Ketua" : "⏳ Tahap 1: Menunggu ACC Chief");
+            if (st === "ACC_CHIEF") { badge = "bg-cyan-100 text-cyan-800"; lbl = "🔷 Tahap 2: Diproses Ketua Forum"; }
+            else if (st === "ACC_KETUA") { badge = "bg-indigo-100 text-indigo-800"; lbl = "💸 Disetujui Ketua • Menunggu Eksekusi Bendahara"; }
+            else if (st === "DISETUJUI" || st === "APPROVED") { badge = "bg-emerald-100 text-emerald-700"; lbl = "✅ Disetujui & Dieksekusi"; }
+            else if (st === "DITOLAK" || st === "REJECTED") { badge = "bg-rose-100 text-rose-700"; lbl = "❌ Ditolak"; }
+            return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-start gap-2"><div><p class="font-bold text-slate-800">' + x.jenis + ' • <span class="text-emerald-700">' + nilai + '</span></p><p class="text-[11px] text-slate-500 mt-0.5">' + x.keterangan + '</p></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + badge + '">' + lbl + '</span></div>';
+          }).join("");
+        }
+
+        if (boxAdmin && bolehBukaAdmin) {
+          const tanggalTerpakai = {};
+          list.forEach(function(item) {
+            const stItem = String(item.status || "").trim().toUpperCase();
+            const jnsItem = String(item.jenis || "").trim().toLowerCase();
+            if (jnsItem !== "kasbon" && jnsItem !== "soft loan" && ["DISETUJUI", "ACC_CHIEF", "ACC_KETUA"].includes(stItem) && item.tgl_mulai) {
+              tanggalTerpakai[item.tgl_mulai] = (tanggalTerpakai[item.tgl_mulai] || 0) + 1;
+            }
+          });
+
+          const pendingList = list.filter(function(x) {
+            const st = String(x.status || "").trim().toUpperCase();
+            const jnsLow = String(x.jenis || "").trim().toLowerCase();
+            if (isChief && (jnsLow === "kasbon" || jnsLow === "soft loan")) return false;
+            if (isKetua && jnsLow === "kasbon") return false;
+            return ["PENDING", "ACC_CHIEF", "ACC_KETUA"].includes(st);
+          });
+
+          if (pendingList.length === 0) { boxAdmin.innerHTML = '<p class="text-slate-400 italic">Tidak ada pengajuan menunggu persetujuan.</p>'; return; }
+
+          const jumlahBisaDiproses = pendingList.filter(function(x) {
+            const st = String(x.status || "").trim().toUpperCase();
+            const jnsLow = String(x.jenis || "").trim().toLowerCase();
+            if (isChief) return jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "PENDING";
+            if (isKetua) return (jnsLow === "soft loan" && st === "PENDING") || (jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "ACC_CHIEF");
+            if (isBendahara) return (jnsLow === "kasbon" && st === "PENDING") || st === "ACC_KETUA";
+            return true;
+          }).length;
+
+          const modeMassal = isChief ? "CHIEF_PROSES" : (isKetua ? "KETUA_PROSES" : "BENDAHARA_FINAL");
+          const teksMassal = isChief ? '✅ ACC Chief Terpilih <span id="lbl-count-massal"></span>' : (isKetua ? '✅ ACC Ketua Terpilih <span id="lbl-count-massal"></span>' : '✅ Eksekusi Final Terpilih <span id="lbl-count-massal"></span>');
+          const warnaMassal = isChief ? "#0891b2" : (isKetua ? "#2563eb" : "#059669");
+
+          let htmlOut = jumlahBisaDiproses > 0 ? '<div class="p-2.5 rounded-xl bg-slate-100 border border-slate-300 flex flex-wrap items-center justify-between gap-2 mb-2"><label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer"><input type="checkbox" onchange="toggleCentangSemuaAjuan(this)" class="w-4 h-4 accent-emerald-600"><span>Pilih Semua (' + jumlahBisaDiproses + ')</span></label><div class="flex items-center gap-1.5"><button onclick="prosesApproveMassal(\'' + modeMassal + '\')" style="background-color:' + warnaMassal + ' !important; color:#ffffff !important;" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-sm">' + teksMassal + '</button><button onclick="prosesApproveMassal(\'DITOLAK\')" style="background-color:#e11d48 !important; color:#ffffff !important;" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-sm">❌ Tolak Terpilih</button></div></div>' : "";
+          htmlOut += pendingList.map(function(x) { return renderKartuApprovalAdmin(x, isChief, isBendahara, isKetua, tanggalTerpakai); }).join("");
+          boxAdmin.innerHTML = htmlOut;
+        }
+      } catch (e) { if (boxAdmin) boxAdmin.innerHTML = '<p class="text-rose-500 text-xs">Gagal memuat data pengajuan.</p>'; }
+    }
+    let statusSoftLoanSaatIni = false;
+
+    function terapkanStatusSoftLoanUI(isAktif) {
+      statusSoftLoanSaatIni = Boolean(isAktif);
+
+      document.querySelectorAll("select option").forEach(function(opt) {
+        if (String(opt.value || "").trim().toLowerCase() === "soft loan") {
+          opt.hidden = !statusSoftLoanSaatIni;
+          opt.disabled = !statusSoftLoanSaatIni;
+          if (!statusSoftLoanSaatIni && opt.parentElement && opt.parentElement.value.toLowerCase() === "soft loan") {
+            opt.parentElement.selectedIndex = 0;
+          }
+        }
+      });
+
+      const myId = currentUser ? String(currentUser.id || "").trim().toUpperCase() : "";
+      const myRole = currentUser ? String(currentUser.role || "").trim().toUpperCase() : "";
+      const myJab = currentUser ? String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase() : "";
+      const myNama = currentUser ? String(currentUser.nama || "").trim().toUpperCase() : "";
+      const isChief = (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO"));
+      const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
+      const isBendahara = (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA") || (myRole === "ADMIN" && !isChief && !isKetua));
+
+      const boxSaklar = document.getElementById("box-saklar-softloan");
+      const lblSaklar = document.getElementById("lbl-status-softloan");
+      const btnSaklar = document.getElementById("btn-toggle-softloan");
+
+      if (boxSaklar) boxSaklar.classList.toggle("hidden", !isBendahara);
+      if (lblSaklar) lblSaklar.innerText = statusSoftLoanSaatIni ? "Status: AKTIF (ON) — Anggota bisa mengajukan Soft Loan" : "Status: NONAKTIF (OFF) — Disembunyikan dari form anggota";
+      if (btnSaklar) {
+        btnSaklar.innerText = statusSoftLoanSaatIni ? "Matikan (OFF)" : "Aktifkan (ON)";
+        btnSaklar.style.backgroundColor = statusSoftLoanSaatIni ? "#e11d48" : "#059669";
+      }
+    }
+
+    async function toggleSoftLoanAdmin() {
+      const targetBaru = !statusSoftLoanSaatIni;
+      const pesanKonfirm = targetBaru
+        ? "Aktifkan (ON) menu pengajuan Soft Loan agar anggota dapat mengajukan pinjaman lunak?"
+        : "Matikan (OFF) menu pengajuan Soft Loan dari form anggota?";
+      if (!confirm(pesanKonfirm)) return;
+
+      showLoader("Menyimpan pengaturan Soft Loan...");
+      try {
+        const res = await apiCall({ action: "set_soft_loan_aktif", aktif: targetBaru });
+        hideLoader();
+        if (res && res.status === "success") {
+          terapkanStatusSoftLoanUI(Boolean(res.soft_loan_aktif));
+          alert("✅ " + res.message);
+        } else {
+          alert("Gagal mengubah status Soft Loan.");
+        }
+      } catch (e) {
+        hideLoader();
+        alert("Koneksi terganggu: " + e.message);
+      }
+    }
+
+
+ async function aksiApprove(idReq, statusBaru) {
+   const isChiefAction = (statusBaru === "ACC_CHIEF");
+   const isReject = (statusBaru === "DITOLAK");
+   let catatan = "";
+
+   if (isChiefAction || isReject) {
+     const promptMsg = isReject
+       ? "Masukkan alasan penolakan (wajib agar anggota tahu):"
+       : "Catatan pertimbangan Chief untuk Ketua & Bendahara (opsional):";
+     const inputKet = prompt(promptMsg, "");
+     if (inputKet === null) return;
+     if (isReject && !inputKet.trim()) return alert("Alasan penolakan wajib diisi!");
+     catatan = inputKet.trim();
+   } else {
+     const labelKonfirm = statusBaru === "ACC_KETUA"
+       ? "menyetujui ajuan ini dan meneruskannya ke Bendahara sebagai eksekutor akhir"
+       : "mengeksekusi & menyetujui FINAL pengajuan ini";
+     if (!confirm("Yakin ingin " + labelKonfirm + "?")) return;
+   }
+
+   showLoader("Memproses persetujuan...");
+   try {
+     const res = await apiCall({ action: "proses_pengajuan", id_pengajuan: idReq, id_req: idReq, status: statusBaru, catatan: catatan });
+     hideLoader();
+     alert(res.message);
+     if (res.status === "success") {
+       loadPengajuan();
+       if (typeof loadAdminData === "function") loadAdminData();
+     }
+   } catch (e) {
+     hideLoader();
+     alert("Gagal memproses pengajuan.");
+   }
+ }
+
+
+    const rp = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
+
+    async function loadSlipGaji(targetId = null) {
+      const idCek = targetId || currentUser.id;
+      showLoader("Memuat rincian gaji...");
+      try {
+        const res = await apiCall({ action: "get_slip", id: idCek });
+        hideLoader();
+        if (res.status !== "success") return alert(res.message);
+        const s = res.slip;
+      document.getElementById("slip-periode").innerText = s.periode || "-";
+      document.getElementById("slip-hadir").innerText = (s.hadir ?? s.jml_hadir ?? s.hari_hadir ?? 0) + " Hari";
+      document.getElementById("slip-lembur-hari").innerText = (s.lembur_shift ?? s.jml_lembur ?? s.shift_lembur ?? 0) + " Shift";
+      document.getElementById("slip-gapok").innerText = rp(s.gapok);
+      document.getElementById("slip-tjab").innerText = rp(s.tjab ?? s.tunj_jabatan);
+      document.getElementById("slip-tbpjs").innerText = rp(s.tbpjs ?? s.tunj_bpjs);
+      document.getElementById("slip-patroli").innerText = rp(s.patroli ?? s.uang_patroli);
+      document.getElementById("slip-lembur").innerText = "+ " + rp(s.lembur_rp ?? s.nominal_lembur);
+      document.getElementById("slip-tlain").innerText = "+ " + rp(s.tlain ?? s.tunj_lain);
+      document.getElementById("slip-pot-absen").innerText = "- " + rp(s.pot_absen ?? s.pot_alpa);
+      document.getElementById("slip-pot-kasbon").innerText = "- " + rp(s.pot_kasbon ?? s.potongan_kasbon);
+      document.getElementById("slip-thp").innerText = rp(s.thp ?? s.total_gaji);
+      } catch (e) {
+        hideLoader();
+        alert("Gagal memuat slip gaji.");
+      }
+    }
+
+async function loadAdminData() {
+  const box = document.getElementById("admin-list");
+  if (box) box.innerText = "Memuat data personil...";
+  try {
+    const res = await apiCall({ action: "get_admin_data" });
+    if (res.status !== "success") {
+      if (box) box.innerText = "Gagal: " + (res.message || "Respon server tidak valid");
+      return;
+    }
+    const elPer = document.getElementById("prof-periode");
+    if (elPer) elPer.innerText = res.periode || "-";
+
+    const daftar = res.list || res.data || res.personil || res.rekap || [];
+    if (box) {
+      box.innerHTML = daftar.length === 0
+        ? '<p class="text-slate-400 italic">Belum ada data personil.</p>'
+        : daftar.map(u =>
+          '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2">' +
+            '<div>' +
+              '<p class="font-bold text-slate-900">' + u.nama + '</p>' +
+              '<p class="text-[11px] text-slate-500">' + u.id + ' • Hadir: ' + (u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0) + ' hr • THP: <strong class="text-emerald-700">' + rp(u.thp ?? u.total_gaji) + '</strong></p>' +
+            '</div>' +
+            '<div class="flex gap-1.5">' +
+              '<button onclick="bukaSlipPersonil(\'' + u.id + '\')" class="bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">📄 Slip</button>' +
+              '<button onclick="bukaModalEdit(\'' + u.id + '\', \'' + u.nama + '\', ' + (u.tlain || 0) + ')" class="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Edit</button>' +
+            '</div>' +
+          '</div>'
+        ).join("");
+    }
+
+      // Filter hanya anggota lapangan yang wajib absensi (kecualikan Ketua, Bendahara, Chief, PIC, Babinsa, Babinmas)
+      const daftarAbsen = daftar.filter(u => {
+        const teks = (String(u.id || "") + " " + String(u.nama || "") + " " + String(u.jabatan || "") + " " + String(u.role || "")).toLowerCase();
+        return !/ketua|bendahara|chief|mudjiono|dms25-0475016|pic|barrier|babinsa|babinmas|frm-|gate-/.test(teks);
+      });
+
+      const selAbs = document.getElementById("adm-abs-user");
+      if (selAbs && daftarAbsen.length > 0) {
+        selAbs.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
+      }
+
+
+    const chkBox = document.getElementById("adm-abs-checklist");
+    if (chkBox && daftarAbsen.length > 0) {
+      chkBox.innerHTML = daftarAbsen.map(u =>
+        '<label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer">' +
+          '<input type="checkbox" class="chk-abs-personil rounded text-emerald-600" value="' + u.id + '">' +
+          '<span class="font-semibold text-slate-800">' + u.nama + '</span>' +
+          '<span class="text-[10px] text-slate-400">(' + u.id + ')</span>' +
+        '</label>'
+      ).join("");
+    }
+
+
+    const inpTgl = document.getElementById("adm-abs-tgl");
+    if (inpTgl && !inpTgl.value) inpTgl.value = new Date().toISOString().slice(0, 10);
+        const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
+    if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = new Date().toISOString().slice(0, 10);
+
+  } catch (e) {
+    if (box) box.innerText = "Gagal memuat rekap personil: " + e.message;
+  }
+}
+
+
+let modeMassalAktif = false;
+
+function toggleModeAbsenManual() {
+  modeMassalAktif = !modeMassalAktif;
+  document.getElementById("box-abs-satuan").classList.toggle("hidden", modeMassalAktif);
+  document.getElementById("box-abs-massal").classList.toggle("hidden", !modeMassalAktif);
+  const btn = document.getElementById("btn-mode-absen");
+  btn.innerText = modeMassalAktif ? "👤 Mode Satuan" : "⚡ Mode Massal";
+}
+
+function centangSemuaAbsen() {
+  const items = document.querySelectorAll(".chk-abs-personil");
+  const adaYangBelum = Array.from(items).some(el => !el.checked);
+  items.forEach(el => el.checked = adaYangBelum);
+}
+
+async function simpanAbsenManualAdmin() {
+  const tglMulai = document.getElementById("adm-abs-tgl").value;
+  const tglAkhir = document.getElementById("adm-abs-tgl-akhir").value || tglMulai;
+  const shift = document.getElementById("adm-abs-shift").value;
+  const statusAbsen = document.getElementById("adm-abs-status").value;
+  if (!tglMulai) return alert("Pilih tanggal mulai terlebih dahulu!");
+  if (tglAkhir < tglMulai) return alert("Sampai Tanggal tidak boleh lebih awal dari Dari Tanggal!");
+
+  let targetIds = [];
+  if (modeMassalAktif) {
+    targetIds = Array.from(document.querySelectorAll(".chk-abs-personil:checked")).map(el => el.value);
+    if (targetIds.length === 0) return alert("Centang minimal 1 personil terlebih dahulu!");
+  } else {
+    const idSingle = document.getElementById("adm-abs-user").value;
+    if (!idSingle) return alert("Pilih personil terlebih dahulu!");
+    targetIds = [idSingle];
+  }
+
+  const items = [];
+  let cur = new Date(tglMulai + "T08:00:00");
+  const end = new Date(tglAkhir + "T08:00:00");
+  while (cur <= end) {
+    const tStr = cur.toISOString().slice(0, 10);
+    targetIds.forEach(idU => items.push({ id: idU, tanggal: tStr }));
+    cur.setDate(cur.getDate() + 1);
+  }
+  if (items.length > 372) return alert("Maksimal 31 hari sekali input.");
+
+  const infoTgl = tglMulai === tglAkhir ? tglMulai : (tglMulai + " s/d " + tglAkhir);
+  const konfirm = statusAbsen === "HAPUS"
+    ? "Hapus data absensi untuk " + targetIds.length + " personil pada " + infoTgl + " (" + items.length + " entri)?"
+    : "Simpan absensi (" + statusAbsen + ") untuk " + targetIds.length + " personil pada " + infoTgl + " (Total " + items.length + " entri)?";
+  if (!confirm(konfirm)) return;
+
+  showLoader("Mengirim " + items.length + " data sekaligus ke server...");
+  try {
+    const res = await apiCall({
+      action: "admin_absen_manual_massal",
+      shift: shift,
+      status_absen: statusAbsen,
+      items: items
+    });
+    hideLoader();
+    if (res && res.status === "success") {
+      alert("✅ Selesai! " + res.sukses + " entri absensi tersimpan sekaligus & rekap gaji ter-update.");
+      loadAdminData();
+      if (typeof loadMonitoringAbsen === "function") loadMonitoringAbsen();
+    } else {
+      alert("Gagal menyimpan: " + (res && res.message ? res.message : "Terjadi kesalahan."));
+    }
+  } catch (e) {
+    hideLoader();
+    alert("Koneksi terputus saat mengirim: " + e.message);
+  }
+}
+
+    function bukaSlipPersonil(idTarget) {
+      switchTab("slip");
+      loadSlipGaji(idTarget);
+    }
+
+    function bukaModalEdit(id, nama, tlain) {
+      document.getElementById("edit-id-val").value = id;
+      document.getElementById("edit-nama-label").innerText = `${nama} (${id})`;
+      document.getElementById("edit-tlain-val").value = tlain || 0;
+      document.getElementById("modal-edit").classList.remove("hidden");
+    }
+
+    function tutupModalEdit() {
+      document.getElementById("modal-edit").classList.add("hidden");
+    }
+
+    async function simpanEditAdmin() {
+      const id = document.getElementById("edit-id-val").value;
+      const tlain = Number(document.getElementById("edit-tlain-val").value) || 0;
+      showLoader("Menyimpan perubahan...");
+      const res = await apiCall({ action: "admin_edit", id: id, tlain: tlain });
+      hideLoader();
+      alert(res.message);
+      tutupModalEdit();
+      loadAdminData();
+    }
+
+    async function gantiPin() {
+      const lama = document.getElementById("pin-lama").value.trim();
+      const baru = document.getElementById("pin-baru").value.trim();
+      if (!lama || !baru) return alert("Isi PIN lama dan PIN baru!");
+      if (baru.length < 4 || baru.length > 6) return alert("PIN baru harus 4 sampai 6 digit angka!");
+      showLoader("Menyimpan PIN baru...");
+      const res = await apiCall({ action: "ganti_pin", id: currentUser.id, pin_lama: lama, pin_baru: baru });
+      hideLoader();
+      alert(res.message);
+      if (res.status === "success") {
+        document.getElementById("pin-lama").value = "";
+        document.getElementById("pin-baru").value = "";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run.withSuccessHandler((res) => {
+          if (res && res.kiri) document.getElementById("img-logo-kiri").src = res.kiri;
+          if (res && res.kanan) document.getElementById("img-logo-kanan").src = res.kanan;
+        }).getLogoBase64();
+      }
+      const saved = localStorage.getItem("sec_user");
+      if (saved) {
+        try {
+          currentUser = JSON.parse(saved);
+          tampilkanDashboard();
+        } catch (e) {
+          localStorage.removeItem("sec_user");
+        }
+      }
+    });
+    // =========================================================================
+// JAVASCRIPT KALENDER JADWAL GRUP A, B, C & HARI LIBUR
+// =========================================================================
+function badgeShift(sh) {
+  if (sh === "Pagi") return '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-bold text-[11px]">☀️ Pagi</span>';
+  if (sh === "Malam") return '<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 font-bold text-[11px]">🌙 Malam</span>';
+  return '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[11px]">🛌 Libur</span>';
+}
+    function renderDaftarGrupUI(res) {
+      if (res.anggotaGrup) {
+        if (document.getElementById("list-anggota-A")) document.getElementById("list-anggota-A").innerText = (res.anggotaGrup.A || []).join(", ") || "-";
+        if (document.getElementById("list-anggota-B")) document.getElementById("list-anggota-B").innerText = (res.anggotaGrup.B || []).join(", ") || "-";
+        if (document.getElementById("list-anggota-C")) document.getElementById("list-anggota-C").innerText = (res.anggotaGrup.C || []).join(", ") || "-";
+      }
+      const sel = document.getElementById("roll-nama");
+      if (sel && res.daftarRolling) {
+        sel.innerHTML = '<option value="">-- Pilih Personil --</option>' +
+          res.daftarRolling.map(p => `<option value="${p.nama}">${p.nama} (Grup ${p.grup})</option>`).join("");
+      }
+    }
+
+async function loadJadwalKalender() {
+  const inpBln = document.getElementById("jadwal-bulan");
+  if (inpBln && !inpBln.value) {
+    inpBln.value = new Date().toISOString().slice(0, 7);
+  }
+  const panelAdm = document.getElementById("panel-admin-jadwal");
+  if (panelAdm && currentUser && String(currentUser.role || "").toLowerCase().includes("admin")) {
+    panelAdm.classList.remove("hidden");
+  }
+
+  const semuaTbody = document.querySelectorAll('[id="tabel-jadwal-body"]');
+  semuaTbody.forEach(el => el.innerHTML = '<tr><td colspan="4" class="py-4 text-slate-400">Memuat jadwal...</td></tr>');
+
+  const buatBadgeShift = (s) => {
+    const u = String(s || "-").trim().toUpperCase();
+    if (u.includes("PAGI")) return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">🌅 Pagi</span>';
+    if (u.includes("MALAM") || u.includes("SIANG")) return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">🌙 ' + s + '</span>';
+    if (u.includes("LIBUR") || u === "OFF") return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">🏖️ Libur</span>';
+    return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">' + s + '</span>';
+  };
+
+  try {
+    const res = await apiCall({ action: "get_jadwal_data", bulan: inpBln.value });
+        if (!res || res.status !== "success") {
+      const pesanErr = res && res.message ? res.message : JSON.stringify(res);
+      semuaTbody.forEach(el => el.innerHTML = '<tr><td colspan="4" class="py-4 text-rose-600 font-semibold">Gagal: ' + pesanErr + '</td></tr>');
+      return;
+    }
+    try { renderDaftarGrupUI(res); } catch (e) {}
+
+    const namaHari = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    const htmlRows = (res.kalender || []).map(row => {
+      const dt = new Date(row.tanggal + "T00:00:00");
+      const hr = namaHari[dt.getDay()];
+      const isToday = row.tanggal === todayStr;
+      const isLiburNas = Boolean(row.liburNasional);
+      const rowBg = isToday ? "bg-emerald-50 font-semibold" : (isLiburNas ? "bg-rose-50/70" : "");
+
+      return '<tr class="' + rowBg + ' border-b border-slate-100">' +
+        '<td class="py-2 px-2 text-left">' +
+          '<div class="font-bold ' + (isLiburNas ? 'text-rose-700' : 'text-slate-800') + '">' +
+            String(row.hari).padStart(2, "0") + ' (' + hr + ')' + (isToday ? ' <span class="text-[9px] bg-emerald-600 text-white px-1 rounded">HARI INI</span>' : '') +
+          '</div>' +
+          (isLiburNas ? '<div class="text-[10px] font-bold text-rose-600">🚩 ' + row.liburNasional.nama + '</div>' : '') +
+          (row.revisi ? '<div class="text-[10px] text-amber-700">✏️ ' + (row.catatan || 'Revisi manual') + '</div>' : '') +
+        '</td>' +
+        '<td class="py-2 px-1">' + buatBadgeShift(row.A) + '</td>' +
+        '<td class="py-2 px-1">' + buatBadgeShift(row.B) + '</td>' +
+        '<td class="py-2 px-1">' + buatBadgeShift(row.C) + '</td>' +
+      '</tr>';
+    }).join("");
+
+    semuaTbody.forEach(el => el.innerHTML = htmlRows);
+
+    const boxLib = document.getElementById("daftar-hari-libur");
+    if (boxLib) {
+      const libArr = res.hariLibur || [];
+      boxLib.innerHTML = libArr.length === 0
+        ? '<p class="text-slate-400 italic">Belum ada hari libur nasional yang ditambahkan.</p>'
+        : libArr.map(l =>
+          '<div class="flex items-center justify-between p-2 rounded-xl bg-rose-50 border border-rose-200">' +
+            '<div><span class="font-bold text-rose-900">' + l.tanggal + '</span> — ' + l.nama + (l.insentif > 0 ? ' <span class="text-emerald-700 font-bold">(+Rp ' + Number(l.insentif).toLocaleString("id-ID") + ')</span>' : '') + '</div>' +
+            '<button onclick="hapusHariLibur(\'' + l.tanggal + '\')" class="text-rose-600 font-bold px-2">🗑️</button>' +
+          '</div>'
+        ).join("");
+    }
+  } catch (e) {
+    semuaTbody.forEach(el => el.innerHTML = '<tr><td colspan="4" class="py-4 text-rose-500">Error jadwal: ' + e.message + '</td></tr>');
+  }
+}
+
+    function renderDaftarGrupUI(res) {
+      if (res.anggotaGrup) {
+        if (document.getElementById("list-anggota-A")) document.getElementById("list-anggota-A").innerText = (res.anggotaGrup.A || []).join(", ") || "-";
+        if (document.getElementById("list-anggota-B")) document.getElementById("list-anggota-B").innerText = (res.anggotaGrup.B || []).join(", ") || "-";
+        if (document.getElementById("list-anggota-C")) document.getElementById("list-anggota-C").innerText = (res.anggotaGrup.C || []).join(", ") || "-";
+      }
+      const sel = document.getElementById("roll-nama");
+      if (sel && res.daftarRolling) {
+        sel.innerHTML = res.daftarRolling.map(p => `<option value="${p.nama}">${p.nama} (Saat ini: Grup ${p.grup})</option>`).join("");
+      }
+    }
+
+    async function simpanRollingAnggota() {
+      const nama = document.getElementById("roll-nama").value;
+      const grup_baru = document.getElementById("roll-grup").value;
+      const tanggal = document.getElementById("roll-tgl").value;
+      const keterangan = document.getElementById("roll-ket").value;
+      if (!nama) return alert("Pilih personil terlebih dahulu!");
+      showLoader("Menyimpan rolling personil...");
+      try {
+        const res = await apiCall({ action: "simpan_rolling_anggota", nama, grup_baru, tanggal, keterangan });
+        hideLoader();
+        alert(res.message);
+        if (res.status === "success") {
+          document.getElementById("roll-ket").value = "";
+          loadJadwalKalender();
+        }
+      } catch (e) {
+        hideLoader();
+        alert("Gagal menyimpan rolling personil.");
+      }
+    }
+
+async function simpanRevisiJadwal() {
+  const tanggal = document.getElementById("rev-jad-tgl").value;
+  const grup = document.getElementById("rev-jad-grup").value;
+  const shift = document.getElementById("rev-jad-shift").value;
+  const keterangan = document.getElementById("rev-jad-ket").value;
+  if (!tanggal) return alert("Pilih tanggal terlebih dahulu!");
+  showLoader("Menyimpan revisi jadwal...");
+  const res = await apiCall({ action: "simpan_revisi_jadwal", tanggal, grup, shift, keterangan });
+  hideLoader();
+  alert(res.message);
+  loadJadwalKalender();
+}
+
+async function simpanHariLibur() {
+  const tanggal = document.getElementById("lib-tgl").value;
+  const nama = document.getElementById("lib-nama").value;
+  const insentif = document.getElementById("lib-insentif").value;
+  if (!tanggal || !nama) return alert("Tanggal dan nama hari libur wajib diisi!");
+  showLoader("Menyimpan hari libur...");
+  const res = await apiCall({ action: "simpan_hari_libur", tanggal, nama, insentif });
+  hideLoader();
+  alert(res.message);
+  document.getElementById("lib-nama").value = "";
+  loadJadwalKalender();
+}
+
+async function hapusHariLibur(tanggal) {
+  if (!confirm("Hapus hari libur tanggal " + tanggal + "?")) return;
+  showLoader("Menghapus...");
+  const res = await apiCall({ action: "hapus_hari_libur", tanggal });
+  hideLoader();
+  loadJadwalKalender();
+}
+
+  </script>
+</body>
+</html>
