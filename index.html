@@ -298,6 +298,7 @@
             <hr class="border-slate-200">
             <div class="flex justify-between text-rose-600"><span>Potongan Tidak Masuk</span><span id="slip-pot-absen">- Rp 0</span></div>
             <div class="flex justify-between text-rose-600"><span>Potongan Kasbon / Soft Loan</span><span id="slip-pot-kasbon">- Rp 0</span></div>
+            <div class="flex justify-between text-rose-600"><span id="lbl-pot-kasbon">Potongan Kasbon</span><span id="slip-pot-kasbon">- Rp 0</span></div>
           </div>
 
           <div class="mt-4 bg-emerald-600 text-white p-3.5 rounded-xl flex justify-between items-center">
@@ -1617,6 +1618,8 @@ if (typeof loadAdminData === "function") loadAdminData();
     document.getElementById("slip-lembur").innerText = "+ " + rp(s.lembur_rp ?? s.nominal_lembur);
     document.getElementById("slip-tlain").innerText = "+ " + rp(s.tlain ?? s.tunj_lain);
     document.getElementById("slip-pot-absen").innerText = "- " + rp(s.pot_absen ?? s.pot_alpa);
+    const elLblPot = document.getElementById("lbl-pot-kasbon");
+    if (elLblPot) elLblPot.innerText = s.label_pot_kasbon || "Potongan Kasbon";
     document.getElementById("slip-pot-kasbon").innerText = "- " + rp(s.pot_kasbon ?? s.potongan_kasbon);
     document.getElementById("slip-thp").innerText = rp(s.thp ?? s.total_gaji);
   } catch (e) {
