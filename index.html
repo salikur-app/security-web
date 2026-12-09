@@ -812,7 +812,7 @@ function switchTab(t, skipLoadSlip = false) {
       }
       elTab.classList.add("hidden");
     }
-    if (elNav) elNav.classList.replace("text-emerald-600", "text-slate-500");
+       if (elNav) elNav.classList.replace("text-emerald-600", "text-slate-500");
   });
   const targetTab = document.getElementById("tab-" + t);
   const targetNav = document.getElementById("nav-" + t);
@@ -822,11 +822,12 @@ function switchTab(t, skipLoadSlip = false) {
   }
   if (targetNav) targetNav.classList.replace("text-slate-500", "text-emerald-600");
   if (t === "jadwal") loadJadwalKalender();
-  if (t === "ajuan") { ubahFormAjuan(); (); }
+  if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
   if (t === "slip" && !skipLoadSlip) loadSlipGaji();
-  if (t === "admin") { loadMonitoringAbsen(); (); loadAdminData(); }
+  if (t === "admin") { loadMonitoringAbsen(); loadPengajuan(); loadAdminData(); }
   terapkanHakAksesKetua();
 }
+
 
 function kembaliKeBeranda() {
   if (!currentUser) return;
