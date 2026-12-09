@@ -260,7 +260,7 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <div class="flex justify-between items-center mb-2">
             <h3 class="text-xs font-bold text-slate-800">Riwayat Pengajuan Saya</h3>
-            <button onclick="loadPengajuan()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
+            <button onclick="()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
           </div>
           <div id="list-ajuan-user" class="space-y-2 text-xs text-slate-600">Memuat riwayat...</div>
         </div>
@@ -326,7 +326,7 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <div class="flex justify-between items-center mb-2">
             <h3 id="judul-box-approval" class="text-xs font-bold text-amber-700 uppercase">⏳ Persetujuan Kasbon / Cuti / Izin</h3>
-            <button onclick="loadPengajuan()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
+            <button onclick="()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
           </div>
                   <div id="box-saklar-softloan" class="hidden mb-3 p-3 rounded-xl border border-indigo-200 bg-indigo-50 flex items-center justify-between gap-2">
           <div>
@@ -822,9 +822,9 @@ function switchTab(t, skipLoadSlip = false) {
   }
   if (targetNav) targetNav.classList.replace("text-slate-500", "text-emerald-600");
   if (t === "jadwal") loadJadwalKalender();
-  if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
+  if (t === "ajuan") { ubahFormAjuan(); (); }
   if (t === "slip" && !skipLoadSlip) loadSlipGaji();
-  if (t === "admin") { loadMonitoringAbsen(); loadPengajuan(); loadAdminData(); }
+  if (t === "admin") { loadMonitoringAbsen(); (); loadAdminData(); }
   terapkanHakAksesKetua();
 }
 
@@ -1203,7 +1203,7 @@ function kembaliKeBeranda() {
           const stFile = document.getElementById("status-file-ajuan");
           if (stFile) stFile.innerText = "";
           lampiranAjuanBase64 = null;
-          loadPengajuan();
+          ();
         }
       } catch (e) {
         hideLoader();
@@ -1243,7 +1243,7 @@ function kembaliKeBeranda() {
    }
    hideLoader();
    alert("Selesai! Berhasil diproses: " + sukses + " ajuan" + (gagal > 0 ? ", Gagal: " + gagal : ""));
-   loadPengajuan();
+   ();
    if (typeof loadAdminData === "function") loadAdminData();
  }
 
@@ -1287,7 +1287,7 @@ function kembaliKeBeranda() {
       }
       hideLoader();
       alert("Selesai! Berhasil diproses: " + sukses + " ajuan" + (gagal > 0 ? ", Gagal: " + gagal : ""));
-      loadPengajuan();
+      ();
       if (typeof loadAdminData === "function") loadAdminData();
     }
     async function loadMonitoringAbsen() {
@@ -1382,12 +1382,14 @@ function kembaliKeBeranda() {
       }
     }
 
-        function renderKartuApprovalAdmin(x, isChief, isBendahara, isKetua, tanggalTerpakai) {
+      function renderKartuApprovalAdmin(x, isChief, isBendahara, isKetua, tanggalTerpakai) {
       const st = String(x.status || "").trim().toUpperCase();
       const jnsLow = String(x.jenis || "").trim().toLowerCase();
-      const isUang = (jnsLow === "kasbon" || jnsLow === "soft loan");
-      const reqId = x.id_req || x.id_pengajuan || x.id_ajuan || x.id || Object.values(x).at(0);
-      const userId = x.id_user || x.id_anggota || x.id_personil || Object.values(x).at(3) || "-";
+      const isKasbon = (jnsLow === "kasbon");
+      const isSoftLoan = (jnsLow === "soft loan");
+      const isUang = (isKasbon || isSoftLoan);
+      const reqId = x.id_req || x.id_pengajuan || x.id_ajuan || x.id || Object.values(x)[0];
+      const userId = x.id_user || x.id_anggota || x.id_personil || Object.values(x)[3] || "-";
       const nilai = isUang ? "Rp " + Number(x.nominal_hari).toLocaleString("id-ID") : x.nominal_hari + " Hari (" + x.tgl_mulai + ")";
       const linkFoto = (x.lampiran && x.lampiran.startsWith("http")) ? '<a href="' + x.lampiran + '" target="_blank" class="text-blue-600 underline text-[11px] block mt-1">📎 Lihat Lampiran</a>' : "";
       const jmlBentrok = (!isUang && x.tgl_mulai) ? (tanggalTerpakai[x.tgl_mulai] || 0) : 0;
@@ -1397,32 +1399,31 @@ function kembaliKeBeranda() {
       function btn(aksi, warna, teks) { return '<button onclick="aksiApprove(\'' + reqId + '\', \'' + aksi + '\')" style="background-color:' + warna + ' !important; color:#ffffff !important;" class="flex-1 font-bold py-1.5 rounded-lg text-[11px]">' + teks + '</button>'; }
       function waitBox(bg, col, teks) { return '<div class="w-full text-center py-1.5 rounded-lg ' + bg + ' ' + col + ' text-[11px]">' + teks + '</div>'; }
 
-      if (st === "PENDING" && isUang) {
-        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">' + x.jenis + ' • Tahap 1: Ketua Forum</span>';
+      if (st === "PENDING" && isKasbon) {
+        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Kasbon • Eksekusi Bendahara</span>';
+        if (isBendahara || (!isChief && !isKetua)) { bisaCentang = true; tombol = btn("DISETUJUI", "#059669", "💸 Eksekusi / Cairkan Kasbon") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
+        else { tombol = waitBox("bg-emerald-50", "text-emerald-700", "⏳ Menunggu Eksekusi Bendahara"); }
+      } else if (st === "PENDING" && isSoftLoan) {
+        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Soft Loan • Tahap 1: Ketua Forum</span>';
         if (isKetua || (!isChief && !isBendahara)) { bisaCentang = true; tombol = btn("ACC_KETUA", "#2563eb", "✅ ACC Ketua & Ke Bendahara") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
         else { tombol = waitBox("bg-slate-100", "text-slate-600", "⏳ Menunggu Persetujuan Ketua Forum"); }
       } else if (st === "PENDING") {
         badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Tahap 1: Approval Chief</span>';
-        if (isChief || (!isBendahara && !isKetua)) { bisaCentang = true; tombol = btn("ACC_CHIEF", "#0891b2", "✅ ACC Chief & Ke Ketua") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
+        if (isChief || (!isBendahara && !isKetua)) { bisaCentang = true; tombol = btn("ACC_CHIEF", "#0891b2", "✅ ACC Chief & Ke Bendahara") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
         else { tombol = waitBox("bg-slate-100", "text-slate-600", "⏳ Menunggu ACC Tahap 1 (Chief Mudjiono)"); }
-      } else if (st === "ACC_CHIEF") {
-        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Tahap 2: Approval Ketua Forum</span>';
-        if (isKetua || (!isChief && !isBendahara)) { bisaCentang = true; tombol = btn("ACC_KETUA", "#2563eb", "✅ ACC Ketua & Ke Bendahara") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
-        else { tombol = waitBox("bg-blue-50", "text-blue-700", "🔷 Sudah ACC Chief • Menunggu Ketua Forum"); }
-      } else if (st === "ACC_KETUA") {
-        const lblTahap = isUang ? x.jenis + " • Eksekusi Bendahara" : "Tahap 3: Eksekusi Final Bendahara";
-        const lblTombol = isUang ? "💸 Eksekusi / Cairkan " + x.jenis : "✅ Eksekusi & Setujui Final";
-        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">' + lblTahap + '</span>';
+      } else if (st === "ACC_CHIEF" || st === "ACC_KETUA") {
+        const infoAsal = (st === "ACC_CHIEF") ? "Sudah ACC Chief" : "Sudah ACC Ketua";
+        const lblTombol = isSoftLoan ? "💸 Eksekusi / Cairkan Soft Loan" : "✅ Eksekusi & Setujui Final";
+        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Tahap 2: Eksekusi Bendahara</span>';
         if (isBendahara || (!isChief && !isKetua)) { bisaCentang = true; tombol = btn("DISETUJUI", "#059669", lblTombol) + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
-        else { tombol = waitBox("bg-emerald-50", "text-emerald-700", "✅ Sudah ACC Ketua • Menunggu Eksekusi Bendahara"); }
+        else { tombol = waitBox("bg-emerald-50", "text-emerald-700", "✅ " + infoAsal + " • Menunggu Eksekusi Bendahara"); }
       }
 
       const chkHtml = bisaCentang ? '<input type="checkbox" value="' + reqId + '" data-jenis="' + x.jenis + '" onchange="updateHitunganMassal()" class="chk-ajuan-massal w-4 h-4 mt-0.5 accent-emerald-600 cursor-pointer">' : '';
       return '<div class="p-3 rounded-xl border border-slate-200 bg-white shadow-sm space-y-2"><div class="flex items-start justify-between gap-2"><div class="flex items-start gap-2">' + chkHtml + '<div><p class="font-bold text-slate-800 text-xs">' + x.nama + ' <span class="text-[10px] font-normal text-slate-500">(' + userId + ')</span></p><p class="text-[11px] font-semibold text-emerald-700">' + x.jenis + ' • ' + nilai + '</p></div></div>' + badge + '</div><p class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg">' + x.keterangan + linkFoto + infoBentrok + '</p><div class="flex gap-2 pt-1">' + tombol + '</div></div>';
     }
 
-
-    async function loadPengajuan() {
+        async function loadPengajuan() {
       if (!currentUser || !currentUser.id) return;
       const boxUser = document.getElementById("list-ajuan-user");
       const boxAdmin = document.getElementById("admin-ajuan-list");
@@ -1450,7 +1451,7 @@ function kembaliKeBeranda() {
             const isUang = (jnsLow === "kasbon" || jnsLow === "soft loan");
             const nilai = isUang ? "Rp " + Number(x.nominal_hari).toLocaleString("id-ID") : x.nominal_hari + " Hari (" + x.tgl_mulai + ")";
             let badge = "bg-amber-100 text-amber-800", lbl = jnsLow === "kasbon" ? "⏳ Menunggu Eksekusi Bendahara" : (jnsLow === "soft loan" ? "⏳ Tahap 1: Menunggu Persetujuan Ketua" : "⏳ Tahap 1: Menunggu ACC Chief");
-            if (st === "ACC_CHIEF") { badge = "bg-cyan-100 text-cyan-800"; lbl = "🔷 Tahap 2: Diproses Ketua Forum"; }
+            if (st === "ACC_CHIEF") { badge = "bg-cyan-100 text-cyan-800"; lbl = "🔷 Disetujui Chief • Menunggu Eksekusi Bendahara"; }
             else if (st === "ACC_KETUA") { badge = "bg-indigo-100 text-indigo-800"; lbl = "💸 Disetujui Ketua • Menunggu Eksekusi Bendahara"; }
             else if (st === "DISETUJUI" || st === "APPROVED") { badge = "bg-emerald-100 text-emerald-700"; lbl = "✅ Disetujui & Dieksekusi"; }
             else if (st === "DITOLAK" || st === "REJECTED") { badge = "bg-rose-100 text-rose-700"; lbl = "❌ Ditolak"; }
@@ -1472,7 +1473,7 @@ function kembaliKeBeranda() {
             const st = String(x.status || "").trim().toUpperCase();
             const jnsLow = String(x.jenis || "").trim().toLowerCase();
             if (isChief && (jnsLow === "kasbon" || jnsLow === "soft loan")) return false;
-            if (isKetua && jnsLow === "kasbon") return false;
+            if (isKetua && jnsLow !== "soft loan") return false;
             return ["PENDING", "ACC_CHIEF", "ACC_KETUA"].includes(st);
           });
 
@@ -1482,8 +1483,8 @@ function kembaliKeBeranda() {
             const st = String(x.status || "").trim().toUpperCase();
             const jnsLow = String(x.jenis || "").trim().toLowerCase();
             if (isChief) return jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "PENDING";
-            if (isKetua) return (jnsLow === "soft loan" && st === "PENDING") || (jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "ACC_CHIEF");
-            if (isBendahara) return (jnsLow === "kasbon" && st === "PENDING") || st === "ACC_KETUA";
+            if (isKetua) return jnsLow === "soft loan" && st === "PENDING";
+            if (isBendahara) return (jnsLow === "kasbon" && st === "PENDING") || st === "ACC_CHIEF" || st === "ACC_KETUA";
             return true;
           }).length;
 
@@ -1497,6 +1498,7 @@ function kembaliKeBeranda() {
         }
       } catch (e) { if (boxAdmin) boxAdmin.innerHTML = '<p class="text-rose-500 text-xs">Gagal memuat data pengajuan.</p>'; }
     }
+
     let statusSoftLoanSaatIni = false;
 
     function terapkanStatusSoftLoanUI(isAktif) {
