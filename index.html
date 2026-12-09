@@ -1204,7 +1204,7 @@ function kembaliKeBeranda() {
           const stFile = document.getElementById("status-file-ajuan");
           if (stFile) stFile.innerText = "";
           lampiranAjuanBase64 = null;
-          ();
+          loadPengajuan();
         }
       } catch (e) {
         hideLoader();
@@ -1216,7 +1216,7 @@ function kembaliKeBeranda() {
       document.querySelectorAll(".chk-ajuan-massal").forEach(cb => {
         cb.checked = src.checked;
       });
-      updateCounterAjuanMassal();
+      updateCounterAjuanMassal
     }
 
     function updateCounterAjuanMassal() {
@@ -1242,10 +1242,10 @@ function kembaliKeBeranda() {
        else gagal++;
      } catch (e) { gagal++; }
    }
-   hideLoader();
+   hideLoader
    alert("Selesai! Berhasil diproses: " + sukses + " ajuan" + (gagal > 0 ? ", Gagal: " + gagal : ""));
-   ();
-   if (typeof loadAdminData === "function") loadAdminData();
+   
+   if (typeof loadAdminData === "function") loadAdminData
  }
 
 
@@ -1253,7 +1253,7 @@ function kembaliKeBeranda() {
       document.querySelectorAll(".chk-ajuan-massal").forEach(function(cb) {
         cb.checked = src.checked;
       });
-      updateCounterAjuanMassal();
+      updateCounterAjuanMassal
     }
 
     function toggleCentangSemuaAjuan(src) {
