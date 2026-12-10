@@ -2176,6 +2176,14 @@ async function hapusHariLibur(tanggal) {
         alert("Gagal menyetorkan bonus ke gaji.");
       }
     }
+    // Otomatis muat data Penilaian & Bonus saat kartu terlihat di layar
+    setInterval(function() {
+      const cardBonus = document.getElementById("card-penilaian-bonus");
+      if (cardBonus && cardBonus.offsetParent !== null && dataPenilaianBonus.length === 0 && !cardBonus.dataset.autoLoaded) {
+        cardBonus.dataset.autoLoaded = "1";
+        loadPenilaianBonus();
+      }
+    }, 800);
 
   </script>
 </body>
