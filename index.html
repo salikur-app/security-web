@@ -274,6 +274,7 @@
           <p class="text-[11px] text-slate-500">Periode: <strong id="slip-periode">-</strong></p>
           <p class="text-[11px] text-slate-700 font-bold mt-0.5"><span id="slip-nama">-</span> (<span id="slip-id">-</span>)</p>
         </div>
+            <button id="btn-kembali-admin" onclick="switchTab('admin')" style="background-color:#1e293b !important; color:#ffffff !important;" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold mr-1 shadow-sm">← Admin</button>
             <button onclick="loadSlipGaji()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">↻ Refresh</button>
           </div>
 
@@ -294,7 +295,7 @@
             <div class="flex justify-between"><span class="text-slate-600">Tunjangan BPJS</span><span class="font-semibold" id="slip-tbpjs">Rp 0</span></div>
             <div class="flex justify-between"><span class="text-slate-600">Uang Patroli</span><span class="font-semibold" id="slip-patroli">Rp 0</span></div>
             <div class="flex justify-between"><span class="text-slate-600">Lembur</span><span class="font-semibold text-emerald-600" id="slip-lembur">+ Rp 0</span></div>
-            <div class="flex justify-between"><span class="text-slate-600">Tunjangan Lain / Bonus</span><span class="font-semibold text-emerald-600" id="slip-tlain">+ Rp 0</span></div>
+            <div class="flex justify-between"><span class="text-slate-600" id="lbl-tunj-lain">Tunjangan Lain</span><span class="font-semibold text-emerald-600" id="slip-tlain">+ Rp 0</span></div>
             <hr class="border-slate-200">
             <div class="flex justify-between text-rose-600"><span>Potongan Tidak Masuk</span><span id="slip-pot-absen">- Rp 0</span></div>
             <div class="flex justify-between text-rose-600"><span id="lbl-pot-kasbon">Potongan Kasbon</span><span id="slip-pot-kasbon">- Rp 0</span></div>
@@ -397,6 +398,37 @@
             <button id="btn-simpan-bonus" onclick="simpanPenilaianBonus()" style="background-color:#d97706 !important; color:#ffffff !important;" class="w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">💾 Simpan Penilaian</button>
             <button id="btn-cairkan-bonus" onclick="cairkanBonusKeGaji()" style="background-color:#059669 !important; color:#ffffff !important;" class="hidden w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">💸 Setor Bonus ke Slip Gaji Bulan Ini</button>
           </div>
+        </div>
+        <!-- KARTU INPUT & SETOR THR TAHUNAN (KHUSUS BENDAHARA) -->
+        <div id="card-thr-bendahara" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-emerald-300 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold text-emerald-900 uppercase">🎁 Input & Setor THR Tahunan</h3>
+              <p class="text-[11px] text-slate-500">Khusus Bendahara • Nominal bisa diatur berbeda per personel (termasuk Chief)</p>
+            </div>
+            <button onclick="muatDaftarThrBendahara()" style="background-color:#059669 !important; color:#ffffff !important;" class="px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm">↻ Muat Daftar</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-200 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Patokan THR Penuh (Rp)</label>
+              <input type="number" id="thr-nominal-penuh" value="1000000" class="w-full px-2 py-1 rounded-lg border border-emerald-300 bg-white font-bold text-slate-800">
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="hitungUlangTabelThr()" style="background-color:#047857 !important; color:#ffffff !important;" class="w-full py-1.5 rounded-lg font-bold text-xs shadow-sm">⚡ Isi Otomatis Proporsional</button>
+            </div>
+          </div>
+
+          <div id="list-thr-bendahara" class="space-y-1.5 max-h-80 overflow-y-auto pr-1 text-xs">
+            <p class="text-slate-400 italic">Klik "↻ Muat Daftar" untuk menampilkan daftar personel...</p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-900 text-white flex justify-between items-center text-xs">
+            <span class="font-semibold">Total Anggaran THR:</span>
+            <span id="total-anggaran-thr" class="text-sm font-extrabold text-emerald-400">Rp 0</span>
+          </div>
+
+          <button onclick="cairkanThrKeGaji()" style="background-color:#059669 !important; color:#ffffff !important;" class="w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">🎁 Setor THR ke Slip Gaji Bulan Ini</button>
         </div>
 
 
@@ -1675,7 +1707,12 @@ if (typeof loadAdminData === "function") loadAdminData();
     document.getElementById("slip-tbpjs").innerText = rp(s.tbpjs ?? s.tunj_bpjs);
     document.getElementById("slip-patroli").innerText = rp(s.patroli ?? s.uang_patroli);
     document.getElementById("slip-lembur").innerText = "+ " + rp(s.lembur_rp ?? s.nominal_lembur);
-    document.getElementById("slip-tlain").innerText = "+ " + rp(s.tlain ?? s.tunj_lain);
+     const elLblTlain = document.getElementById("lbl-tunj-lain");
+ if (elLblTlain) elLblTlain.innerText = s.label_tunj_lain || "Tunjangan Lain";
+ document.getElementById("slip-tlain").innerText = "+ " + rp(s.tlain ?? s.tunj_lain);
+
+ const btnBackAdm = document.getElementById("btn-kembali-admin");
+ if (btnBackAdm) btnBackAdm.classList.toggle("hidden", !currentUser || currentUser.id === idCek);
     document.getElementById("slip-pot-absen").innerText = "- " + rp(s.pot_absen ?? s.pot_alpa);
     const elLblPot = document.getElementById("lbl-pot-kasbon");
     if (elLblPot) elLblPot.innerText = s.label_pot_kasbon || "Potongan Kasbon";
