@@ -340,19 +340,19 @@
 
           <div id="admin-ajuan-list" class="space-y-2 text-xs text-slate-600">Memuat...</div>
         </div>
-                  <!-- KARTU PENILAIAN KINERJA & BONUS TAHUNAN -->
+               <!-- KARTU PENILAIAN KINERJA & BONUS TAHUNAN -->
         <div id="card-penilaian-bonus" class="bg-white p-4 rounded-2xl shadow-sm border border-amber-300 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h3 class="text-xs font-extrabold text-amber-900 uppercase">🏆 Penilaian Kinerja & Bonus Tahunan</h3>
-              <p class="text-[11px] text-slate-500">Syarat masa kerja ≥ 1 tahun • Otomatis hitung Grade A/B/C & Bonus</p>
+              <h3 class="text-xs font-extrabold text-amber-900 uppercase">🏆 Penilaian & Bonus Tahunan Security</h3>
+              <p class="text-[11px] text-slate-500">Khusus 12 Anggota (Group A, B, C) • Syarat masa kerja ≥ 1 tahun</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <select id="bonus-tahun" onchange="loadPenilaianBonus()" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+              <select id="bonus-tahun" onchange="loadPenilaianBonus()" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold bg-white">
                 <option value="2026">2026</option>
                 <option value="2027">2027</option>
               </select>
-              <button onclick="loadPenilaianBonus()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold">↻ Muat</button>
+              <button onclick="loadPenilaianBonus()" style="background-color:#d97706 !important; color:#ffffff !important;" class="px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm">↻ Muat</button>
             </div>
           </div>
 
@@ -372,7 +372,7 @@
           </div>
 
           <div id="list-penilaian-bonus" class="space-y-2 max-h-96 overflow-y-auto pr-1 text-xs">
-            <p class="text-slate-400 italic">Klik "↻ Muat" untuk menampilkan daftar anggota...</p>
+            <p class="text-slate-400 italic">Memuat daftar 12 anggota Security...</p>
           </div>
 
           <div class="p-2.5 rounded-xl bg-slate-900 text-white flex justify-between items-center text-xs">
@@ -385,6 +385,7 @@
             <button id="btn-cairkan-bonus" onclick="cairkanBonusKeGaji()" style="background-color:#059669 !important; color:#ffffff !important;" class="w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">💸 Setor Bonus ke Slip Gaji Bulan Ini</button>
           </div>
         </div>
+
                       <!-- KOREKSI / INPUT ABSENSI MANUAL ADMIN -->
         <div id="box-admin-absen-manual" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
