@@ -340,12 +340,12 @@
 
           <div id="admin-ajuan-list" class="space-y-2 text-xs text-slate-600">Memuat...</div>
         </div>
-               <!-- KARTU PENILAIAN KINERJA & BONUS TAHUNAN -->
-        <div id="card-penilaian-bonus" class="bg-white p-4 rounded-2xl shadow-sm border border-amber-300 space-y-3">
+                <!-- KARTU PENILAIAN KINERJA & BONUS TAHUNAN (SAKLAR ON/OFF + 3 PENILAI) -->
+        <div id="card-penilaian-bonus" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-amber-300 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h3 class="text-xs font-extrabold text-amber-900 uppercase">🏆 Penilaian & Bonus Tahunan Security</h3>
-              <p class="text-[11px] text-slate-500">Khusus 12 Anggota (Group A, B, C) • Syarat masa kerja ≥ 1 tahun</p>
+              <h3 id="judul-penilaian-bonus" class="text-xs font-extrabold text-amber-900 uppercase">🏆 Penilaian & Bonus Tahunan Security</h3>
+              <p id="subjudul-penilaian-bonus" class="text-[11px] text-slate-500">Khusus 12 Anggota Security (Group A, B, C)</p>
             </div>
             <div class="flex items-center gap-1.5">
               <select id="bonus-tahun" onchange="loadPenilaianBonus()" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold bg-white">
@@ -356,7 +356,19 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 bg-amber-50/80 p-2.5 rounded-xl border border-amber-200 text-xs">
+          <!-- SAKLAR ON/OFF KHUSUS BENDAHARA -->
+          <div id="box-saklar-bonus" class="hidden p-3 rounded-xl border border-amber-300 bg-amber-50 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-amber-950">🎛️ Akses Penilaian Chief & Ketua</p>
+              <p id="lbl-status-bonus" class="text-[11px] text-amber-800">Status: NONAKTIF (OFF)</p>
+            </div>
+            <button id="btn-toggle-bonus" onclick="togglePenilaianBonusAdmin()" style="background-color:#475569 !important; color:#ffffff !important;" class="px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-sm">
+              Aktifkan (ON)
+            </button>
+          </div>
+
+          <!-- PENGATURAN PAGU (HANYA MUNCUL UNTUK BENDAHARA) -->
+          <div id="box-pagu-bonus" class="hidden grid grid-cols-3 gap-2 bg-amber-50/80 p-2.5 rounded-xl border border-amber-200 text-xs">
             <div>
               <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Nilai Pagu Bonus (Rp)</label>
               <input type="number" id="bonus-pagu" value="332500" oninput="hitungUlangTabelBonus()" class="w-full px-2 py-1 rounded-lg border border-amber-300 bg-white font-bold text-slate-800">
@@ -375,16 +387,18 @@
             <p class="text-slate-400 italic">Memuat daftar 12 anggota Security...</p>
           </div>
 
-          <div class="p-2.5 rounded-xl bg-slate-900 text-white flex justify-between items-center text-xs">
+          <!-- TOTAL ANGGARAN (HANYA MUNCUL UNTUK BENDAHARA) -->
+          <div id="box-total-bonus" class="hidden p-2.5 rounded-xl bg-slate-900 text-white flex justify-between items-center text-xs">
             <span class="font-semibold">Total Anggaran Bonus Layak:</span>
             <span id="total-anggaran-bonus" class="text-sm font-extrabold text-amber-400">Rp 0</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button onclick="simpanPenilaianBonus()" style="background-color:#d97706 !important; color:#ffffff !important;" class="w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">💾 Simpan Penilaian ke Sheet</button>
-            <button id="btn-cairkan-bonus" onclick="cairkanBonusKeGaji()" style="background-color:#059669 !important; color:#ffffff !important;" class="w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">💸 Setor Bonus ke Slip Gaji Bulan Ini</button>
+          <div id="box-tombol-bonus" class="grid grid-cols-1 gap-2">
+            <button id="btn-simpan-bonus" onclick="simpanPenilaianBonus()" style="background-color:#d97706 !important; color:#ffffff !important;" class="w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">💾 Simpan Penilaian</button>
+            <button id="btn-cairkan-bonus" onclick="cairkanBonusKeGaji()" style="background-color:#059669 !important; color:#ffffff !important;" class="hidden w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">💸 Setor Bonus ke Slip Gaji Bulan Ini</button>
           </div>
         </div>
+
 
                       <!-- KOREKSI / INPUT ABSENSI MANUAL ADMIN -->
         <div id="box-admin-absen-manual" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
@@ -2029,58 +2043,126 @@ async function hapusHariLibur(tanggal) {
   hideLoader();
   loadJadwalKalender();
 }
-    // =========================================================================
-    // LOGIKA PENILAIAN KINERJA & BONUS TAHUNAN
+       // =========================================================================
+    // LOGIKA PENILAIAN KINERJA & BONUS TAHUNAN (SAKLAR ON/OFF + 3 PENILAI)
     // =========================================================================
     let dataPenilaianBonus = [];
+    let statusPenilaianBonusAktif = false;
+
+    function getPeranPenilaiBonus() {
+      if (!currentUser) return "NONE";
+      const myId = String(currentUser.id || "").trim().toUpperCase();
+      const myRole = String(currentUser.role || "").trim().toUpperCase();
+      const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
+      const myNama = String(currentUser.nama || "").trim().toUpperCase();
+
+      if (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO")) return "CHIEF";
+      if (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA")) return "KETUA";
+      if (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA") || myRole === "ADMIN") return "BENDAHARA";
+      return "NONE";
+    }
+
+    function terapkanUISaklarBonus(isOn, peran) {
+      statusPenilaianBonusAktif = isOn;
+      const card = document.getElementById("card-penilaian-bonus");
+      if (!card) return;
+
+      if (peran === "NONE") { card.classList.add("hidden"); return; }
+      if (peran !== "BENDAHARA" && !isOn) { card.classList.add("hidden"); return; }
+
+      card.classList.remove("hidden");
+      const isBend = (peran === "BENDAHARA");
+      document.getElementById("box-saklar-bonus").classList.toggle("hidden", !isBend);
+      document.getElementById("box-pagu-bonus").classList.toggle("hidden", !isBend);
+      document.getElementById("box-total-bonus").classList.toggle("hidden", !isBend);
+      document.getElementById("btn-cairkan-bonus").classList.toggle("hidden", !isBend);
+
+      if (isBend) {
+        document.getElementById("judul-penilaian-bonus").innerText = "🏆 Rekap Penilaian & Bonus Tahunan Security";
+        document.getElementById("subjudul-penilaian-bonus").innerText = "40% Absen + 30% Chief + 20% Ketua + 10% Bendahara";
+        document.getElementById("btn-simpan-bonus").innerText = "💾 Simpan Rekap Penilaian ke Sheet";
+        const lbl = document.getElementById("lbl-status-bonus");
+        const btn = document.getElementById("btn-toggle-bonus");
+        lbl.innerText = isOn ? "Status: AKTIF (ON) • Chief & Ketua dapat menilai" : "Status: NONAKTIF (OFF) • Tersembunyi di Chief & Ketua";
+        btn.innerText = isOn ? "Nonaktifkan (OFF)" : "Aktifkan (ON)";
+        btn.style.setProperty("background-color", isOn ? "#e11d48" : "#059669", "important");
+      } else if (peran === "CHIEF") {
+        document.getElementById("judul-penilaian-bonus").innerText = "📝 Input Penilaian Tahunan (Khusus Chief)";
+        document.getElementById("subjudul-penilaian-bonus").innerText = "Kategori: Patroli, Keamanan Pos & Kepatuhan SOP (Bobot 30%)";
+        document.getElementById("btn-simpan-bonus").innerText = "💾 Simpan Penilaian Chief";
+      } else if (peran === "KETUA") {
+        document.getElementById("judul-penilaian-bonus").innerText = "📝 Input Penilaian Tahunan (Khusus Ketua)";
+        document.getElementById("subjudul-penilaian-bonus").innerText = "Kategori: Sikap, Etika & Pelayanan Warga (Bobot 20%)";
+        document.getElementById("btn-simpan-bonus").innerText = "💾 Simpan Penilaian Ketua";
+      }
+    }
+
+    async function togglePenilaianBonusAdmin() {
+      const targetAktif = !statusPenilaianBonusAktif;
+      showLoader("Mengubah status periode penilaian...");
+      try {
+        const res = await apiCall({ action: "set_penilaian_bonus_aktif", aktif: targetAktif });
+        hideLoader();
+        if (res.status === "success") {
+          terapkanUISaklarBonus(Boolean(res.aktif), getPeranPenilaiBonus());
+          alert(res.message);
+        }
+      } catch (e) {
+        hideLoader();
+        alert("Gagal mengubah status penilaian.");
+      }
+    }
 
     async function loadPenilaianBonus() {
+      const peran = getPeranPenilaiBonus();
+      if (peran === "NONE") return;
+
       const box = document.getElementById("list-penilaian-bonus");
-      if (!box) return;
-      box.innerHTML = '<p class="text-slate-400 italic">Memuat data anggota & skor kehadiran...</p>';
       const tahun = document.getElementById("bonus-tahun").value;
       try {
         const res = await apiCall({ action: "get_penilaian_bonus", tahun: tahun });
         if (res.status !== "success") {
-          box.innerHTML = '<p class="text-rose-500">' + (res.message || "Gagal memuat data") + '</p>';
+          if (box) box.innerHTML = '<p class="text-rose-500">' + (res.message || "Gagal memuat data") + '</p>';
           return;
         }
+        terapkanUISaklarBonus(Boolean(res.aktif), peran);
         if (res.pagu_bonus) document.getElementById("bonus-pagu").value = res.pagu_bonus;
         dataPenilaianBonus = res.data || [];
         renderDaftarPenilaianBonus();
       } catch (e) {
-        box.innerHTML = '<p class="text-rose-500">Koneksi gagal saat memuat penilaian.</p>';
+        if (box) box.innerHTML = '<p class="text-rose-500">Koneksi gagal saat memuat penilaian.</p>';
       }
     }
 
     function evaluasiBarisBonus(item, pagu, plusA, plusB) {
-      const skor = Number(item.skor_kehadiran) || 0;
-      const nilaiAtasan = Number(item.nilai_atasan) || 0;
-      let kategori = "CUKUP BAIK", grade = "C", persen = 60;
-      if (skor >= 90) { kategori = "SANGAT BAIK"; grade = "A"; persen = 100; }
-      else if (skor >= 80) { kategori = "BAIK"; grade = "B"; persen = 80; }
+      const nHadir = Number(item.skor_kehadiran) || 0;
+      const nChief = Number(item.nilai_chief) || 0;
+      const nKetua = Number(item.nilai_ketua) || 0;
+      const nBendahara = Number(item.nilai_bendahara) || 0;
+      const skorAkhir = Math.round((nHadir * 0.40) + (nChief * 0.30) + (nKetua * 0.20) + (nBendahara * 0.10));
 
-      const totalScore = Math.round((persen / 100) * nilaiAtasan);
+      let kategori = "CUKUP BAIK", grade = "C", persen = 60;
+      if (skorAkhir >= 90) { kategori = "SANGAT BAIK"; grade = "A"; persen = 100; }
+      else if (skorAkhir >= 80) { kategori = "BAIK"; grade = "B"; persen = 80; }
+
       if (!item.layak) {
         return Object.assign({}, item, {
-          kategori: kategori, grade: grade, persen_bonus: persen,
-          total_score: totalScore, hasil_dasar: 0, total_bonus: 0
+          skor_akhir: skorAkhir, kategori: kategori, grade: grade, persen_bonus: persen,
+          hasil_dasar: 0, total_bonus: 0
         });
       }
 
       const hasilDasar = Math.round((persen / 100) * pagu);
       const tambahan = (grade === "A") ? plusA : ((grade === "B") ? plusB : 0);
-      const totalBonus = hasilDasar + tambahan;
-
       return Object.assign({}, item, {
-        kategori: kategori, grade: grade, persen_bonus: persen,
-        total_score: totalScore, hasil_dasar: hasilDasar, total_bonus: totalBonus
+        skor_akhir: skorAkhir, kategori: kategori, grade: grade, persen_bonus: persen,
+        hasil_dasar: hasilDasar, total_bonus: hasilDasar + tambahan
       });
     }
-
     function renderDaftarPenilaianBonus() {
       const box = document.getElementById("list-penilaian-bonus");
       if (!box) return;
+      const peran = getPeranPenilaiBonus();
       const pagu = Number(document.getElementById("bonus-pagu").value) || 0;
       const plusA = Number(document.getElementById("bonus-plus-a").value) || 0;
       const plusB = Number(document.getElementById("bonus-plus-b").value) || 0;
@@ -2090,39 +2172,67 @@ async function hapusHariLibur(tanggal) {
         const d = evaluasiBarisBonus(raw, pagu, plusA, plusB);
         grandTotal += d.total_bonus;
 
-        if (!d.layak) {
-          return '<div class="p-3 rounded-xl border border-rose-200 bg-rose-50/70 space-y-1">' +
-            '<div class="flex justify-between items-center">' +
-              '<span class="font-bold text-rose-900">' + d.nama + ' <span class="text-[10px] font-normal">(' + d.masa_kerja_thn + ' Thn)</span></span>' +
-              '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-200 text-rose-800">Belum 1 Thn • Tidak Dapat Bonus</span>' +
+        if (peran === "CHIEF" || peran === "KETUA") {
+          const fieldNama = (peran === "CHIEF") ? "nilai_chief" : "nilai_ketua";
+          const labelInput = (peran === "CHIEF") ? "Nilai Patroli, Pos & SOP (0 - 100)" : "Nilai Etika & Pelayanan Warga (0 - 100)";
+          const nilaiSaatIni = (peran === "CHIEF") ? d.nilai_chief : d.nilai_ketua;
+          const sudahDiisi = (peran === "CHIEF") ? d.sudah_chief : d.sudah_ketua;
+          const badgeStatus = sudahDiisi
+            ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ Sudah Dinilai</span>'
+            : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⏳ Belum Dinilai</span>';
+
+          return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">' +
+            '<div class="flex justify-between items-center gap-2">' +
+              '<p class="font-bold text-slate-800">' + (idx + 1) + '. ' + d.nama + ' <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Group ' + (d.grup || '-') + '</span></p>' +
+              badgeStatus +
             '</div>' +
-            '<p class="text-[11px] text-rose-700">Skor: ' + d.skor_kehadiran + ' (' + d.grade + ') • Total Bonus: <b>Rp 0</b></p>' +
+            '<div>' +
+              '<label class="block text-[10px] font-bold text-slate-600 mb-1">' + labelInput + '</label>' +
+              '<input type="number" min="0" max="100" value="' + nilaiSaatIni + '" onchange="ubahNilaiBonus(' + idx + ', \'' + fieldNama + '\', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-900">' +
+            '</div>' +
+          '</div>';
+        }
+
+        if (!d.layak) {
+          return '<div class="p-3 rounded-xl border border-rose-200 bg-rose-50/70">' +
+            '<div class="flex justify-between items-center">' +
+              '<span class="font-bold text-rose-900">' + (idx + 1) + '. ' + d.nama + ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-200 text-rose-900">Group ' + (d.grup || '-') + '</span> (' + d.masa_kerja_thn + ' Thn)</span>' +
+              '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-200 text-rose-800">Belum 1 Thn • Rp 0</span>' +
+            '</div>' +
           '</div>';
         }
 
         const badgeGrade = d.grade === "A" ? "bg-emerald-100 text-emerald-800" : (d.grade === "B" ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800");
+        const stChief = d.sudah_chief ? "✅" : "⏳";
+        const stKetua = d.sudah_ketua ? "✅" : "⏳";
+
         return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">' +
           '<div class="flex justify-between items-start gap-2">' +
-            '<div><p class="font-bold text-slate-800">' + d.nama + ' <span class="text-[10px] font-normal text-slate-500">(' + d.masa_kerja_thn + ' Thn)</span></p>' +
-            '<p class="text-[10px] text-slate-500">' + d.kategori + ' • Porsi ' + d.persen_bonus + '% • Score: <b>' + d.total_score + '</b></p></div>' +
+            '<div><p class="font-bold text-slate-800">' + (idx + 1) + '. ' + d.nama + ' <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Group ' + (d.grup || '-') + '</span> <span class="text-[10px] font-normal text-slate-500">(' + d.masa_kerja_thn + ' Thn)</span></p>' +
+            '<p class="text-[10px] text-slate-500">' + d.kategori + ' • Skor: <b>' + d.skor_akhir + '</b> • Chief ' + stChief + ' | Ketua ' + stKetua + '</p></div>' +
             '<div class="text-right"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ' + badgeGrade + '">Grade ' + d.grade + '</span>' +
             '<p class="text-xs font-extrabold text-emerald-700 mt-1">Rp ' + d.total_bonus.toLocaleString("id-ID") + '</p></div>' +
           '</div>' +
-          '<div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200">' +
-            '<div><label class="block text-[10px] font-bold text-slate-600">Skor Kehadiran (0-100)</label>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1.5 border-t border-slate-200">' +
+            '<div><label class="block text-[9px] font-bold text-slate-600">Absen (40%)</label>' +
             '<input type="number" min="0" max="100" value="' + d.skor_kehadiran + '" onchange="ubahNilaiBonus(' + idx + ', \'skor_kehadiran\', this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold"></div>' +
-            '<div><label class="block text-[10px] font-bold text-slate-600">Penilaian Atasan (0-50)</label>' +
-            '<input type="number" min="0" max="50" value="' + d.nilai_atasan + '" onchange="ubahNilaiBonus(' + idx + ', \'nilai_atasan\', this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold"></div>' +
+            '<div><label class="block text-[9px] font-bold text-cyan-800">Chief (30%)</label>' +
+            '<input type="number" min="0" max="100" value="' + d.nilai_chief + '" onchange="ubahNilaiBonus(' + idx + ', \'nilai_chief\', this.value)" class="w-full px-2 py-1 rounded-lg border border-cyan-300 bg-white font-bold"></div>' +
+            '<div><label class="block text-[9px] font-bold text-blue-800">Ketua (20%)</label>' +
+            '<input type="number" min="0" max="100" value="' + d.nilai_ketua + '" onchange="ubahNilaiBonus(' + idx + ', \'nilai_ketua\', this.value)" class="w-full px-2 py-1 rounded-lg border border-blue-300 bg-white font-bold"></div>' +
+            '<div><label class="block text-[9px] font-bold text-emerald-800">Bendahara (10%)</label>' +
+            '<input type="number" min="0" max="100" value="' + d.nilai_bendahara + '" onchange="ubahNilaiBonus(' + idx + ', \'nilai_bendahara\', this.value)" class="w-full px-2 py-1 rounded-lg border border-emerald-300 bg-white font-bold"></div>' +
           '</div>' +
         '</div>';
       }).join("");
 
-      document.getElementById("total-anggaran-bonus").innerText = "Rp " + grandTotal.toLocaleString("id-ID");
+      const elTotal = document.getElementById("total-anggaran-bonus");
+      if (elTotal) elTotal.innerText = "Rp " + grandTotal.toLocaleString("id-ID");
     }
 
     function ubahNilaiBonus(idx, field, val) {
       if (dataPenilaianBonus[idx]) {
-        dataPenilaianBonus[idx][field] = Number(val) || 0;
+        dataPenilaianBonus[idx][field] = Math.max(0, Math.min(100, Number(val) || 0));
         renderDaftarPenilaianBonus();
       }
     }
@@ -2133,20 +2243,26 @@ async function hapusHariLibur(tanggal) {
 
     async function simpanPenilaianBonus() {
       if (dataPenilaianBonus.length === 0) return alert("Muat data penilaian terlebih dahulu!");
+      const peran = getPeranPenilaiBonus();
       const pagu = Number(document.getElementById("bonus-pagu").value) || 0;
       const plusA = Number(document.getElementById("bonus-plus-a").value) || 0;
       const plusB = Number(document.getElementById("bonus-plus-b").value) || 0;
       const rows = dataPenilaianBonus.map(function(raw) { return evaluasiBarisBonus(raw, pagu, plusA, plusB); });
 
-      showLoader("Menyimpan penilaian & bonus...");
+      showLoader("Menyimpan penilaian...");
       try {
         const res = await apiCall({
           action: "simpan_penilaian_bonus",
           tahun: document.getElementById("bonus-tahun").value,
+          penilai: peran,
+          pagu_bonus: pagu,
+          plus_a: plusA,
+          plus_b: plusB,
           rows: rows
         });
         hideLoader();
-        alert(res.message || "Tersimpan!");
+        alert(res.message || "Penilaian tersimpan!");
+        loadPenilaianBonus();
       } catch (e) {
         hideLoader();
         alert("Gagal menyimpan penilaian.");
@@ -2155,7 +2271,7 @@ async function hapusHariLibur(tanggal) {
 
     async function cairkanBonusKeGaji() {
       if (dataPenilaianBonus.length === 0) return alert("Muat & simpan data penilaian terlebih dahulu!");
-      if (!confirm("Setorkan nominal Total Bonus masing-masing anggota layak ke kolom 'Tunjangan Lain / Bonus' pada Slip Gaji periode berjalan?")) return;
+      if (!confirm("Setorkan nominal Total Bonus ke kolom Tunjangan Lain / Bonus pada Slip Gaji periode berjalan?")) return;
 
       const pagu = Number(document.getElementById("bonus-pagu").value) || 0;
       const plusA = Number(document.getElementById("bonus-plus-a").value) || 0;
@@ -2164,10 +2280,7 @@ async function hapusHariLibur(tanggal) {
 
       showLoader("Menyetorkan bonus ke slip gaji...");
       try {
-        const res = await apiCall({
-          action: "cairkan_bonus_ke_gaji",
-          rows: rows
-        });
+        const res = await apiCall({ action: "cairkan_bonus_ke_gaji", rows: rows });
         hideLoader();
         alert(res.message || "Bonus berhasil disetorkan ke slip gaji!");
         if (typeof loadAdminData === "function") loadAdminData();
@@ -2176,14 +2289,18 @@ async function hapusHariLibur(tanggal) {
         alert("Gagal menyetorkan bonus ke gaji.");
       }
     }
-    // Otomatis muat data Penilaian & Bonus saat kartu terlihat di layar
+
     setInterval(function() {
       const cardBonus = document.getElementById("card-penilaian-bonus");
-      if (cardBonus && cardBonus.offsetParent !== null && dataPenilaianBonus.length === 0 && !cardBonus.dataset.autoLoaded) {
+      const tabAdmin = document.getElementById("tab-admin");
+      if (!cardBonus || !tabAdmin || tabAdmin.classList.contains("hidden")) return;
+      const peran = getPeranPenilaiBonus();
+      if (peran === "NONE") { cardBonus.classList.add("hidden"); return; }
+      if (dataPenilaianBonus.length === 0 && !cardBonus.dataset.autoLoaded) {
         cardBonus.dataset.autoLoaded = "1";
         loadPenilaianBonus();
       }
-    }, 800);
+    }, 600);
 
   </script>
 </body>
