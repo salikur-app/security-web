@@ -2173,12 +2173,12 @@ async function hapusHariLibur(tanggal) {
      const d = evaluasiBarisBonus(raw, pagu, plusA, plusB);
      grandTotal += d.total_bonus;
 
-     let headerGrup = "";
-     const labelGrup = (d.grup && d.grup !== "-") ? "GROUP " + d.grup : "ANGGOTA SECURITY";
-     if (labelGrup !== grupSekarang) {
-       grupSekarang = labelGrup;
-       headerGrup = '<div class="px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 font-extrabold text-[11px] tracking-wide uppercase mt-2">🛡️ ' + labelGrup + '</div>';
-     }
+             let headerGrup = "";
+        const labelGrup = (d.grup && d.grup !== "-") ? "GROUP " + d.grup : "ANGGOTA SECURITY";
+        if (labelGrup !== grupSekarang) {
+          grupSekarang = labelGrup;
+          headerGrup = '<div style="background-color:#1e293b !important; color:#fbbf24 !important;" class="px-3 py-2 rounded-lg font-extrabold text-xs tracking-wide uppercase mt-3 shadow-sm">🛡️ ' + labelGrup + '</div>';
+        }
         if (peran === "CHIEF" || peran === "KETUA") {
           const fieldNama = (peran === "CHIEF") ? "nilai_chief" : "nilai_ketua";
           const labelInput = (peran === "CHIEF") ? "Nilai Patroli, Pos & SOP (0 - 100)" : "Nilai Etika & Pelayanan Warga (0 - 100)";
