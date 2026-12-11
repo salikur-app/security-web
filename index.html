@@ -685,11 +685,11 @@
       document.getElementById("loader").classList.add("hidden");
     }
 
-       async function apiCall(payload) {
+            async function apiCall(payload) {
       const controller = new AbortController();
-      const timer = setTimeout(function() { controller.abort(); }, 15000);
+      const timer = setTimeout(function() { controller.abort(); }, 45000);
       try {
-        const res = await fetch(API_URL, { // <-- sesuaikan dengan nama variabel URL di atas apiCall Anda (misal API_URL atau GAS_URL)
+        const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload),
@@ -701,11 +701,12 @@
         return JSON.parse(text);
       } catch (err) {
         clearTimeout(timer);
-        throw new Error(err.name === "AbortError" ? "Server lambat merespons (timeout 15 detik). Silakan tekan Masuk lagi." : err.message);
+        throw new Error(err.name === "AbortError" ? "Server lambat merespons (timeout 45 detik). Silakan muat ulang halaman." : err.message);
       }
     }
+
     
-    function terapkanHakAksesKetua() {
+          function terapkanHakAksesKetua() {
       if (!currentUser) return;
       const myId = String(currentUser.id || "").trim().toUpperCase();
       const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
@@ -715,6 +716,13 @@
       const isChief = (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO"));
       const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
       const isAdmin = (myRole === "ADMIN" || isChief || isKetua);
+
+      // Pastikan bar menu bawah selalu terlihat
+      const navBar = document.getElementById("nav-bar-bawah");
+      if (navBar) {
+        navBar.classList.remove("hidden");
+        navBar.style.display = "block";
+      }
 
       const boxAbs = document.getElementById("box-admin-absen-manual");
       const boxGaji = document.getElementById("box-admin-rekap-gaji");
@@ -726,7 +734,7 @@
       const cardLibur = document.getElementById("card-penentuan-hari-libur");
       if (cardLibur) cardLibur.classList.toggle("hidden", isChief);
 
-      // Sembunyikan Absen & Ajuan untuk Ketua & Chief; Slip Gaji tetap tampil untuk Chief & Anggota
+      // Sembunyikan Absen & Ajuan khusus Ketua & Chief
       ["absen", "ajuan"].forEach(function(k) {
         const navBtn = document.getElementById("nav-" + k);
         if (navBtn) {
@@ -740,13 +748,6 @@
         navSlip.classList.toggle("hidden", isKetua);
         if (navSlip.parentElement) navSlip.parentElement.style.display = isKetua ? "none" : "";
       }
-
-      // Sembunyikan tombol hijau "Beranda" (absensi) di header atas khusus untuk Ketua & Chief
-      document.querySelectorAll("header button, #app-header button").forEach(function(b) {
-        if (String(b.textContent || "").includes("Beranda")) {
-          b.style.display = (isKetua || isChief) ? "none" : "";
-        }
-      });
 
       // Tab Admin/Approval muncul untuk Bendahara, Ketua, dan Chief
       const navAdm = document.getElementById("nav-admin");
@@ -773,19 +774,13 @@
         else if (isKetua) judulApp.innerText = "⏳ Persetujuan Ketua (Soft Loan & Final Cuti/Izin)";
         else judulApp.innerText = "⏳ Persetujuan Kasbon / Soft Loan / Cuti / Izin";
       }
-            // Sembunyikan tombol hijau "Beranda" di header atas khusus Ketua & Chief
+
+      // Sembunyikan tombol hijau "Beranda" di header atas khusus Ketua & Chief
       document.querySelectorAll("button").forEach(function(b) {
         if (String(b.innerText || "").includes("Beranda")) {
           b.style.display = (isKetua || isChief) ? "none" : "";
         }
       });
-
-      // Saat Chief atau Ketua baru login, langsung buka halaman Approval (admin) tanpa Form Pengajuan
-      if ((isChief || isKetua) && !window._sudahAutoTab) {
-        window._sudahAutoTab = true;
-        if (typeof switchTab === "function") switchTab("admin");
-        else if (typeof showPage === "function") showPage("page-admin");
-      }
     }
 
     function toggleLihatPin(inputId, btn) {
@@ -861,37 +856,41 @@
       const nb = document.getElementById("nav-bar-bawah"); if (nb) nb.classList.add("hidden");
     }
 
-    function tampilkanDashboard() {
+          function tampilkanDashboard() {
       document.getElementById("page-login").classList.add("hidden");
       document.getElementById("page-app").classList.remove("hidden");
-      document.getElementById("prof-jabatan").innerText = currentUser.jabatan;
-      document.getElementById("prof-nama").innerText = currentUser.nama;
-      document.getElementById("prof-id").innerText = currentUser.id;
+      document.getElementById("prof-jabatan").innerText = currentUser.jabatan || "";
+      document.getElementById("prof-nama").innerText = currentUser.nama || "";
+      document.getElementById("prof-id").innerText = currentUser.id || "";
+      
       const namaBank = currentUser.bank || currentUser.nama_bank || "";
       const noRek = currentUser.rekening || currentUser.no_rek || currentUser.rek || "";
       document.getElementById("prof-bank").innerText = [namaBank, noRek].filter(Boolean).join(" • ");
 
-
-      const isAdmin = String(currentUser.role || "").toUpperCase() === "ADMIN";
+      const myId = String(currentUser.id || "").trim().toUpperCase();
+      const myJab = String(currentUser.jabatan || "").trim().toUpperCase();
+      const myRole = String(currentUser.role || "").trim().toUpperCase();
       const statusApp = String(currentUser.status_app || "SHIFT").toUpperCase();
+
+      const isChief = (myRole === "CHIEF" || myJab.includes("CHIEF"));
+      const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
+      const isAdmin = (myRole === "ADMIN" || isChief || isKetua);
       const noAbsen = (statusApp === "FLAT_NO_ABSEN");
+
       const navBar = document.getElementById("nav-bar-bawah");
       if (navBar) {
         document.body.appendChild(navBar);
         navBar.classList.remove("hidden");
+        navBar.style.display = "block";
       }
-      document.getElementById("nav-admin").classList.toggle("hidden", !isAdmin);
-      document.getElementById("nav-absen").classList.toggle("hidden", noAbsen);
 
-      if (noAbsen) {
-        switchTab(isAdmin ? "admin" : "ajuan");
+      // Buka satu tab awal saja secara langsung
+      if (isAdmin || isKetua || isChief) {
+        switchTab("admin");
+      } else if (noAbsen) {
+        switchTab("ajuan");
       } else {
         switchTab("absen");
-      }
-      terapkanHakAksesKetua();
-      const isKetuaLogin = (String(currentUser.id || "").trim().toUpperCase() === "FRM-01" || String(currentUser.jabatan || "").trim().toUpperCase().includes("KETUA"));
-      if (isKetuaLogin) {
-        switchTab("admin");
       }
     }
 
