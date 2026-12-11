@@ -685,27 +685,26 @@
       document.getElementById("loader").classList.add("hidden");
     }
 
-    function apiCall(payload) {
-      return new Promise((resolve, reject) => {
-        if (typeof google !== "undefined" && google.script && google.script.run) {
-          google.script.run
-            .withSuccessHandler((res) => resolve(res))
-            .withFailureHandler((err) => reject(err))
-            .prosesApiDariClient(payload);
-        } else {
-      fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      })
-
-            .then((r) => r.json())
-            .then((d) => resolve(d))
-            .catch((e) => reject(e));
-        }
-      });
+       async function apiCall(payload) {
+      const controller = new AbortController();
+      const timer = setTimeout(function() { controller.abort(); }, 15000);
+      try {
+        const res = await fetch(API_URL, { // <-- sesuaikan dengan nama variabel URL di atas apiCall Anda (misal API_URL atau GAS_URL)
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow",
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (err) {
+        clearTimeout(timer);
+        throw new Error(err.name === "AbortError" ? "Server lambat merespons (timeout 15 detik). Silakan tekan Masuk lagi." : err.message);
+      }
     }
-
+    
     function terapkanHakAksesKetua() {
       if (!currentUser) return;
       const myId = String(currentUser.id || "").trim().toUpperCase();
@@ -849,7 +848,7 @@
         tampilkanDashboard();
       } catch (e) {
         hideLoader();
-        alert("Gagal login. Periksa koneksi internet.");
+        alert("Gagal login: " + (e && e.message ? e.message : "Periksa koneksi internet."));
       }
     }
 
