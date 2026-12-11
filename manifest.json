@@ -1,0 +1,16 @@
+{
+  "name": "Security De Marrakesh",
+  "short_name": "Security DM",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e2230",
+  "theme_color": "#1e2230",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
