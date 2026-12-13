@@ -926,10 +926,16 @@ function switchTab(t, skipLoadSlip = false) {
 
 function kembaliKeBeranda() {
   if (!currentUser) return;
-  const isAdmin = String(currentUser.role || "").toUpperCase() === "ADMIN";
+  const role = String(currentUser.role || "").trim().toUpperCase();
+  const isAdmin = role === "ADMIN";
   const statusApp = String(currentUser.status_app || "SHIFT").toUpperCase();
-  const isKetua = (String(currentUser.id || "").trim().toUpperCase() === "FRM-01" || String(currentUser.jabatan || "").trim().toUpperCase().includes("KETUA"));
-  if (isKetua || statusApp === "FLAT_NO_ABSEN") {
+  const jabatan = String(currentUser.jabatan || "").trim().toUpperCase();
+  const isChief = role === "CHIEF" || jabatan.includes("CHIEF");
+  const isKetua = (String(currentUser.id || "").trim().toUpperCase() === "FRM-01" || jabatan.includes("KETUA"));
+
+  if (isChief) {
+    switchTab("jadwal");
+  } else if (isKetua || statusApp === "FLAT_NO_ABSEN") {
     switchTab(isAdmin ? "admin" : "ajuan");
   } else {
     switchTab("absen");
