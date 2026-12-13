@@ -2672,7 +2672,6 @@ function bukaModalBpjs() {
       ) {
         return;
       }
-
       if (el.className && /rounded|border|shadow|bg-white/.test(String(el.className))) {
         el.style.display = "none";
       }
@@ -2691,7 +2690,9 @@ function bukaModalBpjs() {
         }
       }
     });
-      function isAkunChief() {
+  }, 800);
+
+  function isAkunChief() {
     var u = (typeof currentUser !== "undefined" && currentUser) ? currentUser : {};
     if (!u || Object.keys(u).length === 0) {
       try {
@@ -2722,7 +2723,6 @@ function bukaModalBpjs() {
       btnLogout.parentNode.insertBefore(baru, btnLogout);
     }
   }, 600);
-});
 </script>
 </body>
 </html>
