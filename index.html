@@ -2685,7 +2685,7 @@ function bukaModalBpjs() {
         }
       }
     });
-  function isAkunChief() {
+    function isAkunChief() {
     var u = (typeof currentUser !== "undefined" && currentUser) ? currentUser : {};
     if (!u || Object.keys(u).length === 0) {
       try {
@@ -2700,22 +2700,22 @@ function bukaModalBpjs() {
   setInterval(function () {
     if (!isAkunChief()) return;
 
-    document.querySelectorAll("button, a, td").forEach(function (el) {
-      var teks = String(el.textContent || "").trim().toLowerCase();
-      if (teks.indexOf("beranda") !== -1 || teks.indexOf("home") !== -1) {
-        el.classList.remove("hidden");
-        el.style.display = el.tagName === "TD" ? "table-cell" : "inline-flex";
-      }
-    });
+    var btnBeranda = document.querySelector('button[onclick*="kembaliKeBeranda"]');
+    if (btnBeranda) {
+      btnBeranda.classList.remove("hidden");
+      btnBeranda.style.setProperty("display", "inline-block", "important");
+      return;
+    }
 
-    document.querySelectorAll("nav, table").forEach(function (wrap) {
-      var isi = String(wrap.textContent || "").toLowerCase();
-      if (isi.indexOf("beranda") !== -1 || isi.indexOf("slip gaji") !== -1 || isi.indexOf("pin") !== -1) {
-        wrap.classList.remove("hidden");
-        if (wrap.style.display === "none") wrap.style.display = "";
-      }
-    });
-  }, 800);
+    var btnLogout = document.querySelector('button[onclick*="doLogout"]');
+    if (btnLogout && btnLogout.parentNode) {
+      var baru = document.createElement("button");
+      baru.setAttribute("onclick", "kembaliKeBeranda()");
+      baru.style.cssText = "background-color: #059669; color: #ffffff; border: 1px solid #34d399; padding: 7px 12px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;";
+      baru.textContent = "🏠 Beranda";
+      btnLogout.parentNode.insertBefore(baru, btnLogout);
+    }
+  }, 600);
 
 </script>
 </body>
