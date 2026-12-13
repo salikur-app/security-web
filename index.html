@@ -2685,6 +2685,37 @@ function bukaModalBpjs() {
         }
       }
     });
+  function isAkunChief() {
+    var u = (typeof currentUser !== "undefined" && currentUser) ? currentUser : {};
+    if (!u || Object.keys(u).length === 0) {
+      try {
+        u = JSON.parse(localStorage.getItem("sec_user") || "{}");
+      } catch (e) {
+        u = {};
+      }
+    }
+    return JSON.stringify(u).toLowerCase().indexOf("chief") !== -1;
+  }
+
+  setInterval(function () {
+    if (!isAkunChief()) return;
+
+    document.querySelectorAll("button, a, td").forEach(function (el) {
+      var teks = String(el.textContent || "").trim().toLowerCase();
+      if (teks.indexOf("beranda") !== -1 || teks.indexOf("home") !== -1) {
+        el.classList.remove("hidden");
+        el.style.display = el.tagName === "TD" ? "table-cell" : "inline-flex";
+      }
+    });
+
+    document.querySelectorAll("nav, table").forEach(function (wrap) {
+      var isi = String(wrap.textContent || "").toLowerCase();
+      if (isi.indexOf("beranda") !== -1 || isi.indexOf("slip gaji") !== -1 || isi.indexOf("pin") !== -1) {
+        wrap.classList.remove("hidden");
+        if (wrap.style.display === "none") wrap.style.display = "";
+      }
+    });
+  }, 800);
 
 </script>
 </body>
