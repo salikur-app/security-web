@@ -2115,7 +2115,7 @@ async function hapusHariLibur(tanggal) {
       return "NONE";
     }
 
-    function terapkanUISaklarBonus(isOn, peran) {
+       function terapkanUISaklarBonus(isOn, peran) {
       statusPenilaianBonusAktif = isOn;
       const card = document.getElementById("card-penilaian-bonus");
       if (!card) return;
@@ -2124,29 +2124,54 @@ async function hapusHariLibur(tanggal) {
       if (peran !== "BENDAHARA" && !isOn) { card.classList.add("hidden"); return; }
 
       card.classList.remove("hidden");
+      card.style.display = "block";
+
       const isBend = (peran === "BENDAHARA");
-      document.getElementById("box-saklar-bonus").classList.toggle("hidden", !isBend);
-      document.getElementById("box-pagu-bonus").classList.toggle("hidden", !isBend);
-      document.getElementById("box-total-bonus").classList.toggle("hidden", !isBend);
-      document.getElementById("btn-cairkan-bonus").classList.toggle("hidden", !isBend);
+      const boxSaklar = document.getElementById("box-saklar-bonus");
+      const boxPagu = document.getElementById("box-pagu-bonus");
+      const boxTotal = document.getElementById("box-total-bonus");
+      const btnCair = document.getElementById("btn-cairkan-bonus");
+
+      if (boxSaklar) {
+        boxSaklar.classList.toggle("hidden", !isBend);
+        boxSaklar.style.display = isBend ? "flex" : "none";
+      }
+      if (boxPagu) {
+        boxPagu.classList.toggle("hidden", !isBend);
+        boxPagu.style.display = isBend ? "grid" : "none";
+      }
+      if (boxTotal) boxTotal.classList.toggle("hidden", !isBend);
+      if (btnCair) btnCair.classList.toggle("hidden", !isBend);
 
       if (isBend) {
-        document.getElementById("judul-penilaian-bonus").innerText = "🏆 Rekap Penilaian & Bonus Tahunan Security";
-        document.getElementById("subjudul-penilaian-bonus").innerText = "40% Absen + 30% Chief + 20% Ketua + 10% Bendahara";
-        document.getElementById("btn-simpan-bonus").innerText = "💾 Simpan Rekap Penilaian ke Sheet";
+        const elJudul = document.getElementById("judul-penilaian-bonus");
+        const elSub = document.getElementById("subjudul-penilaian-bonus");
+        const elSimpan = document.getElementById("btn-simpan-bonus");
+        if (elJudul) elJudul.innerText = "🏆 Rekap Penilaian & Bonus Tahunan Security";
+        if (elSub) elSub.innerText = "40% Absen + 30% Chief + 20% Ketua + 10% Bendahara";
+        if (elSimpan) elSimpan.innerText = "💾 Simpan Rekap Penilaian ke Sheet";
+
         const lbl = document.getElementById("lbl-status-bonus");
         const btn = document.getElementById("btn-toggle-bonus");
-        lbl.innerText = isOn ? "Status: AKTIF (ON) • Chief & Ketua dapat menilai" : "Status: NONAKTIF (OFF) • Tersembunyi di Chief & Ketua";
-        btn.innerText = isOn ? "Nonaktifkan (OFF)" : "Aktifkan (ON)";
-        btn.style.setProperty("background-color", isOn ? "#e11d48" : "#059669", "important");
+        if (lbl) lbl.innerText = isOn ? "Status: AKTIF (ON) • Chief & Ketua dapat menilai" : "Status: NONAKTIF (OFF) • Tersembunyi di Chief & Ketua";
+        if (btn) {
+          btn.innerText = isOn ? "Nonaktifkan (OFF)" : "Aktifkan (ON)";
+          btn.style.setProperty("background-color", isOn ? "#e11d48" : "#059669", "important");
+        }
       } else if (peran === "CHIEF") {
-        document.getElementById("judul-penilaian-bonus").innerText = "📝 Input Penilaian Tahunan (Khusus Chief)";
-        document.getElementById("subjudul-penilaian-bonus").innerText = "Kategori: Patroli, Keamanan Pos & Kepatuhan SOP (Bobot 30%)";
-        document.getElementById("btn-simpan-bonus").innerText = "💾 Simpan Penilaian Chief";
+        const elJudul = document.getElementById("judul-penilaian-bonus");
+        const elSub = document.getElementById("subjudul-penilaian-bonus");
+        const elSimpan = document.getElementById("btn-simpan-bonus");
+        if (elJudul) elJudul.innerText = "📝 Input Penilaian Tahunan (Khusus Chief)";
+        if (elSub) elSub.innerText = "Kategori: Patroli, Keamanan Pos & Kepatuhan SOP (Bobot 30%)";
+        if (elSimpan) elSimpan.innerText = "💾 Simpan Penilaian Chief";
       } else if (peran === "KETUA") {
-        document.getElementById("judul-penilaian-bonus").innerText = "📝 Input Penilaian Tahunan (Khusus Ketua)";
-        document.getElementById("subjudul-penilaian-bonus").innerText = "Kategori: Sikap, Etika & Pelayanan Warga (Bobot 20%)";
-        document.getElementById("btn-simpan-bonus").innerText = "💾 Simpan Penilaian Ketua";
+        const elJudul = document.getElementById("judul-penilaian-bonus");
+        const elSub = document.getElementById("subjudul-penilaian-bonus");
+        const elSimpan = document.getElementById("btn-simpan-bonus");
+        if (elJudul) elJudul.innerText = "📝 Input Penilaian Tahunan (Khusus Ketua)";
+        if (elSub) elSub.innerText = "Kategori: Sikap, Etika & Pelayanan Warga (Bobot 20%)";
+        if (elSimpan) elSimpan.innerText = "💾 Simpan Penilaian Ketua";
       }
     }
 
