@@ -170,18 +170,21 @@
       </div>
     </div>
 
-    <div class="p-4">
+       <div class="p-4">
       <div id="tab-absen" class="space-y-4">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <h3 class="text-xs font-bold text-slate-500 uppercase mb-3">1. Lokasi GPS Pos</h3>
-          <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
-            <span id="gps-status" class="text-xs text-slate-600">Belum cek lokasi</span>
-            <button onclick="cekGPS()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">📍 Cek GPS</button>
+        <!-- KARTU STATUS ABSENSI HARI INI -->
+        <div id="box-status-absen-hari-ini" class="p-3.5 rounded-2xl border border-amber-300 bg-amber-50 flex items-center justify-between gap-2 shadow-sm">
+          <div>
+            <p id="lbl-status-absen-judul" class="text-xs font-extrabold text-amber-900">⏳ Status Hari Ini: BELUM ABSEN</p>
+            <p id="lbl-status-absen-detail" class="text-[11px] text-amber-700 mt-0.5">Silakan cek lokasi GPS, ambil foto selfie, lalu kirim absen.</p>
           </div>
+          <span id="badge-status-absen" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 whitespace-nowrap">
+            Belum Absen
+          </span>
         </div>
 
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <h3 class="text-xs font-bold text-slate-500 uppercase mb-3">2. Foto Selfie Live</h3>
+          <h3 class="text-xs font-bold text-slate-500 uppercase mb-3">1. Lokasi GPS Pos</h3>
           <video id="video-cam" autoplay playsinline class="hidden w-full rounded-xl bg-black mb-2"></video>
           <img id="foto-preview" class="hidden w-full rounded-xl mb-2 border">
           <canvas id="canvas-cam" class="hidden"></canvas>
@@ -914,6 +917,7 @@ function switchTab(t, skipLoadSlip = false) {
     targetTab.style.display = "";
   }
   if (targetNav) targetNav.classList.replace("text-slate-500", "text-emerald-600");
+  if (t === "absen") cekDanTampilkanStatusAbsenHariIni();
   if (t === "jadwal") loadJadwalKalender();
   if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
   if (t === "slip" && !skipLoadSlip) loadSlipGaji();
@@ -1062,7 +1066,47 @@ function kembaliKeBeranda() {
       if (streamCam) streamCam.getTracks().forEach(t => t.stop());
     }
 
-    async function kirimAbsen() {
+ function getKunciAbsenHariIni() {
+  if (!currentUser || !currentUser.id) return "";
+  const tgl = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }); // YYYY-MM-DD
+  return "sec_absen_" + String(currentUser.id).trim().toUpperCase() + "_" + tgl;
+}
+
+function cekDanTampilkanStatusAbsenHariIni() {
+  const box = document.getElementById("box-status-absen-hari-ini");
+  const judul = document.getElementById("lbl-status-absen-judul");
+  const detail = document.getElementById("lbl-status-absen-detail");
+  const badge = document.getElementById("badge-status-absen");
+  if (!box || !judul || !detail || !badge) return;
+
+  const kunci = getKunciAbsenHariIni();
+  const dataTersimpan = kunci ? localStorage.getItem(kunci) : null;
+
+  if (dataTersimpan) {
+    try {
+      const info = JSON.parse(dataTersimpan);
+      box.className = "p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50 flex items-center justify-between gap-2 shadow-sm";
+      judul.className = "text-xs font-extrabold text-emerald-900";
+      judul.innerText = "✅ Status Hari Ini: SUDAH ABSEN";
+      detail.className = "text-[11px] text-emerald-700 mt-0.5";
+      detail.innerText = "Tercatat pukul " + info.jam + " WIB • Shift " + info.shift + " (" + info.status + ")";
+      badge.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900 whitespace-nowrap";
+      badge.innerText = "Sudah Absen";
+      return;
+    } catch (e) {}
+  }
+
+  // Tampilan default jika belum absen hari ini
+  box.className = "p-3.5 rounded-2xl border border-amber-300 bg-amber-50 flex items-center justify-between gap-2 shadow-sm";
+  judul.className = "text-xs font-extrabold text-amber-900";
+  judul.innerText = "⏳ Status Hari Ini: BELUM ABSEN";
+  detail.className = "text-[11px] text-amber-700 mt-0.5";
+  detail.innerText = "Silakan cek lokasi GPS, ambil foto selfie, lalu kirim absen.";
+  badge.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 whitespace-nowrap";
+  badge.innerText = "Belum Absen";
+}
+
+async function kirimAbsen() {
   if (!userLat || !userLng) return alert("Klik 'Cek GPS' terlebih dahulu di pos jaga!");
   if (!fotoBase64) return alert("Ambil foto selfie live terlebih dahulu!");
   const shift = document.getElementById("absen-shift").value;
@@ -1081,6 +1125,18 @@ function kembaliKeBeranda() {
     if (res.status === "success") {
       fotoBase64 = null;
       document.getElementById("foto-preview").classList.add("hidden");
+
+      // Simpan tanda sudah absen hari ini agar kartu langsung berubah hijau
+      const kunci = getKunciAbsenHariIni();
+      if (kunci) {
+        const jamWIB = new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
+        localStorage.setItem(kunci, JSON.stringify({
+          jam: jamWIB,
+          shift: shift,
+          status: status
+        }));
+      }
+      cekDanTampilkanStatusAbsenHariIni();
     }
   } catch (e) {
     hideLoader();
