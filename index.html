@@ -1792,18 +1792,20 @@ async function loadAdminData() {
     }
 
 
-    const inpTgl = document.getElementById("adm-abs-tgl");
+     const inpTgl = document.getElementById("adm-abs-tgl");
     if (inpTgl && !inpTgl.value) inpTgl.value = new Date().toISOString().slice(0, 10);
-        const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
+    const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
     if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = new Date().toISOString().slice(0, 10);
+
+    // Otomatis muat panel Penilaian Bonus & tombol ON/OFF sesuai peran
+    if (typeof loadPenilaianBonus === "function") {
+      setTimeout(function() { loadPenilaianBonus(); }, 300);
+    }
 
   } catch (e) {
     if (box) box.innerText = "Gagal memuat rekap personil: " + e.message;
   }
 }
-
-
-let modeMassalAktif = false;
 
 function toggleModeAbsenManual() {
   modeMassalAktif = !modeMassalAktif;
@@ -2100,16 +2102,16 @@ async function hapusHariLibur(tanggal) {
     let dataPenilaianBonus = [];
     let statusPenilaianBonusAktif = false;
 
-    function getPeranPenilaiBonus() {
+       function getPeranPenilaiBonus() {
       if (!currentUser) return "NONE";
       const myId = String(currentUser.id || "").trim().toUpperCase();
       const myRole = String(currentUser.role || "").trim().toUpperCase();
       const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
       const myNama = String(currentUser.nama || "").trim().toUpperCase();
 
+      if (myId === "FRM-02" || myRole === "SUPERADMIN" || myRole === "ADMIN" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA")) return "BENDAHARA";
       if (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO")) return "CHIEF";
       if (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA")) return "KETUA";
-      if (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA") || myRole === "ADMIN") return "BENDAHARA";
       return "NONE";
     }
 
