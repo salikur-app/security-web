@@ -1718,8 +1718,7 @@ if (typeof loadAdminData === "function") loadAdminData();
         const isChief = (myRole === "CHIEF" || myJabatan.includes("CHIEF") || myNama.includes("MUDJIONO"));
         const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJabatan.includes("KETUA"));
         const isBendahara = (myId === "FRM-02" || myRole === "BENDAHARA" || myJabatan.includes("BENDAHARA"));
-        const bolehBukaAdmin = (myRole === "ADMIN" || isChief || isKetua || isBendahara);
-
+        const bolehBukaAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN" || myRole === "ADMIN" || isChief || isKetua || isBendahara);
         const myList = list.filter(function(x) { return String(x.id_user || x.id || "").trim().toUpperCase() === myId; });
         if (boxUser) {
           boxUser.innerHTML = myList.length === 0 ? '<p class="text-slate-400 italic">Belum ada riwayat pengajuan.</p>' : myList.map(function(x) {
