@@ -650,8 +650,6 @@
     </table>
   </div>
 
-
-
   </div>
 
   <div id="modal-edit" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
@@ -686,7 +684,7 @@
       document.getElementById("loader").classList.add("hidden");
     }
 
-            async function apiCall(payload) {
+     async function apiCall(payload) {
       const controller = new AbortController();
       const timer = setTimeout(function() { controller.abort(); }, 45000);
       try {
@@ -907,7 +905,7 @@ function switchTab(t, skipLoadSlip = false) {
       }
       elTab.classList.add("hidden");
     }
-       if (elNav) elNav.classList.replace("text-emerald-600", "text-slate-500");
+    if (elNav) elNav.classList.replace("text-emerald-600", "text-slate-500");
   });
   const targetTab = document.getElementById("tab-" + t);
   const targetNav = document.getElementById("nav-" + t);
@@ -919,17 +917,17 @@ function switchTab(t, skipLoadSlip = false) {
   if (t === "jadwal") loadJadwalKalender();
   if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
   if (t === "slip" && !skipLoadSlip) loadSlipGaji();
-if (t === "admin") {
-  const sekarang = Date.now();
-  if (!window._lastAdminLoad || (sekarang - window._lastAdminLoad > 30000)) {
-    window._lastAdminLoad = sekarang;
-    loadPengajuan();
-    setTimeout(function() { loadMonitoringAbsen(); }, 400);
-    setTimeout(function() { loadAdminData(); }, 800);
+  if (t === "admin") {
+    const sekarang = Date.now();
+    if (!window._lastAdminLoad || (sekarang - window._lastAdminLoad > 30000)) {
+      window._lastAdminLoad = sekarang;
+      loadPengajuan();
+      setTimeout(function() { loadMonitoringAbsen(); }, 400);
+      setTimeout(function() { loadAdminData(); }, 800);
+    }
   }
+  terapkanHakAksesKetua();
 }
-
-
 
 function kembaliKeBeranda() {
   if (!currentUser) return;
