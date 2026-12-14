@@ -1072,38 +1072,61 @@ function kembaliKeBeranda() {
   return "sec_absen_" + String(currentUser.id).trim().toUpperCase() + "_" + tgl;
 }
 
-function cekDanTampilkanStatusAbsenHariIni() {
+async function cekDanTampilkanStatusAbsenHariIni() {
   const box = document.getElementById("box-status-absen-hari-ini");
   const judul = document.getElementById("lbl-status-absen-judul");
   const detail = document.getElementById("lbl-status-absen-detail");
   const badge = document.getElementById("badge-status-absen");
-  if (!box || !judul || !detail || !badge) return;
+  if (!box || !judul || !detail || !badge || !currentUser) return;
 
+  function setUIStatusAbsen(sudah, info) {
+    if (sudah) {
+      box.style.setProperty("background-color", "#ecfdf5", "important");
+      box.style.setProperty("border-color", "#34d399", "important");
+      judul.style.setProperty("color", "#065f46", "important");
+      judul.innerText = "✅ Status Hari Ini: SUDAH ABSEN";
+      detail.style.setProperty("color", "#047857", "important");
+      detail.innerText = "Masuk pukul " + (info.jam || "-") + " WIB • " + (info.shift || "-") + " (" + (info.status || "Hadir") + ")";
+      badge.style.setProperty("background-color", "#a7f3d0", "important");
+      badge.style.setProperty("color", "#064e3b", "important");
+      badge.innerText = "Sudah Absen";
+    } else {
+      box.style.setProperty("background-color", "#fffbeb", "important");
+      box.style.setProperty("border-color", "#fbbf24", "important");
+      judul.style.setProperty("color", "#92400e", "important");
+      judul.innerText = "⏳ Status Hari Ini: BELUM ABSEN";
+      detail.style.setProperty("color", "#b45309", "important");
+      detail.innerText = "Silakan cek lokasi GPS, ambil foto selfie, lalu kirim absen.";
+      badge.style.setProperty("background-color", "#fde68a", "important");
+      badge.style.setProperty("color", "#78350f", "important");
+      badge.innerText = "Belum Absen";
+    }
+  }
+
+  // 1. Cek cepat dari memori HP dulu
   const kunci = getKunciAbsenHariIni();
   const dataTersimpan = kunci ? localStorage.getItem(kunci) : null;
-
   if (dataTersimpan) {
     try {
-      const info = JSON.parse(dataTersimpan);
-      box.className = "p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50 flex items-center justify-between gap-2 shadow-sm";
-      judul.className = "text-xs font-extrabold text-emerald-900";
-      judul.innerText = "✅ Status Hari Ini: SUDAH ABSEN";
-      detail.className = "text-[11px] text-emerald-700 mt-0.5";
-      detail.innerText = "Tercatat pukul " + info.jam + " WIB • Shift " + info.shift + " (" + info.status + ")";
-      badge.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900 whitespace-nowrap";
-      badge.innerText = "Sudah Absen";
+      setUIStatusAbsen(true, JSON.parse(dataTersimpan));
       return;
     } catch (e) {}
   }
 
-  // Tampilan default jika belum absen hari ini
-  box.className = "p-3.5 rounded-2xl border border-amber-300 bg-amber-50 flex items-center justify-between gap-2 shadow-sm";
-  judul.className = "text-xs font-extrabold text-amber-900";
-  judul.innerText = "⏳ Status Hari Ini: BELUM ABSEN";
-  detail.className = "text-[11px] text-amber-700 mt-0.5";
-  detail.innerText = "Silakan cek lokasi GPS, ambil foto selfie, lalu kirim absen.";
-  badge.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-200 text-amber-900 whitespace-nowrap";
-  badge.innerText = "Belum Absen";
+  // 2. Cek langsung ke sheet Log_Absensi di server
+  setUIStatusAbsen(false, null);
+  try {
+    const res = await apiCall({ action: "cek_absen_hari_ini", id: currentUser.id });
+    if (res && res.status === "success" && res.sudah_absen) {
+      const infoServer = {
+        jam: res.jam,
+        shift: res.shift,
+        status: res.keterangan
+      };
+      if (kunci) localStorage.setItem(kunci, JSON.stringify(infoServer));
+      setUIStatusAbsen(true, infoServer);
+    }
+  } catch (e) {}
 }
 
 async function kirimAbsen() {
