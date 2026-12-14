@@ -708,16 +708,19 @@
     }
 
     
-          function terapkanHakAksesKetua() {
+       function terapkanHakAksesKetua() {
       if (!currentUser) return;
       const myId = String(currentUser.id || "").trim().toUpperCase();
       const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
       const myNama = String(currentUser.nama || "").trim().toUpperCase();
       const myRole = String(currentUser.role || "").trim().toUpperCase();
 
-      const isChief = (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO"));
-      const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
-      const isAdmin = (myRole === "ADMIN" || isChief || isKetua);
+      // Identifikasi Peran (ADMIN / SUPERADMIN = Full Control)
+      const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
+      const isBendahara  = (!isSuperAdmin && (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA")));
+      const isChief      = (!isSuperAdmin && (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO")));
+      const isKetua      = (!isSuperAdmin && (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA")));
+      const hasAdminTab  = (isSuperAdmin || isBendahara || isChief || isKetua);
 
       // Pastikan bar menu bawah selalu terlihat
       const navBar = document.getElementById("nav-bar-bawah");
@@ -726,41 +729,62 @@
         navBar.style.display = "block";
       }
 
-      const boxAbs = document.getElementById("box-admin-absen-manual");
-      const boxGaji = document.getElementById("box-admin-rekap-gaji");
-      const panelJad = document.getElementById("panel-admin-jadwal");
-
-      if (boxAbs) boxAbs.classList.toggle("hidden", isKetua || isChief);
-      if (boxGaji) boxGaji.classList.toggle("hidden", isKetua || isChief);
-      if (panelJad) panelJad.classList.toggle("hidden", !isAdmin || isKetua);
+      const boxAbs    = document.getElementById("box-admin-absen-manual");
+      const boxGaji   = document.getElementById("box-admin-rekap-gaji");
+      const panelJad  = document.getElementById("panel-admin-jadwal");
       const cardLibur = document.getElementById("card-penentuan-hari-libur");
-      if (cardLibur) cardLibur.classList.toggle("hidden", isChief);
 
-      // Sembunyikan Absen & Ajuan khusus Ketua & Chief
+      // Super Admin buka SEMUA panel termasuk Input/Edit Absensi Manual
+      if (boxAbs) {
+        boxAbs.classList.toggle("hidden", !isSuperAdmin);
+        boxAbs.style.display = isSuperAdmin ? "block" : "none";
+      }
+      if (boxGaji) {
+        boxGaji.classList.toggle("hidden", !(isSuperAdmin || isBendahara));
+        boxGaji.style.display = (isSuperAdmin || isBendahara) ? "block" : "none";
+      }
+      if (panelJad) {
+        panelJad.classList.toggle("hidden", !(isSuperAdmin || isChief));
+        panelJad.style.display = (isSuperAdmin || isChief) ? "block" : "none";
+      }
+      if (cardLibur) {
+        cardLibur.classList.toggle("hidden", !isSuperAdmin);
+        cardLibur.style.display = isSuperAdmin ? "block" : "none";
+      }
+
+      // Menu Absen & Ajuan: Super Admin tetap bisa melihat untuk kontrol/testing
       ["absen", "ajuan"].forEach(function(k) {
         const navBtn = document.getElementById("nav-" + k);
+        const sembunyikan = (isKetua || isChief || isBendahara);
         if (navBtn) {
-          navBtn.classList.toggle("hidden", isKetua || isChief);
-          if (navBtn.parentElement) navBtn.parentElement.style.display = (isKetua || isChief) ? "none" : "";
+          navBtn.classList.toggle("hidden", sembunyikan);
+          if (navBtn.parentElement) navBtn.parentElement.style.display = sembunyikan ? "none" : "";
         }
       });
 
+      // Menu Slip Gaji: Super Admin tetap bisa melihat
       const navSlip = document.getElementById("nav-slip");
       if (navSlip) {
         navSlip.classList.toggle("hidden", isKetua);
         if (navSlip.parentElement) navSlip.parentElement.style.display = isKetua ? "none" : "";
       }
 
-      // Tab Admin/Approval muncul untuk Bendahara, Ketua, dan Chief
+      // Label & visibilitas Tab Admin di menu bawah
       const navAdm = document.getElementById("nav-admin");
       if (navAdm) {
-        navAdm.classList.toggle("hidden", !isAdmin);
-        if (navAdm.parentElement) navAdm.parentElement.style.display = isAdmin ? "" : "none";
-        if (isAdmin && (isKetua || isChief)) navAdm.innerHTML = "✅<br>Approval";
-        else if (isAdmin) navAdm.innerHTML = "⚙️<br>Admin";
+        navAdm.classList.toggle("hidden", !hasAdminTab);
+        if (navAdm.parentElement) navAdm.parentElement.style.display = hasAdminTab ? "" : "none";
+        
+        if (isSuperAdmin) {
+          navAdm.innerHTML = "👑<br>Super Admin";
+        } else if (isBendahara) {
+          navAdm.innerHTML = "💰<br>Bendahara";
+        } else if (isKetua || isChief) {
+          navAdm.innerHTML = "✅<br>Approval";
+        }
       }
 
-      // Pastikan Jadwal & PIN selalu muncul untuk semua user
+      // Menu Jadwal & PIN selalu tampil untuk semua user
       ["jadwal", "akun"].forEach(function(k) {
         const navBtn = document.getElementById("nav-" + k);
         if (navBtn) {
@@ -769,18 +793,19 @@
         }
       });
 
-      // Sesuaikan judul kotak persetujuan
+      // Judul kotak persetujuan sesuai peran
       const judulApp = document.getElementById("judul-box-approval");
       if (judulApp) {
-        if (isChief) judulApp.innerText = "⏳ Persetujuan Level 1 (Cuti / Izin / Dispensasi)";
+        if (isSuperAdmin) judulApp.innerText = "👑 Kontrol Penuh Sistem & Keuangan (Super Admin)";
+        else if (isChief) judulApp.innerText = "⏳ Persetujuan Level 1 (Cuti / Izin / Dispensasi)";
         else if (isKetua) judulApp.innerText = "⏳ Persetujuan Ketua (Soft Loan & Final Cuti/Izin)";
-        else judulApp.innerText = "⏳ Persetujuan Kasbon / Soft Loan / Cuti / Izin";
+        else if (isBendahara) judulApp.innerText = "💰 Persetujuan Keuangan (Kasbon & Pencairan Soft Loan)";
       }
 
-      // Sembunyikan tombol hijau "Beranda" di header atas khusus Ketua & Chief
+      // Tombol hijau "Beranda" di header atas tetap muncul untuk Super Admin
       document.querySelectorAll("button").forEach(function(b) {
         if (String(b.innerText || "").includes("Beranda")) {
-          b.style.display = (isKetua || isChief) ? "none" : "";
+          b.style.display = (isKetua || isChief || isBendahara) ? "none" : "";
         }
       });
     }
