@@ -2115,26 +2115,30 @@ async function hapusHariLibur(tanggal) {
       return "NONE";
     }
 
-       function terapkanUISaklarBonus(isOn, peran) {
+          function terapkanUISaklarBonus(isOn, peran) {
       statusPenilaianBonusAktif = isOn;
       const card = document.getElementById("card-penilaian-bonus");
       if (!card) return;
 
-      if (peran === "NONE") { card.classList.add("hidden"); return; }
-      if (peran !== "BENDAHARA" && !isOn) { card.classList.add("hidden"); return; }
+      const myRole = String((currentUser && currentUser.role) || "").trim().toUpperCase();
+      const isSuperAdmin = (myRole === "SUPERADMIN" || myRole === "ADMIN");
+
+      if (peran === "NONE" && !isSuperAdmin) { card.classList.add("hidden"); return; }
+      if (peran !== "BENDAHARA" && !isSuperAdmin && !isOn) { card.classList.add("hidden"); return; }
 
       card.classList.remove("hidden");
       card.style.display = "block";
 
-      const isBend = (peran === "BENDAHARA");
+      const isBend = (peran === "BENDAHARA" || isSuperAdmin);
       const boxSaklar = document.getElementById("box-saklar-bonus");
       const boxPagu = document.getElementById("box-pagu-bonus");
       const boxTotal = document.getElementById("box-total-bonus");
       const btnCair = document.getElementById("btn-cairkan-bonus");
 
+      // Saklar ON/OFF khusus SUPERADMIN / ADMIN saja
       if (boxSaklar) {
-        boxSaklar.classList.toggle("hidden", !isBend);
-        boxSaklar.style.display = isBend ? "flex" : "none";
+        boxSaklar.classList.toggle("hidden", !isSuperAdmin);
+        boxSaklar.style.display = isSuperAdmin ? "flex" : "none";
       }
       if (boxPagu) {
         boxPagu.classList.toggle("hidden", !isBend);
