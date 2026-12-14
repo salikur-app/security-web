@@ -2205,6 +2205,30 @@ async function hapusHariLibur(tanggal) {
         hasil_dasar: hasilDasar, total_bonus: hasilDasar + tambahan
       });
     }
+       function buatDropdownPredikat(idx, field, nilaiSaatIni, borderClass) {
+      const n = Number(nilaiSaatIni) || 0;
+      let valTerpilih = "";
+      if (n >= 90) valTerpilih = "95";
+      else if (n >= 80) valTerpilih = "85";
+      else if (n >= 70) valTerpilih = "75";
+      else if (n > 0) valTerpilih = "60";
+
+      const opsi = [
+        { label: "-- Pilih Penilaian --", val: "" },
+        { label: "🌟 Sangat Baik", val: "95" },
+        { label: "👍 Baik", val: "85" },
+        { label: "👌 Cukup", val: "75" },
+        { label: "⚠️ Kurang", val: "60" }
+      ];
+
+      const optionsHtml = opsi.map(function(o) {
+        const sel = (o.val === valTerpilih) ? " selected" : "";
+        return '<option value="' + o.val + '"' + sel + '>' + o.label + '</option>';
+      }).join("");
+
+      return '<select onchange="ubahNilaiBonus(' + idx + ', \'' + field + '\', this.value)" class="w-full px-2 py-1.5 rounded-lg border ' + borderClass + ' bg-white font-bold text-slate-900">' + optionsHtml + '</select>';
+    }
+
     function renderDaftarPenilaianBonus() {
       const box = document.getElementById("list-penilaian-bonus");
       if (!box) return;
@@ -2213,41 +2237,43 @@ async function hapusHariLibur(tanggal) {
       const plusA = Number(document.getElementById("bonus-plus-a").value) || 0;
       const plusB = Number(document.getElementById("bonus-plus-b").value) || 0;
 
-         let grandTotal = 0;
-   let grupSekarang = "";
-   box.innerHTML = dataPenilaianBonus.map(function(raw, idx) {
-     const d = evaluasiBarisBonus(raw, pagu, plusA, plusB);
-     grandTotal += d.total_bonus;
+      let grandTotal = 0;
+      let grupSekarang = "";
+      box.innerHTML = dataPenilaianBonus.map(function(raw, idx) {
+        const d = evaluasiBarisBonus(raw, pagu, plusA, plusB);
+        grandTotal += d.total_bonus;
 
-             let headerGrup = "";
+        let headerGrup = "";
         const labelGrup = (d.grup && d.grup !== "-") ? "GROUP " + d.grup : "ANGGOTA SECURITY";
         if (labelGrup !== grupSekarang) {
           grupSekarang = labelGrup;
           headerGrup = '<div style="background-color:#1e293b !important; color:#fbbf24 !important;" class="px-3 py-2 rounded-lg font-extrabold text-xs tracking-wide uppercase mt-3 shadow-sm">🛡️ ' + labelGrup + '</div>';
         }
+
+        // Tampilan khusus saat Chief atau Ketua yang login menilai
         if (peran === "CHIEF" || peran === "KETUA") {
           const fieldNama = (peran === "CHIEF") ? "nilai_chief" : "nilai_ketua";
-          const labelInput = (peran === "CHIEF") ? "Nilai Patroli, Pos & SOP (0 - 100)" : "Nilai Etika & Pelayanan Warga (0 - 100)";
+          const labelInput = (peran === "CHIEF") ? "Penilaian Patroli, Pos & SOP" : "Penilaian Etika & Pelayanan Warga";
           const nilaiSaatIni = (peran === "CHIEF") ? d.nilai_chief : d.nilai_ketua;
           const sudahDiisi = (peran === "CHIEF") ? d.sudah_chief : d.sudah_ketua;
           const badgeStatus = sudahDiisi
             ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ Sudah Dinilai</span>'
             : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⏳ Belum Dinilai</span>';
 
-            return headerGrup + '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">' +
+          return headerGrup + '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">' +
             '<div class="flex justify-between items-center gap-2">' +
               '<p class="font-bold text-slate-800">' + (idx + 1) + '. ' + d.nama + ' <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Group ' + (d.grup || '-') + '</span></p>' +
               badgeStatus +
             '</div>' +
             '<div>' +
               '<label class="block text-[10px] font-bold text-slate-600 mb-1">' + labelInput + '</label>' +
-              '<input type="number" min="0" max="100" value="' + nilaiSaatIni + '" onchange="ubahNilaiBonus(' + idx + ', \'' + fieldNama + '\', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-900">' +
+              buatDropdownPredikat(idx, fieldNama, nilaiSaatIni, "border-slate-300") +
             '</div>' +
           '</div>';
         }
 
         if (!d.layak) {
-         return headerGrup + '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">' +
+          return headerGrup + '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">' +
             '<div class="flex justify-between items-center">' +
               '<span class="font-bold text-rose-900">' + (idx + 1) + '. ' + d.nama + ' <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-200 text-rose-900">Group ' + (d.grup || '-') + '</span> (' + d.masa_kerja_thn + ' Thn)</span>' +
               '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-200 text-rose-800">Belum 1 Thn • Rp 0</span>' +
@@ -2259,7 +2285,8 @@ async function hapusHariLibur(tanggal) {
         const stChief = d.sudah_chief ? "✅" : "⏳";
         const stKetua = d.sudah_ketua ? "✅" : "⏳";
 
-       return headerGrup + '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">' +
+        // Tampilan Rekap & Input di Halaman Super Admin / Bendahara
+        return headerGrup + '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">' +
           '<div class="flex justify-between items-start gap-2">' +
             '<div><p class="font-bold text-slate-800">' + (idx + 1) + '. ' + d.nama + ' <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Group ' + (d.grup || '-') + '</span> <span class="text-[10px] font-normal text-slate-500">(' + d.masa_kerja_thn + ' Thn)</span></p>' +
             '<p class="text-[10px] text-slate-500">' + d.kategori + ' • Skor: <b>' + d.skor_akhir + '</b> • Chief ' + stChief + ' | Ketua ' + stKetua + '</p></div>' +
@@ -2267,14 +2294,14 @@ async function hapusHariLibur(tanggal) {
             '<p class="text-xs font-extrabold text-emerald-700 mt-1">Rp ' + d.total_bonus.toLocaleString("id-ID") + '</p></div>' +
           '</div>' +
           '<div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1.5 border-t border-slate-200">' +
-            '<div><label class="block text-[9px] font-bold text-slate-600">Absen (40%)</label>' +
-            '<input type="number" min="0" max="100" value="' + d.skor_kehadiran + '" onchange="ubahNilaiBonus(' + idx + ', \'skor_kehadiran\', this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold"></div>' +
-            '<div><label class="block text-[9px] font-bold text-cyan-800">Chief (30%)</label>' +
-            '<input type="number" min="0" max="100" value="' + d.nilai_chief + '" onchange="ubahNilaiBonus(' + idx + ', \'nilai_chief\', this.value)" class="w-full px-2 py-1 rounded-lg border border-cyan-300 bg-white font-bold"></div>' +
-            '<div><label class="block text-[9px] font-bold text-blue-800">Ketua (20%)</label>' +
-            '<input type="number" min="0" max="100" value="' + d.nilai_ketua + '" onchange="ubahNilaiBonus(' + idx + ', \'nilai_ketua\', this.value)" class="w-full px-2 py-1 rounded-lg border border-blue-300 bg-white font-bold"></div>' +
-            '<div><label class="block text-[9px] font-bold text-emerald-800">Bendahara (10%)</label>' +
-            '<input type="number" min="0" max="100" value="' + d.nilai_bendahara + '" onchange="ubahNilaiBonus(' + idx + ', \'nilai_bendahara\', this.value)" class="w-full px-2 py-1 rounded-lg border border-emerald-300 bg-white font-bold"></div>' +
+            '<div><label class="block text-[9px] font-bold text-slate-600 mb-0.5">Absen (40%)</label>' +
+            '<input type="number" min="0" max="100" value="' + d.skor_kehadiran + '" onchange="ubahNilaiBonus(' + idx + ', \'skor_kehadiran\', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white font-bold"></div>' +
+            '<div><label class="block text-[9px] font-bold text-cyan-800 mb-0.5">Chief (30%)</label>' +
+            buatDropdownPredikat(idx, "nilai_chief", d.nilai_chief, "border-cyan-300") + '</div>' +
+            '<div><label class="block text-[9px] font-bold text-blue-800 mb-0.5">Ketua (20%)</label>' +
+            buatDropdownPredikat(idx, "nilai_ketua", d.nilai_ketua, "border-blue-300") + '</div>' +
+            '<div><label class="block text-[9px] font-bold text-emerald-800 mb-0.5">Bendahara (10%)</label>' +
+            buatDropdownPredikat(idx, "nilai_bendahara", d.nilai_bendahara, "border-emerald-300") + '</div>' +
           '</div>' +
         '</div>';
       }).join("");
