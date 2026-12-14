@@ -919,9 +919,16 @@ function switchTab(t, skipLoadSlip = false) {
   if (t === "jadwal") loadJadwalKalender();
   if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
   if (t === "slip" && !skipLoadSlip) loadSlipGaji();
-  if (t === "admin") { loadMonitoringAbsen(); loadPengajuan(); loadAdminData(); }
-  terapkanHakAksesKetua();
+if (t === "admin") {
+  const sekarang = Date.now();
+  if (!window._lastAdminLoad || (sekarang - window._lastAdminLoad > 30000)) {
+    window._lastAdminLoad = sekarang;
+    loadPengajuan();
+    setTimeout(function() { loadMonitoringAbsen(); }, 400);
+    setTimeout(function() { loadAdminData(); }, 800);
+  }
 }
+
 
 
 function kembaliKeBeranda() {
