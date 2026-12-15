@@ -1976,17 +1976,21 @@ async function loadAdminData() {
         ).join("");
     }
 
-      // Filter hanya anggota lapangan yang wajib absensi (kecualikan Ketua, Bendahara, Chief, PIC, Babinsa, Babinmas)
-      const daftarAbsen = daftar.filter(u => {
-        const teks = (String(u.id || "") + " " + String(u.nama || "") + " " + String(u.jabatan || "") + " " + String(u.role || "")).toLowerCase();
-        return !/ketua|bendahara|chief|mudjiono|dms25-0475016|pic|barrier|babinsa|babinmas|frm-|gate-/.test(teks);
-      });
+    // Filter hanya anggota lapangan yang wajib absensi (kecualikan Ketua, Bendahara, Chief, PIC, Babinsa, Babinmas)
+    const daftarAbsen = daftar.filter(u => {
+      const teks = (String(u.id || "") + " " + String(u.nama || "") + " " + String(u.jabatan || "") + " " + String(u.role || "")).toLowerCase();
+      return !/ketua|bendahara|chief|mudjiono|dms25-0475016|pic|barrier|babinsa|babinmas|frm-|gate-/.test(teks);
+    });
 
-      const selAbs = document.getElementById("adm-abs-user");
-      if (selAbs && daftarAbsen.length > 0) {
-        selAbs.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
-      }
+    const selAbs = document.getElementById("adm-abs-user");
+    if (selAbs && daftarAbsen.length > 0) {
+      selAbs.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
+    }
 
+    const selCuti = document.getElementById("adm-cuti-user");
+    if (selCuti && daftarAbsen.length > 0) {
+      selCuti.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '" data-nama="' + u.nama + '">' + u.nama + ' (' + u.id + ')</option>').join("");
+    }
 
     const chkBox = document.getElementById("adm-abs-checklist");
     if (chkBox && daftarAbsen.length > 0) {
@@ -1999,8 +2003,7 @@ async function loadAdminData() {
       ).join("");
     }
 
-
-     const inpTgl = document.getElementById("adm-abs-tgl");
+    const inpTgl = document.getElementById("adm-abs-tgl");
     if (inpTgl && !inpTgl.value) inpTgl.value = new Date().toISOString().slice(0, 10);
     const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
     if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = new Date().toISOString().slice(0, 10);
@@ -2012,6 +2015,33 @@ async function loadAdminData() {
 
   } catch (e) {
     if (box) box.innerText = "Gagal memuat rekap personil: " + e.message;
+  }
+}
+
+async function simpanAdjustCutiAdmin() {
+  const sel = document.getElementById("adm-cuti-user");
+  if (!sel || !sel.value) return alert("Pilih anggota terlebih dahulu!");
+  const idAnggota = sel.value;
+  const namaAnggota = sel.options[sel.selectedIndex].getAttribute("data-nama") || sel.options[sel.selectedIndex].text;
+  const hariTerpakai = Number(document.getElementById("adm-cuti-hari").value) || 0;
+  const keterangan = document.getElementById("adm-cuti-ket").value.trim();
+
+  if (hariTerpakai < 0 || hariTerpakai > 7) return alert("Jumlah hari cuti terpakai harus antara 0 sampai 7 hari!");
+
+  showLoader("Menyimpan penyesuaian cuti...");
+  try {
+    const res = await apiCall({
+      action: "adjust_cuti_admin",
+      id_anggota: idAnggota,
+      nama_anggota: namaAnggota,
+      hari_terpakai: hariTerpakai,
+      keterangan: keterangan
+    });
+    hideLoader();
+    alert(res.message || "Penyesuaian cuti tersimpan!");
+  } catch (e) {
+    hideLoader();
+    alert("Gagal menyimpan penyesuaian cuti.");
   }
 }
 
