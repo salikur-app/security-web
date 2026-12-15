@@ -366,7 +366,7 @@
             </div>
             <div class="flex items-center gap-1.5">
               <select id="bonus-tahun" onchange="loadPenilaianBonus()" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold bg-white">
-                <option value="2026">2026</option>
+                <option value="2026">2026</option>s
                 <option value="2027">2027</option>
               </select>
               <button onclick="loadPenilaianBonus()" style="background-color:#d97706 !important; color:#ffffff !important;" class="px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm">↻ Muat</button>
@@ -3119,10 +3119,21 @@ function bukaModalBpjs() {
     detail.innerText = "Cuti tahunan (7 hari) aktif otomatis dalam ±" + sisaTunggu + " hari lagi.";
     badge.style.setProperty("background-color", "#e2e8f0", "important");
     badge.style.setProperty("color", "#475569", "important");
-    badge.innerText = "Belum Aktif";
+          badge.innerText = "Belum Aktif";
+    }
   }
-}
 
+  (function isiTahunOtomatis() {
+    const thn = new Date().getFullYear();
+    ["bonus-tahun", "filter-tahun"].forEach(function(idEl) {
+      const sel = document.getElementById(idEl);
+      if (!sel) return;
+      const opsi = [thn - 1, thn, thn + 1, thn + 2];
+      sel.innerHTML = opsi.map(t =>
+        '<option value="' + t + '"' + (t === thn ? ' selected' : '') + '>' + t + '</option>'
+      ).join("");
+    });
+  })();
 </script>
 </body>
 </html>
