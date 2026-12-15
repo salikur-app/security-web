@@ -182,6 +182,16 @@
             Belum Absen
           </span>
         </div>
+     <!-- KARTU INFO SISA CUTI TAHUNAN ANGGOTA -->
+     <div id="box-info-cuti-anggota" class="p-3.5 rounded-2xl border border-sky-200 bg-sky-50 flex items-center justify-between gap-2 shadow-sm">
+       <div>
+         <p id="lbl-cuti-judul" class="text-xs font-extrabold text-sky-900">🏖️ Hak Cuti Tahunan</p>
+         <p id="lbl-cuti-detail" class="text-[11px] text-sky-700 mt-0.5">Memuat sisa kuota cuti...</p>
+       </div>
+       <span id="badge-cuti-sisa" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-200 text-sky-900 whitespace-nowrap">
+         - / 7 Hari
+       </span>
+     </div>
 
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <h3 class="text-xs font-bold text-slate-500 uppercase mb-3">1. Lokasi GPS Pos</h3>
@@ -941,10 +951,11 @@ function switchTab(t, skipLoadSlip = false) {
     targetTab.style.display = "";
   }
   if (targetNav) targetNav.classList.replace("text-slate-500", "text-emerald-600");
-    if (t === "absen") {
-    cekDanTampilkanStatusAbsenHariIni();
-    if (!userLat || !userLng) cekGPS();
-  }
+  if (t === "absen") {
+  cekDanTampilkanStatusAbsenHariIni();
+  if (!userLat || !userLng) cekGPS();
+  loadPengajuan();
+}
   if (t === "jadwal") loadJadwalKalender();
   if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
   if (t === "slip" && !skipLoadSlip) loadSlipGaji();
@@ -1707,6 +1718,7 @@ if (typeof loadAdminData === "function") loadAdminData();
       try {
         const res = await apiCall({ action: "get_pengajuan", id: currentUser.id, role: currentUser.role });
         if (res.kelayakan) { maksKasbonAktif = res.kelayakan.maksKasbon || 500000; cicilanSoftLoanAktif = res.kelayakan.cicilanSoftLoan || 500000; }
+        if (res.kelayakan) renderKartuSisaCuti(res.kelayakan);
         if (typeof terapkanStatusSoftLoanUI === "function") terapkanStatusSoftLoanUI(Boolean(res.soft_loan_aktif));
 
         const list = res.data || [];
@@ -2955,6 +2967,41 @@ function bukaModalBpjs() {
       btnLogout.parentNode.insertBefore(baru, btnLogout);
     }
   }, 600);
+  function renderKartuSisaCuti(kelayakan) {
+  const box = document.getElementById("box-info-cuti-anggota");
+  const judul = document.getElementById("lbl-cuti-judul");
+  const detail = document.getElementById("lbl-cuti-detail");
+  const badge = document.getElementById("badge-cuti-sisa");
+  if (!box || !judul || !detail || !badge || !kelayakan) return;
+
+  if (kelayakan.bolehCuti) {
+    const sisa = Number(kelayakan.sisaKuotaCuti ?? 7);
+    const jatah = Number(kelayakan.jatahCutiTahunan || 7);
+    const terpakai = Number(kelayakan.cutiTerpakai || 0);
+
+    box.style.setProperty("background-color", sisa > 0 ? "#f0f9ff" : "#fff1f2", "important");
+    box.style.setProperty("border-color", sisa > 0 ? "#7dd3fc" : "#fda4af", "important");
+    judul.style.setProperty("color", sisa > 0 ? "#0c4a6e" : "#881337", "important");
+    judul.innerText = sisa > 0 ? "🏖️ Sisa Cuti Tahunan Tersedia" : "🚫 Kuota Cuti Tahun Ini Habis";
+    detail.style.setProperty("color", sisa > 0 ? "#0369a1" : "#be123c", "important");
+    detail.innerText = "Terpakai: " + terpakai + " hari • Jatah tahunan: " + jatah + " hari";
+    badge.style.setProperty("background-color", sisa > 0 ? "#bae6fd" : "#fecdd3", "important");
+    badge.style.setProperty("color", sisa > 0 ? "#0c4a6e" : "#881337", "important");
+    badge.innerText = "Sisa " + sisa + " Hari";
+  } else {
+    const sisaTunggu = Number(kelayakan.sisaHariCuti || 0);
+    box.style.setProperty("background-color", "#f8fafc", "important");
+    box.style.setProperty("border-color", "#cbd5e1", "important");
+    judul.style.setProperty("color", "#334155", "important");
+    judul.innerText = "⏳ Hak Cuti Belum Aktif (< 1 Tahun)";
+    detail.style.setProperty("color", "#64748b", "important");
+    detail.innerText = "Cuti tahunan (7 hari) aktif otomatis dalam ±" + sisaTunggu + " hari lagi.";
+    badge.style.setProperty("background-color", "#e2e8f0", "important");
+    badge.style.setProperty("color", "#475569", "important");
+    badge.innerText = "Belum Aktif";
+  }
+}
+
 </script>
 </body>
 </html>
