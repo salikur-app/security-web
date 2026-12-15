@@ -787,6 +787,12 @@
         boxCuti.classList.toggle("hidden", !isSuperAdmin);
         boxCuti.style.display = isSuperAdmin ? "block" : "none";
       }
+                const boxResetPin = document.getElementById("box-admin-reset-pin");
+      if (boxResetPin) {
+        boxResetPin.classList.toggle("hidden", !isSuperAdmin);
+        boxResetPin.style.display = isSuperAdmin ? "block" : "none";
+      }
+
       if (boxGaji) {
         boxGaji.classList.toggle("hidden", !(isSuperAdmin || isBendahara));
         boxGaji.style.display = (isSuperAdmin || isBendahara) ? "block" : "none";
@@ -1750,83 +1756,123 @@ if (typeof loadAdminData === "function") loadAdminData();
       return '<div class="p-3 rounded-xl border border-slate-200 bg-white shadow-sm space-y-2"><div class="flex items-start justify-between gap-2"><div class="flex items-start gap-2">' + chkHtml + '<div><p class="font-bold text-slate-800 text-xs">' + x.nama + ' <span class="text-[10px] font-normal text-slate-500">(' + userId + ')</span></p><p class="text-[11px] font-semibold text-emerald-700">' + x.jenis + ' • ' + nilai + '</p></div></div>' + badge + '</div><p class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg">' + x.keterangan + linkFoto + infoBentrok + '</p><div class="flex gap-2 pt-1">' + tombol + '</div></div>';
     }
 
-        async function loadPengajuan() {
-      if (!currentUser || !currentUser.id) return;
-      const boxUser = document.getElementById("list-ajuan-user");
-      const boxAdmin = document.getElementById("admin-ajuan-list");
-      try {
-        const res = await apiCall({ action: "get_pengajuan", id: currentUser.id, role: currentUser.role });
-        if (res.kelayakan) { maksKasbonAktif = res.kelayakan.maksKasbon || 500000; cicilanSoftLoanAktif = res.kelayakan.cicilanSoftLoan || 500000; }
-        if (res.kelayakan) renderKartuSisaCuti(res.kelayakan);
-        if (typeof terapkanStatusSoftLoanUI === "function") terapkanStatusSoftLoanUI(Boolean(res.soft_loan_aktif));
+ async function loadPengajuan() {
+  if (!currentUser || !currentUser.id) return;
+  const boxUser = document.getElementById("list-ajuan-user");
+  const boxAdmin = document.getElementById("admin-ajuan-list");
+  try {
+    const res = await apiCall({ action: "get_pengajuan", id: currentUser.id, role: currentUser.role });
+    if (res.kelayakan) {
+      maksKasbonAktif = res.kelayakan.maksKasbon || 500000;
+      cicilanSoftLoanAktif = res.kelayakan.cicilanSoftLoan || 500000;
+      if (typeof renderKartuSisaCuti === "function") renderKartuSisaCuti(res.kelayakan);
+    }
+    if (typeof terapkanStatusSoftLoanUI === "function") terapkanStatusSoftLoanUI(Boolean(res.soft_loan_aktif));
 
-        const list = res.data || [];
-        const myId = String(currentUser.id || "").trim().toUpperCase();
-        const myRole = String(currentUser.role || "").trim().toUpperCase();
-        const myJabatan = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
-        const myNama = String(currentUser.nama || "").trim().toUpperCase();
+    const list = res.data || [];
+    const myId = String(currentUser.id || "").trim().toUpperCase();
+    const myRole = String(currentUser.role || "").trim().toUpperCase();
+    const myJabatan = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
+    const myNama = String(currentUser.nama || "").trim().toUpperCase();
 
-        const isChief = (myRole === "CHIEF" || myJabatan.includes("CHIEF") || myNama.includes("MUDJIONO"));
-        const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJabatan.includes("KETUA"));
-        const isBendahara = (myId === "FRM-02" || myRole === "BENDAHARA" || myJabatan.includes("BENDAHARA"));
-        const bolehBukaAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN" || myRole === "ADMIN" || isChief || isKetua || isBendahara);
-        const myList = list.filter(function(x) { return String(x.id_user || x.id || "").trim().toUpperCase() === myId; });
-        if (boxUser) {
-          boxUser.innerHTML = myList.length === 0 ? '<p class="text-slate-400 italic">Belum ada riwayat pengajuan.</p>' : myList.map(function(x) {
-            const st = String(x.status || "").trim().toUpperCase();
-            const jnsLow = String(x.jenis || "").trim().toLowerCase();
-            const isUang = (jnsLow === "kasbon" || jnsLow === "soft loan");
-            const nilai = isUang ? "Rp " + Number(x.nominal_hari).toLocaleString("id-ID") : x.nominal_hari + " Hari (" + x.tgl_mulai + ")";
-            let badge = "bg-amber-100 text-amber-800", lbl = jnsLow === "kasbon" ? "⏳ Menunggu Eksekusi Bendahara" : (jnsLow === "soft loan" ? "⏳ Tahap 1: Menunggu Persetujuan Ketua" : "⏳ Tahap 1: Menunggu ACC Chief");
-            if (st === "ACC_CHIEF") { badge = "bg-cyan-100 text-cyan-800"; lbl = "🔷 Disetujui Chief • Menunggu Eksekusi Bendahara"; }
-            else if (st === "ACC_KETUA") { badge = "bg-indigo-100 text-indigo-800"; lbl = "💸 Disetujui Ketua • Menunggu Eksekusi Bendahara"; }
-            else if (st === "DISETUJUI" || st === "APPROVED") { badge = "bg-emerald-100 text-emerald-700"; lbl = "✅ Disetujui & Dieksekusi"; }
-            else if (st === "DITOLAK" || st === "REJECTED") { badge = "bg-rose-100 text-rose-700"; lbl = "❌ Ditolak"; }
-            return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-start gap-2"><div><p class="font-bold text-slate-800">' + x.jenis + ' • <span class="text-emerald-700">' + nilai + '</span></p><p class="text-[11px] text-slate-500 mt-0.5">' + x.keterangan + '</p></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + badge + '">' + lbl + '</span></div>';
-          }).join("");
-        }
+    const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
+    const isChief = (!isSuperAdmin && (myRole === "CHIEF" || myJabatan.includes("CHIEF") || myNama.includes("MUDJIONO")));
+    const isKetua = (!isSuperAdmin && (myId === "FRM-01" || myRole === "KETUA" || myJabatan.includes("KETUA")));
+    const isBendahara = (!isSuperAdmin && (myId === "FRM-02" || myRole === "BENDAHARA" || myJabatan.includes("BENDAHARA")));
+    const bolehBukaAdmin = (isSuperAdmin || myRole === "ADMIN" || isChief || isKetua || isBendahara);
 
-        if (boxAdmin && bolehBukaAdmin) {
-          const tanggalTerpakai = {};
-          list.forEach(function(item) {
-            const stItem = String(item.status || "").trim().toUpperCase();
-            const jnsItem = String(item.jenis || "").trim().toLowerCase();
-            if (jnsItem !== "kasbon" && jnsItem !== "soft loan" && ["DISETUJUI", "ACC_CHIEF", "ACC_KETUA"].includes(stItem) && item.tgl_mulai) {
-              tanggalTerpakai[item.tgl_mulai] = (tanggalTerpakai[item.tgl_mulai] || 0) + 1;
-            }
-          });
-
-          const pendingList = list.filter(function(x) {
-            const st = String(x.status || "").trim().toUpperCase();
-            const jnsLow = String(x.jenis || "").trim().toLowerCase();
-            if (isChief && (jnsLow === "kasbon" || jnsLow === "soft loan")) return false;
-            if (isKetua && jnsLow !== "soft loan") return false;
-            return ["PENDING", "ACC_CHIEF", "ACC_KETUA"].includes(st);
-          });
-
-          if (pendingList.length === 0) { boxAdmin.innerHTML = '<p class="text-slate-400 italic">Tidak ada pengajuan menunggu persetujuan.</p>'; return; }
-
-          const jumlahBisaDiproses = pendingList.filter(function(x) {
-            const st = String(x.status || "").trim().toUpperCase();
-            const jnsLow = String(x.jenis || "").trim().toLowerCase();
-            if (isChief) return jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "PENDING";
-            if (isKetua) return jnsLow === "soft loan" && st === "PENDING";
-            if (isBendahara) return (jnsLow === "kasbon" && st === "PENDING") || st === "ACC_CHIEF" || st === "ACC_KETUA";
-            return true;
-          }).length;
-
-          const modeMassal = isChief ? "CHIEF_PROSES" : (isKetua ? "KETUA_PROSES" : "BENDAHARA_FINAL");
-          const teksMassal = isChief ? '✅ ACC Chief Terpilih <span id="lbl-count-massal"></span>' : (isKetua ? '✅ ACC Ketua Terpilih <span id="lbl-count-massal"></span>' : '✅ Eksekusi Final Terpilih <span id="lbl-count-massal"></span>');
-          const warnaMassal = isChief ? "#0891b2" : (isKetua ? "#2563eb" : "#059669");
-
-          let htmlOut = jumlahBisaDiproses > 0 ? '<div class="p-2.5 rounded-xl bg-slate-100 border border-slate-300 flex flex-wrap items-center justify-between gap-2 mb-2"><label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer"><input type="checkbox" onchange="toggleCentangSemuaAjuan(this)" class="w-4 h-4 accent-emerald-600"><span>Pilih Semua (' + jumlahBisaDiproses + ')</span></label><div class="flex items-center gap-1.5"><button onclick="prosesApproveMassal(\'' + modeMassal + '\')" style="background-color:' + warnaMassal + ' !important; color:#ffffff !important;" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-sm">' + teksMassal + '</button><button onclick="prosesApproveMassal(\'DITOLAK\')" style="background-color:#e11d48 !important; color:#ffffff !important;" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-sm">❌ Tolak Terpilih</button></div></div>' : "";
-          htmlOut += pendingList.map(function(x) { return renderKartuApprovalAdmin(x, isChief, isBendahara, isKetua, tanggalTerpakai); }).join("");
-          boxAdmin.innerHTML = htmlOut;
-        }
-      } catch (e) { if (boxAdmin) boxAdmin.innerHTML = '<p class="text-rose-500 text-xs">Gagal memuat data pengajuan.</p>'; }
+    const myList = list.filter(function(x) { return String(x.id_user || x.id || "").trim().toUpperCase() === myId; });
+    if (boxUser) {
+      boxUser.innerHTML = myList.length === 0 ? '<p class="text-slate-400 italic">Belum ada riwayat pengajuan.</p>' : myList.map(function(x) {
+        const st = String(x.status || "").trim().toUpperCase();
+        const jnsLow = String(x.jenis || "").trim().toLowerCase();
+        const isUang = (jnsLow === "kasbon" || jnsLow === "soft loan");
+        const nilai = isUang ? "Rp " + Number(x.nominal_hari).toLocaleString("id-ID") : x.nominal_hari + " Hari (" + x.tgl_mulai + ")";
+        let badge = "bg-amber-100 text-amber-800", lbl = jnsLow === "kasbon" ? "⏳ Menunggu Eksekusi Bendahara" : (jnsLow === "soft loan" ? "⏳ Tahap 1: Menunggu Persetujuan Ketua" : "⏳ Tahap 1: Menunggu ACC Chief");
+        if (st === "ACC_CHIEF") { badge = "bg-cyan-100 text-cyan-800"; lbl = "🔷 Disetujui Chief • Menunggu Eksekusi Bendahara"; }
+        else if (st === "ACC_KETUA") { badge = "bg-indigo-100 text-indigo-800"; lbl = "💸 Disetujui Ketua • Menunggu Eksekusi Bendahara"; }
+        else if (st === "DISETUJUI" || st === "APPROVED") { badge = "bg-emerald-100 text-emerald-700"; lbl = "✅ Disetujui & Dieksekusi"; }
+        else if (st === "DITOLAK" || st === "REJECTED") { badge = "bg-rose-100 text-rose-700"; lbl = "❌ Ditolak"; }
+        return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-start gap-2"><div><p class="font-bold text-slate-800">' + x.jenis + ' • <span class="text-emerald-700">' + nilai + '</span></p><p class="text-[11px] text-slate-500 mt-0.5">' + x.keterangan + '</p></div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + badge + '">' + lbl + '</span></div>';
+      }).join("");
     }
 
-    let statusSoftLoanSaatIni = false;
+    if (boxAdmin && bolehBukaAdmin) {
+      const tanggalTerpakai = {};
+      list.forEach(function(item) {
+        const stItem = String(item.status || "").trim().toUpperCase();
+        const jnsItem = String(item.jenis || "").trim().toLowerCase();
+        if (jnsItem !== "kasbon" && jnsItem !== "soft loan" && ["DISETUJUI", "ACC_CHIEF", "ACC_KETUA"].includes(stItem) && item.tgl_mulai) {
+          tanggalTerpakai[item.tgl_mulai] = (tanggalTerpakai[item.tgl_mulai] || 0) + 1;
+        }
+      });
+
+      const pendingList = list.filter(function(x) {
+        const st = String(x.status || "").trim().toUpperCase();
+        const jnsLow = String(x.jenis || "").trim().toLowerCase();
+        if (isChief && (jnsLow === "kasbon" || jnsLow === "soft loan")) return false;
+        if (isKetua && jnsLow !== "soft loan") return false;
+        return ["PENDING", "ACC_CHIEF", "ACC_KETUA"].includes(st);
+      });
+
+      // Riwayat 5 pengajuan terbaru yang baru selesai diproses (khusus pantauan Super Admin)
+      const selesaiList = isSuperAdmin
+        ? list.filter(function(x) {
+            const idX = String(x.id_pengajuan || "").toUpperCase();
+            const stX = String(x.status || "").trim().toUpperCase();
+            return !idX.startsWith("ADJ-CUTI-") && ["DISETUJUI", "APPROVED", "DITOLAK", "REJECTED"].includes(stX);
+          }).slice(0, 5)
+        : [];
+
+      let htmlOut = "";
+      if (pendingList.length === 0) {
+        htmlOut += '<p class="text-slate-400 italic mb-2">Tidak ada pengajuan yang sedang menunggu persetujuan.</p>';
+      } else {
+        const jumlahBisaDiproses = pendingList.filter(function(x) {
+          const st = String(x.status || "").trim().toUpperCase();
+          const jnsLow = String(x.jenis || "").trim().toLowerCase();
+          if (isChief) return jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "PENDING";
+          if (isKetua) return jnsLow === "soft loan" && st === "PENDING";
+          if (isBendahara || isSuperAdmin) return (jnsLow === "kasbon" && st === "PENDING") || st === "ACC_CHIEF" || st === "ACC_KETUA" || (isSuperAdmin && st === "PENDING");
+          return true;
+        }).length;
+
+        const modeMassal = isChief ? "CHIEF_PROSES" : (isKetua ? "KETUA_PROSES" : "BENDAHARA_FINAL");
+        const teksMassal = isChief ? '✅ ACC Chief Terpilih <span id="lbl-count-massal"></span>' : (isKetua ? '✅ ACC Ketua Terpilih <span id="lbl-count-massal"></span>' : '✅ Eksekusi Final Terpilih <span id="lbl-count-massal"></span>');
+        const warnaMassal = isChief ? "#0891b2" : (isKetua ? "#2563eb" : "#059669");
+
+        if (jumlahBisaDiproses > 0) {
+          htmlOut += '<div class="p-2.5 rounded-xl bg-slate-100 border border-slate-300 flex flex-wrap items-center justify-between gap-2 mb-2"><label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer"><input type="checkbox" onchange="toggleCentangSemuaAjuan(this)" class="w-4 h-4 accent-emerald-600"><span>Pilih Semua (' + jumlahBisaDiproses + ')</span></label><div class="flex items-center gap-1.5"><button onclick="prosesApproveMassal(\'' + modeMassal + '\')" style="background-color:' + warnaMassal + ' !important; color:#ffffff !important;" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-sm">' + teksMassal + '</button><button onclick="prosesApproveMassal(\'DITOLAK\')" style="background-color:#e11d48 !important; color:#ffffff !important;" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-sm">❌ Tolak Terpilih</button></div></div>';
+        }
+        // Pass isBendahara || isSuperAdmin agar tombol eksekusi & badge progres muncul penuh di Super Admin
+        htmlOut += pendingList.map(function(x) {
+          return renderKartuApprovalAdmin(x, isChief, (isBendahara || isSuperAdmin), isKetua, tanggalTerpakai);
+        }).join("");
+      }
+
+      // Panel Progres Riwayat Terakhir khusus Super Admin
+      if (isSuperAdmin && selesaiList.length > 0) {
+        htmlOut += '<div class="mt-3 pt-2.5 border-t border-slate-200 space-y-1.5">' +
+          '<p class="text-[11px] font-extrabold text-slate-700 uppercase">📋 Progres 5 Pengajuan Terakhir Selesai:</p>' +
+          selesaiList.map(function(s) {
+            const stS = String(s.status || "").toUpperCase();
+            const isAcc = (stS === "DISETUJUI" || stS === "APPROVED");
+            const badgeS = isAcc ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800";
+            return '<div class="p-2 rounded-lg border border-slate-200 bg-slate-50 flex justify-between items-start gap-2 text-[11px]">' +
+              '<div><p class="font-bold text-slate-800">' + s.nama + ' • ' + s.jenis + ' (' + s.nominal_hari + ')</p>' +
+              '<p class="text-[10px] text-slate-500 mt-0.5">' + s.keterangan + '</p></div>' +
+              '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ' + badgeS + '">' + (isAcc ? "✅ Selesai" : "❌ Ditolak") + '</span>' +
+            '</div>';
+          }).join("") +
+        '</div>';
+      }
+
+      boxAdmin.innerHTML = htmlOut;
+    }
+  } catch (e) {
+    if (boxAdmin) boxAdmin.innerHTML = '<p class="text-rose-500 text-xs">Gagal memuat data pengajuan.</p>';
+  }
+}
 
     function terapkanStatusSoftLoanUI(isAktif) {
       statusSoftLoanSaatIni = Boolean(isAktif);
@@ -2008,6 +2054,10 @@ async function loadAdminData() {
     const selCuti = document.getElementById("adm-cuti-user");
     if (selCuti && daftarAbsen.length > 0) {
       selCuti.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '" data-nama="' + u.nama + '">' + u.nama + ' (' + u.id + ')</option>').join("");
+    }
+    const selResetPin = document.getElementById("adm-reset-pin-user");
+    if (selResetPin && daftar.length > 0) {
+      selResetPin.innerHTML = daftar.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
     }
 
     const boxRekapCuti = document.getElementById("rekap-sisa-cuti-list");
@@ -3134,6 +3184,49 @@ function bukaModalBpjs() {
       ).join("");
     });
   })();
+  async function prosesResetPinAdmin() {
+  const sel = document.getElementById("adm-reset-pin-user");
+  const pinVal = String(document.getElementById("adm-reset-pin-val").value || "").trim();
+  if (!sel || !sel.value) return alert("Pilih personil terlebih dahulu!");
+  if (!/^\d{4,6}$/.test(pinVal)) return alert("PIN baru harus berupa 4 sampai 6 digit angka!");
+  if (!confirm("Yakin ingin me-reset PIN milik " + sel.options[sel.selectedIndex].text + " menjadi " + pinVal + "?")) return;
+
+  showLoader("Mereset PIN personil...");
+  try {
+    const res = await apiCall({
+      action: "reset_pin_admin",
+      id_anggota: sel.value,
+      pin_baru: pinVal
+    });
+    hideLoader();
+    alert(res.message || "PIN berhasil di-reset!");
+  } catch (e) {
+    hideLoader();
+    alert("Gagal mereset PIN personil.");
+  }
+}
+
+function cetakAreaPDF(elementId, judulDokumen) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  const win = window.open("", "_blank", "width=850,height=900");
+  if (!win) return alert("Izinkan pop-up di browser Anda untuk mencetak PDF.");
+  win.document.write(
+    '<!DOCTYPE html><html><head><title>' + judulDokumen + '</title>' +
+    '<script src="https://tailwindcss.com"><\/script>' +
+    '<style>@media print { button { display: none !important; } body { padding: 12px; } }</style>' +
+    '</head><body class="bg-white text-slate-900 p-6 max-w-3xl mx-auto">' +
+    '<div class="border-b-2 border-slate-800 pb-3 mb-4 flex justify-between items-center">' +
+      '<div><h1 class="text-base font-extrabold uppercase">' + judulDokumen + '</h1>' +
+      '<p class="text-xs text-slate-500">Forum RT Lingkungan De Marrakesh • Dicetak: ' + new Date().toLocaleString("id-ID") + '</p></div>' +
+    '</div>' +
+    el.innerHTML +
+    '<script>setTimeout(function(){ window.print(); }, 800);<\/script>' +
+    '</body></html>'
+  );
+  win.document.close();
+}
+
 </script>
 </body>
 </html>
