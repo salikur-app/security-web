@@ -751,34 +751,32 @@
     }
 
     
-        function terapkanHakAksesKetua() {
+       function terapkanHakAksesKetua() {
       if (!currentUser) return;
       const myId = String(currentUser.id || "").trim().toUpperCase();
       const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
       const myNama = String(currentUser.nama || "").trim().toUpperCase();
       const myRole = String(currentUser.role || "").trim().toUpperCase();
 
-      // Identifikasi Peran (ADMIN / SUPERADMIN = Full Control)
       const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
       const isBendahara  = (!isSuperAdmin && (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA")));
       const isChief      = (!isSuperAdmin && (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO")));
       const isKetua      = (!isSuperAdmin && (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA")));
       const hasAdminTab  = (isSuperAdmin || isBendahara || isChief || isKetua);
 
-      // Pastikan bar menu bawah selalu terlihat
       const navBar = document.getElementById("nav-bar-bawah");
       if (navBar) {
         navBar.classList.remove("hidden");
         navBar.style.display = "block";
       }
 
-      const boxAbs    = document.getElementById("box-admin-absen-manual");
-      const boxCuti   = document.getElementById("box-admin-adjust-cuti");
-      const boxGaji   = document.getElementById("box-admin-rekap-gaji");
-      const panelJad  = document.getElementById("panel-admin-jadwal");
-      const cardLibur = document.getElementById("card-penentuan-hari-libur");
+      const boxAbs      = document.getElementById("box-admin-absen-manual");
+      const boxCuti     = document.getElementById("box-admin-adjust-cuti");
+      const boxResetPin = document.getElementById("box-admin-reset-pin");
+      const boxGaji     = document.getElementById("box-admin-rekap-gaji");
+      const panelJad    = document.getElementById("panel-admin-jadwal");
+      const cardLibur   = document.getElementById("card-penentuan-hari-libur");
 
-      // Super Admin buka SEMUA panel termasuk Input/Edit Absensi Manual & Adjust Cuti
       if (boxAbs) {
         boxAbs.classList.toggle("hidden", !isSuperAdmin);
         boxAbs.style.display = isSuperAdmin ? "block" : "none";
@@ -787,18 +785,16 @@
         boxCuti.classList.toggle("hidden", !isSuperAdmin);
         boxCuti.style.display = isSuperAdmin ? "block" : "none";
       }
-                const boxResetPin = document.getElementById("box-admin-reset-pin");
       if (boxResetPin) {
         boxResetPin.classList.toggle("hidden", !isSuperAdmin);
         boxResetPin.style.display = isSuperAdmin ? "block" : "none";
       }
-
-         if (boxGaji) {
-     const bolehLihatGaji = (isSuperAdmin || isBendahara);
-     boxGaji.classList.toggle("hidden", !bolehLihatGaji);
-     boxGaji.style.display = bolehLihatGaji ? "block" : "none";
-   }
-
+      // Rekap Gaji: Tampil untuk Super Admin, Bendahara & Ketua (Hilang 100% di Chief)
+      if (boxGaji) {
+        const bolehLihatGaji = (isSuperAdmin || isBendahara || isKetua);
+        boxGaji.classList.toggle("hidden", !bolehLihatGaji);
+        boxGaji.style.display = bolehLihatGaji ? "block" : "none";
+      }
       if (panelJad) {
         panelJad.classList.toggle("hidden", !(isSuperAdmin || isChief));
         panelJad.style.display = (isSuperAdmin || isChief) ? "block" : "none";
@@ -808,7 +804,6 @@
         cardLibur.style.display = isSuperAdmin ? "block" : "none";
       }
 
-      // Menu Absen & Ajuan: Sembunyikan untuk Super Admin, Ketua, Chief & Bendahara
       ["absen", "ajuan"].forEach(function(k) {
         const navBtn = document.getElementById("nav-" + k);
         const sembunyikan = (isSuperAdmin || isKetua || isChief || isBendahara);
@@ -818,30 +813,22 @@
         }
       });
 
-         // Menu Slip Gaji: Sembunyikan untuk Ketua & Chief (hanya Super Admin, Bendahara & Anggota yang punya slip)
-   const navSlip = document.getElementById("nav-slip");
-   if (navSlip) {
-     const sembunyiSlip = (isKetua || isChief);
-     navSlip.classList.toggle("hidden", sembunyiSlip);
-     if (navSlip.parentElement) navSlip.parentElement.style.display = sembunyiSlip ? "none" : "";
-   }
+      const navSlip = document.getElementById("nav-slip");
+      if (navSlip) {
+        const sembunyiSlip = (isKetua || isChief);
+        navSlip.classList.toggle("hidden", sembunyiSlip);
+        if (navSlip.parentElement) navSlip.parentElement.style.display = sembunyiSlip ? "none" : "";
+      }
 
-      // Label & visibilitas Tab Admin di menu bawah
       const navAdm = document.getElementById("nav-admin");
       if (navAdm) {
         navAdm.classList.toggle("hidden", !hasAdminTab);
         if (navAdm.parentElement) navAdm.parentElement.style.display = hasAdminTab ? "" : "none";
-        
-        if (isSuperAdmin) {
-          navAdm.innerHTML = "👑<br>Super Admin";
-        } else if (isBendahara) {
-          navAdm.innerHTML = "💰<br>Bendahara";
-        } else if (isKetua || isChief) {
-          navAdm.innerHTML = "✅<br>Approval";
-        }
+        if (isSuperAdmin) navAdm.innerHTML = "👑<br>Super Admin";
+        else if (isBendahara) navAdm.innerHTML = "💰<br>Bendahara";
+        else if (isKetua || isChief) navAdm.innerHTML = "✅<br>Approval";
       }
 
-      // Menu Jadwal & PIN selalu tampil untuk semua user
       ["jadwal", "akun"].forEach(function(k) {
         const navBtn = document.getElementById("nav-" + k);
         if (navBtn) {
@@ -850,7 +837,6 @@
         }
       });
 
-      // Judul kotak persetujuan sesuai peran
       const judulApp = document.getElementById("judul-box-approval");
       if (judulApp) {
         if (isSuperAdmin) judulApp.innerText = "👑 Kontrol Penuh Sistem & Keuangan (Super Admin)";
@@ -859,7 +845,6 @@
         else if (isBendahara) judulApp.innerText = "💰 Persetujuan Keuangan (Kasbon & Pencairan Soft Loan)";
       }
 
-      // Sembunyikan tombol hijau "Beranda" di header atas untuk Super Admin, Ketua, Chief & Bendahara
       document.querySelectorAll("button").forEach(function(b) {
         if (String(b.innerText || "").includes("Beranda")) {
           b.style.display = (isSuperAdmin || isKetua || isChief || isBendahara) ? "none" : "";
@@ -2014,113 +1999,15 @@ async function loadAdminData() {
   const myJab = String(currentUser?.jabatan || currentUser?.posisi || "").trim().toUpperCase();
   const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
   const isBendahara  = (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA"));
+  const isKetua      = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
 
-  // Kunci Privasi: Selain Super Admin & Bendahara, HAPUS total kotak Rekap Gaji dari layar!
+  // Kunci Privasi: Selain Super Admin, Bendahara & Ketua (misal Chief), HAPUS total kotak Rekap Gaji!
   const boxGajiWrap = document.getElementById("box-admin-rekap-gaji");
-  if (!isSuperAdmin && !isBendahara) {
+  if (!isSuperAdmin && !isBendahara && !isKetua) {
     if (boxGajiWrap) boxGajiWrap.remove();
     if (typeof loadPenilaianBonus === "function") loadPenilaianBonus();
     return;
   }
-
-  const box = document.getElementById("admin-list");
-  if (box) box.innerText = "Memuat data personil...";
-  try {
-    const res = await apiCall({ action: "get_admin_data" });
-    if (res.status !== "success") {
-      if (box) box.innerText = "Gagal: " + (res.message || "Respon server tidak valid");
-      return;
-    }
-    const elPer = document.getElementById("prof-periode");
-    if (elPer) elPer.innerText = res.periode || "-";
-
-    const daftar = res.list || res.data || res.personil || res.rekap || [];
-    if (box) {
-      box.innerHTML = daftar.length === 0
-        ? '<p class="text-slate-400 italic">Belum ada data personil.</p>'
-        : daftar.map(u => {
-          const infoCutiHtml = (u.boleh_cuti === false)
-            ? '<span class="text-slate-400">• Cuti: &lt;1 Thn</span>'
-            : (u.sisa_cuti !== undefined
-                ? '• Sisa Cuti: <strong class="text-sky-700">' + u.sisa_cuti + '/7 hr</strong>'
-                : '');
-
-          return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2">' +
-            '<div>' +
-              '<p class="font-bold text-slate-900">' + u.nama + '</p>' +
-              '<p class="text-[11px] text-slate-500">' + u.id + ' • Hadir: ' + (u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0) + ' hr ' + infoCutiHtml + ' • THP: <strong class="text-emerald-700">' + rp(u.thp ?? u.total_gaji) + '</strong></p>' +
-            '</div>' +
-            '<div class="flex gap-1.5">' +
-              '<button onclick="bukaSlipPersonil(\'' + u.id + '\')" class="bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">📄 Slip</button>' +
-              '<button onclick="bukaModalEdit(\'' + u.id + '\', \'' + u.nama + '\', ' + (u.tlain || 0) + ')" class="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Edit</button>' +
-            '</div>' +
-          '</div>';
-        }).join("");
-    }
-
-    // Filter hanya anggota lapangan yang wajib absensi (kecualikan Ketua, Bendahara, Chief, PIC, Babinsa, Babinmas)
-    const daftarAbsen = daftar.filter(u => {
-      const teks = (String(u.id || "") + " " + String(u.nama || "") + " " + String(u.jabatan || "") + " " + String(u.role || "")).toLowerCase();
-      return !/ketua|bendahara|chief|mudjiono|dms25-0475016|pic|barrier|babinsa|babinmas|frm-|gate-/.test(teks);
-    });
-
-    const selAbs = document.getElementById("adm-abs-user");
-    if (selAbs && daftarAbsen.length > 0) {
-      selAbs.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
-    }
-
-    const selCuti = document.getElementById("adm-cuti-user");
-    if (selCuti && daftarAbsen.length > 0) {
-      selCuti.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '" data-nama="' + u.nama + '">' + u.nama + ' (' + u.id + ')</option>').join("");
-    }
-    const selResetPin = document.getElementById("adm-reset-pin-user");
-    if (selResetPin && daftar.length > 0) {
-      selResetPin.innerHTML = daftar.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
-    }
-
-    const boxRekapCuti = document.getElementById("rekap-sisa-cuti-list");
-    if (boxRekapCuti && daftarAbsen.length > 0) {
-      boxRekapCuti.innerHTML = daftarAbsen.map(u => {
-        if (u.boleh_cuti === false) {
-          return '<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200">' +
-            '<span class="font-semibold text-slate-700">' + u.nama + '</span>' +
-            '<span class="text-[10px] font-bold text-slate-500">Belum 1 Thn</span>' +
-          '</div>';
-        }
-        const sisa = (u.sisa_cuti !== undefined) ? u.sisa_cuti : 7;
-        const warnaBadge = sisa > 2 ? "bg-sky-100 text-sky-800" : (sisa > 0 ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800");
-        return '<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-sky-50/60 border border-sky-200">' +
-          '<span class="font-semibold text-slate-800">' + u.nama + '</span>' +
-          '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ' + warnaBadge + '">Sisa ' + sisa + ' / 7 hr</span>' +
-        '</div>';
-      }).join("");
-    }
-
-    const chkBox = document.getElementById("adm-abs-checklist");
-    if (chkBox && daftarAbsen.length > 0) {
-      chkBox.innerHTML = daftarAbsen.map(u =>
-        '<label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer">' +
-          '<input type="checkbox" class="chk-abs-personil rounded text-emerald-600" value="' + u.id + '">' +
-          '<span class="font-semibold text-slate-800">' + u.nama + '</span>' +
-          '<span class="text-[10px] text-slate-400">(' + u.id + ')</span>' +
-        '</label>'
-      ).join("");
-    }
-
-    const inpTgl = document.getElementById("adm-abs-tgl");
-    if (inpTgl && !inpTgl.value) inpTgl.value = new Date().toISOString().slice(0, 10);
-    const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
-    if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = new Date().toISOString().slice(0, 10);
-
-    // Otomatis muat panel Penilaian Bonus & tombol ON/OFF sesuai peran
-    if (typeof loadPenilaianBonus === "function") {
-      setTimeout(function() { loadPenilaianBonus(); }, 300);
-    }
-
-  } catch (e) {
-    if (box) box.innerText = "Gagal memuat rekap personil: " + e.message;
-  }
-}
 
 async function simpanAdjustCutiAdmin() {
   const sel = document.getElementById("adm-cuti-user");
@@ -2494,29 +2381,41 @@ async function hapusHariLibur(tanggal) {
     let dataPenilaianBonus = [];
     let statusPenilaianBonusAktif = false;
 
-       function getPeranPenilaiBonus() {
+        function getPeranPenilaiBonus() {
       if (!currentUser) return "NONE";
       const myId = String(currentUser.id || "").trim().toUpperCase();
       const myRole = String(currentUser.role || "").trim().toUpperCase();
       const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
       const myNama = String(currentUser.nama || "").trim().toUpperCase();
 
-      if (myId === "FRM-02" || myRole === "SUPERADMIN" || myRole === "ADMIN" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA")) return "BENDAHARA";
+      if (myId === "ADMIN" || myRole === "SUPERADMIN") return "BENDAHARA";
+      if (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA")) return "BENDAHARA";
       if (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO")) return "CHIEF";
       if (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA")) return "KETUA";
       return "NONE";
     }
+
 
           function terapkanUISaklarBonus(isOn, peran) {
       statusPenilaianBonusAktif = isOn;
       const card = document.getElementById("card-penilaian-bonus");
       if (!card) return;
 
+      const myId = String((currentUser && currentUser.id) || "").trim().toUpperCase();
       const myRole = String((currentUser && currentUser.role) || "").trim().toUpperCase();
-      const isSuperAdmin = (myRole === "SUPERADMIN" || myRole === "ADMIN");
+      const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
 
-      if (peran === "NONE" && !isSuperAdmin) { card.classList.add("hidden"); return; }
-      if (peran !== "BENDAHARA" && !isSuperAdmin && !isOn) { card.classList.add("hidden"); return; }
+      // Jika bukan Super Admin dan bukan Bendahara, SEMBUNYIKAN TOTAL kartu penilaian saat status OFF
+      if (peran === "NONE" && !isSuperAdmin) {
+        card.classList.add("hidden");
+        card.style.display = "none";
+        return;
+      }
+      if (peran !== "BENDAHARA" && !isSuperAdmin && !isOn) {
+        card.classList.add("hidden");
+        card.style.display = "none";
+        return;
+      }
 
       card.classList.remove("hidden");
       card.style.display = "block";
@@ -2527,7 +2426,7 @@ async function hapusHariLibur(tanggal) {
       const boxTotal = document.getElementById("box-total-bonus");
       const btnCair = document.getElementById("btn-cairkan-bonus");
 
-      // Saklar ON/OFF khusus SUPERADMIN / ADMIN saja
+      // Saklar ON/OFF khusus SUPERADMIN (ID: ADMIN) saja — hilang total di Ketua, Bendahara & Chief
       if (boxSaklar) {
         boxSaklar.classList.toggle("hidden", !isSuperAdmin);
         boxSaklar.style.display = isSuperAdmin ? "flex" : "none";
@@ -2536,8 +2435,14 @@ async function hapusHariLibur(tanggal) {
         boxPagu.classList.toggle("hidden", !isBend);
         boxPagu.style.display = isBend ? "grid" : "none";
       }
-      if (boxTotal) boxTotal.classList.toggle("hidden", !isBend);
-      if (btnCair) btnCair.classList.toggle("hidden", !isBend);
+      if (boxTotal) {
+        boxTotal.classList.toggle("hidden", !isBend);
+        boxTotal.style.display = isBend ? "block" : "none";
+      }
+      if (btnCair) {
+        btnCair.classList.toggle("hidden", !isBend);
+        btnCair.style.display = isBend ? "block" : "none";
+      }
 
       if (isBend) {
         const elJudul = document.getElementById("judul-penilaian-bonus");
