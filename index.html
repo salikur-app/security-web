@@ -537,7 +537,6 @@
             <input type="text" id="adm-cuti-ket" value="Saldo cuti terpakai sebelum aplikasi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
           </div>
           <button onclick="simpanAdjustCutiAdmin()" style="background-color:#0284c7 !important; color:#ffffff !important;" class="w-full font-bold py-2.5 rounded-xl text-xs shadow-sm">💾 Simpan Penyesuaian Cuti</button>
-                    <button onclick="simpanAdjustCutiAdmin()" style="background-color:#0284c7 !important; color:#ffffff !important;" class="w-full font-bold py-2.5 rounded-xl text-xs shadow-sm">💾 Simpan Penyesuaian Cuti</button>
           <div class="pt-2 border-t border-sky-100">
             <p class="text-[11px] font-bold text-sky-900 mb-1.5">📊 Rekap Sisa Cuti Tahunan Personil:</p>
             <div id="rekap-sisa-cuti-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
@@ -2009,6 +2008,24 @@ async function loadAdminData() {
     const selCuti = document.getElementById("adm-cuti-user");
     if (selCuti && daftarAbsen.length > 0) {
       selCuti.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '" data-nama="' + u.nama + '">' + u.nama + ' (' + u.id + ')</option>').join("");
+    }
+
+    const boxRekapCuti = document.getElementById("rekap-sisa-cuti-list");
+    if (boxRekapCuti && daftarAbsen.length > 0) {
+      boxRekapCuti.innerHTML = daftarAbsen.map(u => {
+        if (u.boleh_cuti === false) {
+          return '<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200">' +
+            '<span class="font-semibold text-slate-700">' + u.nama + '</span>' +
+            '<span class="text-[10px] font-bold text-slate-500">Belum 1 Thn</span>' +
+          '</div>';
+        }
+        const sisa = (u.sisa_cuti !== undefined) ? u.sisa_cuti : 7;
+        const warnaBadge = sisa > 2 ? "bg-sky-100 text-sky-800" : (sisa > 0 ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800");
+        return '<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-sky-50/60 border border-sky-200">' +
+          '<span class="font-semibold text-slate-800">' + u.nama + '</span>' +
+          '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ' + warnaBadge + '">Sisa ' + sisa + ' / 7 hr</span>' +
+        '</div>';
+      }).join("");
     }
 
     const chkBox = document.getElementById("adm-abs-checklist");
