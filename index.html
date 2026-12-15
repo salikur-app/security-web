@@ -2159,19 +2159,41 @@ async function simpanAdjustCutiAdmin() {
   }
 }
 
+flet modeAbsenMassalAktif = false;
+
 function toggleModeAbsenManual() {
-  modeMassalAktif = !modeMassalAktif;
-  document.getElementById("box-abs-satuan").classList.toggle("hidden", modeMassalAktif);
-  document.getElementById("box-abs-massal").classList.toggle("hidden", !modeMassalAktif);
-  const btn = document.getElementById("btn-mode-absen");
-  btn.innerText = modeMassalAktif ? "👤 Mode Satuan" : "⚡ Mode Massal";
+  modeAbsenMassalAktif = !modeAbsenMassalAktif;
+  const boxSatuan = document.getElementById("box-abs-satuan");
+  const boxMassal = document.getElementById("box-abs-massal");
+  const btnMode   = document.getElementById("btn-mode-absen");
+
+  if (boxSatuan) {
+    boxSatuan.classList.toggle("hidden", modeAbsenMassalAktif);
+    boxSatuan.style.display = modeAbsenMassalAktif ? "none" : "block";
+  }
+  if (boxMassal) {
+    boxMassal.classList.toggle("hidden", !modeAbsenMassalAktif);
+    boxMassal.style.display = modeAbsenMassalAktif ? "block" : "none";
+  }
+  if (btnMode) {
+    if (modeAbsenMassalAktif) {
+      btnMode.innerText = "👤 Mode Satuan";
+      btnMode.style.setProperty("background-color", "#dbeafe", "important");
+      btnMode.style.setProperty("color", "#1e40af", "important");
+    } else {
+      btnMode.innerText = "⚡ Mode Massal";
+      btnMode.style.setProperty("background-color", "#d1fae5", "important");
+      btnMode.style.setProperty("color", "#065f46", "important");
+    }
+  }
 }
 
-function centangSemuaAbsen() {
-  const items = document.querySelectorAll(".chk-abs-personil");
-  const adaYangBelum = Array.from(items).some(el => !el.checked);
-  items.forEach(el => el.checked = adaYangBelum);
-}
+  function centangSemuaAbsen() {
+    const chks = document.querySelectorAll(".chk-abs-personil");
+    if (!chks.length) return;
+    const adaYangBelum = Array.from(chks).some(c => !c.checked);
+    chks.forEach(c => { c.checked = adaYangBelum; });
+  }
 
 async function simpanAbsenManualAdmin() {
   const tglMulai = document.getElementById("adm-abs-tgl").value;
