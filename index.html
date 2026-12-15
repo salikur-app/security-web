@@ -1964,18 +1964,24 @@ async function loadAdminData() {
     if (box) {
       box.innerHTML = daftar.length === 0
         ? '<p class="text-slate-400 italic">Belum ada data personil.</p>'
-        : daftar.map(u =>
-          '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2">' +
+        : daftar.map(u => {
+          const infoCutiHtml = (u.boleh_cuti === false)
+            ? '<span class="text-slate-400">• Cuti: &lt;1 Thn</span>'
+            : (u.sisa_cuti !== undefined
+                ? '• Sisa Cuti: <strong class="text-sky-700">' + u.sisa_cuti + '/7 hr</strong>'
+                : '');
+
+          return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2">' +
             '<div>' +
               '<p class="font-bold text-slate-900">' + u.nama + '</p>' +
-              '<p class="text-[11px] text-slate-500">' + u.id + ' • Hadir: ' + (u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0) + ' hr • THP: <strong class="text-emerald-700">' + rp(u.thp ?? u.total_gaji) + '</strong></p>' +
+              '<p class="text-[11px] text-slate-500">' + u.id + ' • Hadir: ' + (u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0) + ' hr ' + infoCutiHtml + ' • THP: <strong class="text-emerald-700">' + rp(u.thp ?? u.total_gaji) + '</strong></p>' +
             '</div>' +
             '<div class="flex gap-1.5">' +
               '<button onclick="bukaSlipPersonil(\'' + u.id + '\')" class="bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">📄 Slip</button>' +
               '<button onclick="bukaModalEdit(\'' + u.id + '\', \'' + u.nama + '\', ' + (u.tlain || 0) + ')" class="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Edit</button>' +
             '</div>' +
-          '</div>'
-        ).join("");
+          '</div>';
+        }).join("");
     }
 
     // Filter hanya anggota lapangan yang wajib absensi (kecualikan Ketua, Bendahara, Chief, PIC, Babinsa, Babinmas)
@@ -2017,6 +2023,34 @@ async function loadAdminData() {
 
   } catch (e) {
     if (box) box.innerText = "Gagal memuat rekap personil: " + e.message;
+  }
+}
+
+async function simpanAdjustCutiAdmin() {
+  const sel = document.getElementById("adm-cuti-user");
+  if (!sel || !sel.value) return alert("Pilih anggota terlebih dahulu!");
+  const idAnggota = sel.value;
+  const namaAnggota = sel.options[sel.selectedIndex].getAttribute("data-nama") || sel.options[sel.selectedIndex].text;
+  const hariTerpakai = Number(document.getElementById("adm-cuti-hari").value) || 0;
+  const keterangan = document.getElementById("adm-cuti-ket").value.trim();
+
+  if (hariTerpakai < 0 || hariTerpakai > 7) return alert("Jumlah hari cuti terpakai harus antara 0 sampai 7 hari!");
+
+  showLoader("Menyimpan penyesuaian cuti...");
+  try {
+    const res = await apiCall({
+      action: "adjust_cuti_admin",
+      id_anggota: idAnggota,
+      nama_anggota: namaAnggota,
+      hari_terpakai: hariTerpakai,
+      keterangan: keterangan
+    });
+    hideLoader();
+    alert(res.message || "Penyesuaian cuti tersimpan!");
+    loadAdminData();
+  } catch (e) {
+    hideLoader();
+    alert("Gagal menyimpan penyesuaian cuti.");
   }
 }
 
