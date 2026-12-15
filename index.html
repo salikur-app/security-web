@@ -2176,24 +2176,24 @@ async function simpanAdjustCutiAdmin() {
   }
 }
 
-let modeAbsenMassalAktif = false;
+let modeMassalAktif = false;
 
 function toggleModeAbsenManual() {
-  modeAbsenMassalAktif = !modeAbsenMassalAktif;
+  modeMassalAktif = !modeMassalAktif;
   const boxSatuan = document.getElementById("box-abs-satuan");
   const boxMassal = document.getElementById("box-abs-massal");
   const btnMode   = document.getElementById("btn-mode-absen");
 
   if (boxSatuan) {
-    boxSatuan.classList.toggle("hidden", modeAbsenMassalAktif);
-    boxSatuan.style.display = modeAbsenMassalAktif ? "none" : "block";
+    boxSatuan.classList.toggle("hidden", modeMassalAktif);
+    boxSatuan.style.display = modeMassalAktif ? "none" : "block";
   }
   if (boxMassal) {
-    boxMassal.classList.toggle("hidden", !modeAbsenMassalAktif);
-    boxMassal.style.display = modeAbsenMassalAktif ? "block" : "none";
+    boxMassal.classList.toggle("hidden", !modeMassalAktif);
+    boxMassal.style.display = modeMassalAktif ? "block" : "none";
   }
   if (btnMode) {
-    if (modeAbsenMassalAktif) {
+    if (modeMassalAktif) {
       btnMode.innerText = "👤 Mode Satuan";
       btnMode.style.setProperty("background-color", "#dbeafe", "important");
       btnMode.style.setProperty("color", "#1e40af", "important");
