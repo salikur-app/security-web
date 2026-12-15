@@ -1731,21 +1731,25 @@ if (typeof loadAdminData === "function") loadAdminData();
         else { tombol = waitBox("bg-slate-100", "text-slate-600", "⏳ Menunggu Persetujuan Ketua Forum"); }
       } else if (st === "PENDING") {
         badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Tahap 1: Approval Chief</span>';
-        if (isChief || (!isBendahara && !isKetua)) { bisaCentang = true; tombol = btn("ACC_CHIEF", "#0891b2", "✅ ACC Chief & Ke Bendahara") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
+        if (isChief || (!isBendahara && !isKetua)) { bisaCentang = true; tombol = btn("ACC_CHIEF", "#0891b2", "✅ ACC Chief & Ke Ketua") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
         else { tombol = waitBox("bg-slate-100", "text-slate-600", "⏳ Menunggu ACC Tahap 1 (Chief Mudjiono)"); }
-      } else if (st === "ACC_CHIEF" || st === "ACC_KETUA") {
-        const infoAsal = (st === "ACC_CHIEF") ? "Sudah ACC Chief" : "Sudah ACC Ketua";
+      } else if (st === "ACC_CHIEF") {
+        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800">Tahap 2: Approval Ketua Forum</span>';
+        if (isKetua || (!isChief && !isBendahara)) { bisaCentang = true; tombol = btn("ACC_KETUA", "#2563eb", "✅ ACC Ketua & Ke Bendahara") + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
+        else { tombol = waitBox("bg-cyan-50", "text-cyan-800", "✅ Sudah ACC Chief • Menunggu Persetujuan Ketua Forum"); }
+      } else if (st === "ACC_KETUA") {
         const lblTombol = isSoftLoan ? "💸 Eksekusi / Cairkan Soft Loan" : "✅ Eksekusi & Setujui Final";
-        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Tahap 2: Eksekusi Bendahara</span>';
+        badge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Tahap 3: Eksekusi Bendahara</span>';
         if (isBendahara || (!isChief && !isKetua)) { bisaCentang = true; tombol = btn("DISETUJUI", "#059669", lblTombol) + btn("DITOLAK", "#e11d48", "❌ Tolak"); }
-        else { tombol = waitBox("bg-emerald-50", "text-emerald-700", "✅ " + infoAsal + " • Menunggu Eksekusi Bendahara"); }
+        else { tombol = waitBox("bg-emerald-50", "text-emerald-700", "✅ Sudah ACC Ketua • Menunggu Eksekusi Bendahara"); }
       }
 
       const chkHtml = bisaCentang ? '<input type="checkbox" value="' + reqId + '" data-jenis="' + x.jenis + '" onchange="updateHitunganMassal()" class="chk-ajuan-massal w-4 h-4 mt-0.5 accent-emerald-600 cursor-pointer">' : '';
       return '<div class="p-3 rounded-xl border border-slate-200 bg-white shadow-sm space-y-2"><div class="flex items-start justify-between gap-2"><div class="flex items-start gap-2">' + chkHtml + '<div><p class="font-bold text-slate-800 text-xs">' + x.nama + ' <span class="text-[10px] font-normal text-slate-500">(' + userId + ')</span></p><p class="text-[11px] font-semibold text-emerald-700">' + x.jenis + ' • ' + nilai + '</p></div></div>' + badge + '</div><p class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg">' + x.keterangan + linkFoto + infoBentrok + '</p><div class="flex gap-2 pt-1">' + tombol + '</div></div>';
     }
 
- async function loadPengajuan() {
+
+async function loadPengajuan() {
   if (!currentUser || !currentUser.id) return;
   const boxUser = document.getElementById("list-ajuan-user");
   const boxAdmin = document.getElementById("admin-ajuan-list");
@@ -1778,7 +1782,7 @@ if (typeof loadAdminData === "function") loadAdminData();
         const isUang = (jnsLow === "kasbon" || jnsLow === "soft loan");
         const nilai = isUang ? "Rp " + Number(x.nominal_hari).toLocaleString("id-ID") : x.nominal_hari + " Hari (" + x.tgl_mulai + ")";
         let badge = "bg-amber-100 text-amber-800", lbl = jnsLow === "kasbon" ? "⏳ Menunggu Eksekusi Bendahara" : (jnsLow === "soft loan" ? "⏳ Tahap 1: Menunggu Persetujuan Ketua" : "⏳ Tahap 1: Menunggu ACC Chief");
-        if (st === "ACC_CHIEF") { badge = "bg-cyan-100 text-cyan-800"; lbl = "🔷 Disetujui Chief • Menunggu Eksekusi Bendahara"; }
+        if (st === "ACC_CHIEF") { badge = "bg-cyan-100 text-cyan-800"; lbl = "🔷 Disetujui Chief • Menunggu Persetujuan Ketua"; }
         else if (st === "ACC_KETUA") { badge = "bg-indigo-100 text-indigo-800"; lbl = "💸 Disetujui Ketua • Menunggu Eksekusi Bendahara"; }
         else if (st === "DISETUJUI" || st === "APPROVED") { badge = "bg-emerald-100 text-emerald-700"; lbl = "✅ Disetujui & Dieksekusi"; }
         else if (st === "DITOLAK" || st === "REJECTED") { badge = "bg-rose-100 text-rose-700"; lbl = "❌ Ditolak"; }
@@ -1799,13 +1803,13 @@ if (typeof loadAdminData === "function") loadAdminData();
       const pendingList = list.filter(function(x) {
         const st = String(x.status || "").trim().toUpperCase();
         const jnsLow = String(x.jenis || "").trim().toLowerCase();
-        if (isChief && (jnsLow === "kasbon" || jnsLow === "soft loan")) return false;
-        if (isKetua && jnsLow !== "soft loan") return false;
+        if (isChief) return (jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "PENDING");
+        if (isKetua) return (jnsLow === "soft loan" && st === "PENDING") || (jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "ACC_CHIEF");
+        if (isBendahara) return (jnsLow === "kasbon" && st === "PENDING") || st === "ACC_KETUA";
         return ["PENDING", "ACC_CHIEF", "ACC_KETUA"].includes(st);
       });
 
-      // Riwayat 5 pengajuan terbaru yang baru selesai diproses (khusus pantauan Super Admin)
-          const selesaiList = isSuperAdmin
+      const selesaiList = isSuperAdmin
         ? list.filter(function(x) {
             const idX = String(x.id_pengajuan || "").toUpperCase();
             const stX = String(x.status || "").trim().toUpperCase();
@@ -1821,8 +1825,8 @@ if (typeof loadAdminData === "function") loadAdminData();
           const st = String(x.status || "").trim().toUpperCase();
           const jnsLow = String(x.jenis || "").trim().toLowerCase();
           if (isChief) return jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "PENDING";
-          if (isKetua) return jnsLow === "soft loan" && st === "PENDING";
-          if (isBendahara || isSuperAdmin) return (jnsLow === "kasbon" && st === "PENDING") || st === "ACC_CHIEF" || st === "ACC_KETUA" || (isSuperAdmin && st === "PENDING");
+          if (isKetua) return (jnsLow === "soft loan" && st === "PENDING") || (jnsLow !== "kasbon" && jnsLow !== "soft loan" && st === "ACC_CHIEF");
+          if (isBendahara) return (jnsLow === "kasbon" && st === "PENDING") || st === "ACC_KETUA";
           return true;
         }).length;
 
@@ -1833,16 +1837,14 @@ if (typeof loadAdminData === "function") loadAdminData();
         if (jumlahBisaDiproses > 0) {
           htmlOut += '<div class="p-2.5 rounded-xl bg-slate-100 border border-slate-300 flex flex-wrap items-center justify-between gap-2 mb-2"><label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer"><input type="checkbox" onchange="toggleCentangSemuaAjuan(this)" class="w-4 h-4 accent-emerald-600"><span>Pilih Semua (' + jumlahBisaDiproses + ')</span></label><div class="flex items-center gap-1.5"><button onclick="prosesApproveMassal(\'' + modeMassal + '\')" style="background-color:' + warnaMassal + ' !important; color:#ffffff !important;" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-sm">' + teksMassal + '</button><button onclick="prosesApproveMassal(\'DITOLAK\')" style="background-color:#e11d48 !important; color:#ffffff !important;" class="px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-sm">❌ Tolak Terpilih</button></div></div>';
         }
-        // Pass isBendahara || isSuperAdmin agar tombol eksekusi & badge progres muncul penuh di Super Admin
         htmlOut += pendingList.map(function(x) {
-          return renderKartuApprovalAdmin(x, isChief, (isBendahara || isSuperAdmin), isKetua, tanggalTerpakai);
+          return renderKartuApprovalAdmin(x, isChief, isBendahara, isKetua, tanggalTerpakai);
         }).join("");
       }
 
-      // Panel Progres Riwayat Terakhir khusus Super Admin
       if (isSuperAdmin && selesaiList.length > 0) {
         htmlOut += '<div class="mt-3 pt-2.5 border-t border-slate-200 space-y-1.5">' +
-          '<p class="text-[11px] font-extrabold text-slate-700 uppercase">📋 Progres 5 Pengajuan Terakhir Selesai:</p>' +
+          '<p class="text-[11px] font-extrabold text-slate-700 uppercase">📋 Progres Riwayat Pengajuan Selesai:</p>' +
           selesaiList.map(function(s) {
             const stS = String(s.status || "").toUpperCase();
             const isAcc = (stS === "DISETUJUI" || stS === "APPROVED");
