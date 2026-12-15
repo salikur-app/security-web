@@ -2605,25 +2605,26 @@ async function hapusHariLibur(tanggal) {
       } catch (e) {
         if (box) box.innerHTML = '<p class="text-rose-500">Koneksi gagal saat memuat penilaian.</p>';
       }
-          // PRIVASI KEUANGAN: Sembunyikan semua angka Rupiah (Pagu, Tambahan Grade, Total Anggaran, & Rupiah per anggota) dari akun Chief
-    const myIdCek = String(currentUser?.id || "").trim().toUpperCase();
-    const myRoleCek = String(currentUser?.role || "").trim().toUpperCase();
-    const myJabCek = String(currentUser?.jabatan || "").trim().toUpperCase();
-    const myNamaCek = String(currentUser?.nama || "").trim().toUpperCase();
-    const isChiefOnly = (myRoleCek === "CHIEF" || myJabCek.includes("CHIEF") || myNamaCek.includes("MUDJIONO")) && myIdCek !== "ADMIN" && myRoleCek !== "SUPERADMIN";
 
-    if (isChiefOnly) {
-      // Sembunyikan input Pagu Bonus, Tambahan Grade A/B, Total Anggaran Bonus, & tombol Setor ke Gaji
-      ["bonus-pagu", "bonus-grade-a", "bonus-grade-b", "bonus-total-anggaran"].forEach(function(idInp) {
-        const el = document.getElementById(idInp);
-        if (el && el.parentElement) el.parentElement.style.display = "none";
-      });
-      document.querySelectorAll("#panel-penilaian-bonus button, #panel-penilaian-bonus p, #panel-penilaian-bonus div").forEach(function(el) {
-        const txt = String(el.innerText || "");
-        if (txt.includes("Total Anggaran") || txt.includes("Setor Bonus ke Slip") || txt.includes("Nilai Pagu") || txt.includes("Tambahan Grade")) {
-          if (el.children.length <= 2) el.style.display = "none";
-        }
-      });
+      // PRIVASI KEUANGAN: Sembunyikan semua angka Rupiah (Pagu, Tambahan Grade, Total Anggaran, & Rupiah per anggota) dari akun Chief
+      const myIdCek = String(currentUser?.id || "").trim().toUpperCase();
+      const myRoleCek = String(currentUser?.role || "").trim().toUpperCase();
+      const myJabCek = String(currentUser?.jabatan || "").trim().toUpperCase();
+      const myNamaCek = String(currentUser?.nama || "").trim().toUpperCase();
+      const isChiefOnly = (myRoleCek === "CHIEF" || myJabCek.includes("CHIEF") || myNamaCek.includes("MUDJIONO")) && myIdCek !== "ADMIN" && myRoleCek !== "SUPERADMIN";
+
+      if (isChiefOnly) {
+        ["bonus-pagu", "bonus-grade-a", "bonus-grade-b", "bonus-total-anggaran"].forEach(function(idInp) {
+          const el = document.getElementById(idInp);
+          if (el && el.parentElement) el.parentElement.style.display = "none";
+        });
+        document.querySelectorAll("#panel-penilaian-bonus button, #panel-penilaian-bonus p, #panel-penilaian-bonus div").forEach(function(el) {
+          const txt = String(el.innerText || "");
+          if (txt.includes("Total Anggaran") || txt.includes("Setor Bonus ke Slip") || txt.includes("Nilai Pagu") || txt.includes("Tambahan Grade")) {
+            if (el.children.length <= 2) el.style.display = "none";
+          }
+        });
+      }
     }
 
     function evaluasiBarisBonus(item, pagu, plusA, plusB) {
