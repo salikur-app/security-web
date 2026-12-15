@@ -1816,12 +1816,12 @@ if (typeof loadAdminData === "function") loadAdminData();
       });
 
       // Riwayat 5 pengajuan terbaru yang baru selesai diproses (khusus pantauan Super Admin)
-      const selesaiList = isSuperAdmin
+          const selesaiList = isSuperAdmin
         ? list.filter(function(x) {
             const idX = String(x.id_pengajuan || "").toUpperCase();
             const stX = String(x.status || "").trim().toUpperCase();
             return !idX.startsWith("ADJ-CUTI-") && ["DISETUJUI", "APPROVED", "DITOLAK", "REJECTED"].includes(stX);
-          }).slice(0, 5)
+          }).slice(0, 50)
         : [];
 
       let htmlOut = "";
