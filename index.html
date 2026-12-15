@@ -338,23 +338,20 @@
           <div id="mon-absen-detail" class="space-y-2 text-xs">Memuat data kehadiran...</div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <div class="flex justify-between items-center mb-2">
             <h3 id="judul-box-approval" class="text-xs font-bold text-amber-700 uppercase">⏳ Persetujuan Kasbon / Cuti / Izin</h3>
-            <button onclick="()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
+            <button onclick="loadPengajuan()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
           </div>
-                  <div id="box-saklar-softloan" class="hidden mb-3 p-3 rounded-xl border border-indigo-200 bg-indigo-50 flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold text-indigo-900">🎛️ Pengaturan Fitur Soft Loan</p>
-            <p id="lbl-status-softloan" class="text-[11px] text-indigo-700">Status: NONAKTIF (OFF)</p>
+          <div id="box-saklar-softloan" class="hidden mb-3 p-3 rounded-xl border border-indigo-200 bg-indigo-50 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-indigo-900">🎛️ Pengaturan Fitur Soft Loan</p>
+              <p id="lbl-status-softloan" class="text-[11px] text-indigo-700">Status: NONAKTIF (OFF)</p>
+            </div>
+            <button id="btn-toggle-softloan" onclick="toggleSoftLoanAdmin()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-600 text-white shadow-sm">
+              Aktifkan (ON)
+            </button>
           </div>
-          <button id="btn-toggle-softloan" onclick="toggleSoftLoanAdmin()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-600 text-white shadow-sm">
-            Aktifkan (ON)
-          </button>
-        </div>
-
           <div id="admin-ajuan-list" class="space-y-2 text-xs text-slate-600">Memuat...</div>
         </div>
                 <!-- KARTU PENILAIAN KINERJA & BONUS TAHUNAN (SAKLAR ON/OFF + 3 PENILAI) -->
@@ -926,7 +923,7 @@
       const nb = document.getElementById("nav-bar-bawah"); if (nb) nb.classList.add("hidden");
     }
 
-          function tampilkanDashboard() {
+     function tampilkanDashboard() {
       document.getElementById("page-login").classList.add("hidden");
       document.getElementById("page-app").classList.remove("hidden");
       document.getElementById("prof-jabatan").innerText = currentUser.jabatan || "";
@@ -942,10 +939,12 @@
       const myRole = String(currentUser.role || "").trim().toUpperCase();
       const statusApp = String(currentUser.status_app || "SHIFT").toUpperCase();
 
-      const isChief = (myRole === "CHIEF" || myJab.includes("CHIEF"));
-      const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
-      const isAdmin = (myRole === "ADMIN" || isChief || isKetua);
-      const noAbsen = (statusApp === "FLAT_NO_ABSEN");
+      const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
+      const isBendahara  = (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA"));
+      const isChief      = (myRole === "CHIEF" || myJab.includes("CHIEF"));
+      const isKetua      = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
+      const isAdmin      = (isSuperAdmin || isBendahara || myRole === "ADMIN" || isChief || isKetua);
+      const noAbsen      = (statusApp === "FLAT_NO_ABSEN");
 
       const navBar = document.getElementById("nav-bar-bawah");
       if (navBar) {
@@ -954,8 +953,10 @@
         navBar.style.display = "block";
       }
 
-      // Buka satu tab awal saja secara langsung
-      if (isAdmin || isKetua || isChief) {
+      if (typeof terapkanHakAksesKetua === "function") terapkanHakAksesKetua();
+
+      // Buka satu tab awal saja secara langsung sesuai peran
+      if (isAdmin) {
         switchTab("admin");
       } else if (noAbsen) {
         switchTab("ajuan");
@@ -1884,11 +1885,16 @@ async function loadPengajuan() {
       const myNama = currentUser ? String(currentUser.nama || "").trim().toUpperCase() : "";
       const isChief = (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO"));
       const isKetua = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
-      const isBendahara = (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA") || (myRole === "ADMIN" && !isChief && !isKetua));
+         const isBendahara = (myId === "ADMIN" || myRole === "SUPERADMIN" || myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA") || (myRole === "ADMIN" && !isChief && !isKetua));
 
       const boxSaklar = document.getElementById("box-saklar-softloan");
       const lblSaklar = document.getElementById("lbl-status-softloan");
       const btnSaklar = document.getElementById("btn-toggle-softloan");
+
+      if (boxSaklar) {
+        boxSaklar.classList.toggle("hidden", !isBendahara);
+        boxSaklar.style.display = isBendahara ? "flex" : "none";
+      }
 
       if (boxSaklar) boxSaklar.classList.toggle("hidden", !isBendahara);
       if (lblSaklar) lblSaklar.innerText = statusSoftLoanSaatIni ? "Status: AKTIF (ON) — Anggota bisa mengajukan Soft Loan" : "Status: NONAKTIF (OFF) — Disembunyikan dari form anggota";
