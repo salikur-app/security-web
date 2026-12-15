@@ -1007,7 +1007,8 @@ function switchTab(t, skipLoadSlip = false) {
   if (t === "jadwal") loadJadwalKalender();
   if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
   if (t === "slip" && !skipLoadSlip) loadSlipGaji();
-  if (t === "admin") {
+    if (t === "admin") {
+    terapkanHakAksesKetua();
     const sekarang = Date.now();
     if (!window._lastAdminLoad || (sekarang - window._lastAdminLoad > 30000)) {
       window._lastAdminLoad = sekarang;
@@ -2010,9 +2011,17 @@ if (typeof loadAdminData === "function") loadAdminData();
 async function loadAdminData() {
   const myId = String(currentUser?.id || "").trim().toUpperCase();
   const myRole = String(currentUser?.role || "").trim().toUpperCase();
-  const myJab = String(currentUser?.jabatan || "").trim().toUpperCase();
+  const myJab = String(currentUser?.jabatan || currentUser?.posisi || "").trim().toUpperCase();
   const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
   const isBendahara  = (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA"));
+
+  // Kunci Privasi: Selain Super Admin & Bendahara, HAPUS total kotak Rekap Gaji dari layar!
+  const boxGajiWrap = document.getElementById("box-admin-rekap-gaji");
+  if (!isSuperAdmin && !isBendahara) {
+    if (boxGajiWrap) boxGajiWrap.remove();
+    if (typeof loadPenilaianBonus === "function") loadPenilaianBonus();
+    return;
+  }
 
   // Jika bukan Super Admin dan bukan Bendahara (misal Chief / Ketua), sembunyikan total panel Rekap Gaji
   const boxGajiWrap = document.getElementById("box-admin-rekap-gaji");
