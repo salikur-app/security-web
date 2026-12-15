@@ -2023,14 +2023,6 @@ async function loadAdminData() {
     return;
   }
 
-  // Jika bukan Super Admin dan bukan Bendahara (misal Chief / Ketua), sembunyikan total panel Rekap Gaji
-  const boxGajiWrap = document.getElementById("box-admin-rekap-gaji");
-  if (!isSuperAdmin && !isBendahara) {
-    if (boxGajiWrap) boxGajiWrap.remove();
-    if (typeof loadPenilaianBonus === "function") loadPenilaianBonus();
-    return;
-  }
-
   const box = document.getElementById("admin-list");
   if (box) box.innerText = "Memuat data personil...";
   try {
