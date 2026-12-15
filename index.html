@@ -793,10 +793,12 @@
         boxResetPin.style.display = isSuperAdmin ? "block" : "none";
       }
 
-      if (boxGaji) {
-        boxGaji.classList.toggle("hidden", !(isSuperAdmin || isBendahara));
-        boxGaji.style.display = (isSuperAdmin || isBendahara) ? "block" : "none";
-      }
+         if (boxGaji) {
+     const bolehLihatGaji = (isSuperAdmin || isBendahara);
+     boxGaji.classList.toggle("hidden", !bolehLihatGaji);
+     boxGaji.style.display = bolehLihatGaji ? "block" : "none";
+   }
+
       if (panelJad) {
         panelJad.classList.toggle("hidden", !(isSuperAdmin || isChief));
         panelJad.style.display = (isSuperAdmin || isChief) ? "block" : "none";
@@ -816,12 +818,13 @@
         }
       });
 
-      // Menu Slip Gaji: Super Admin tetap bisa melihat
-      const navSlip = document.getElementById("nav-slip");
-      if (navSlip) {
-        navSlip.classList.toggle("hidden", isKetua);
-        if (navSlip.parentElement) navSlip.parentElement.style.display = isKetua ? "none" : "";
-      }
+         // Menu Slip Gaji: Sembunyikan untuk Ketua & Chief (hanya Super Admin, Bendahara & Anggota yang punya slip)
+   const navSlip = document.getElementById("nav-slip");
+   if (navSlip) {
+     const sembunyiSlip = (isKetua || isChief);
+     navSlip.classList.toggle("hidden", sembunyiSlip);
+     if (navSlip.parentElement) navSlip.parentElement.style.display = sembunyiSlip ? "none" : "";
+   }
 
       // Label & visibilitas Tab Admin di menu bawah
       const navAdm = document.getElementById("nav-admin");
@@ -2005,6 +2008,20 @@ if (typeof loadAdminData === "function") loadAdminData();
 }
 
 async function loadAdminData() {
+  const myId = String(currentUser?.id || "").trim().toUpperCase();
+  const myRole = String(currentUser?.role || "").trim().toUpperCase();
+  const myJab = String(currentUser?.jabatan || "").trim().toUpperCase();
+  const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
+  const isBendahara  = (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA"));
+
+  // Jika bukan Super Admin dan bukan Bendahara (misal Chief / Ketua), sembunyikan total panel Rekap Gaji
+  const boxGajiWrap = document.getElementById("box-admin-rekap-gaji");
+  if (!isSuperAdmin && !isBendahara) {
+    if (boxGajiWrap) boxGajiWrap.remove();
+    if (typeof loadPenilaianBonus === "function") loadPenilaianBonus();
+    return;
+  }
+
   const box = document.getElementById("admin-list");
   if (box) box.innerText = "Memuat data personil...";
   try {
