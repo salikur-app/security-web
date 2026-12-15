@@ -2009,6 +2009,104 @@ async function loadAdminData() {
     return;
   }
 
+  const box = document.getElementById("admin-list");
+  if (box) box.innerText = "Memuat data personil...";
+  try {
+    const res = await apiCall({ action: "get_admin_data" });
+    if (res.status !== "success") {
+      if (box) box.innerText = "Gagal: " + (res.message || "Respon server tidak valid");
+      return;
+    }
+    const elPer = document.getElementById("prof-periode");
+    if (elPer) elPer.innerText = res.periode || "-";
+
+    const daftar = res.list || res.data || res.personil || res.rekap || [];
+    if (box) {
+      box.innerHTML = daftar.length === 0
+        ? '<p class="text-slate-400 italic">Belum ada data personil.</p>'
+        : daftar.map(u => {
+          const infoCutiHtml = (u.boleh_cuti === false)
+            ? '<span class="text-slate-400">• Cuti: &lt;1 Thn</span>'
+            : (u.sisa_cuti !== undefined
+                ? '• Sisa Cuti: <strong class="text-sky-700">' + u.sisa_cuti + '/7 hr</strong>'
+                : '');
+
+          return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2">' +
+            '<div>' +
+              '<p class="font-bold text-slate-900">' + u.nama + '</p>' +
+              '<p class="text-[11px] text-slate-500">' + u.id + ' • Hadir: ' + (u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0) + ' hr ' + infoCutiHtml + ' • THP: <strong class="text-emerald-700">' + rp(u.thp ?? u.total_gaji) + '</strong></p>' +
+            '</div>' +
+            '<div class="flex gap-1.5">' +
+              '<button onclick="bukaSlipPersonil(\'' + u.id + '\')" class="bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">📄 Slip</button>' +
+              '<button onclick="bukaModalEdit(\'' + u.id + '\', \'' + u.nama + '\', ' + (u.tlain || 0) + ')" class="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Edit</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+    }
+
+    const daftarAbsen = daftar.filter(u => {
+      const teks = (String(u.id || "") + " " + String(u.nama || "") + " " + String(u.jabatan || "") + " " + String(u.role || "")).toLowerCase();
+      return !/ketua|bendahara|chief|mudjiono|dms25-0475016|pic|barrier|babinsa|babinmas|frm-|gate-/.test(teks);
+    });
+
+    const selAbs = document.getElementById("adm-abs-user");
+    if (selAbs && daftarAbsen.length > 0) {
+      selAbs.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
+    }
+
+    const selCuti = document.getElementById("adm-cuti-user");
+    if (selCuti && daftarAbsen.length > 0) {
+      selCuti.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '" data-nama="' + u.nama + '">' + u.nama + ' (' + u.id + ')</option>').join("");
+    }
+
+    const selResetPin = document.getElementById("adm-reset-pin-user");
+    if (selResetPin && daftar.length > 0) {
+      selResetPin.innerHTML = daftar.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
+    }
+
+    const boxRekapCuti = document.getElementById("rekap-sisa-cuti-list");
+    if (boxRekapCuti && daftarAbsen.length > 0) {
+      boxRekapCuti.innerHTML = daftarAbsen.map(u => {
+        if (u.boleh_cuti === false) {
+          return '<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200">' +
+            '<span class="font-semibold text-slate-700">' + u.nama + '</span>' +
+            '<span class="text-[10px] font-bold text-slate-500">Belum 1 Thn</span>' +
+          '</div>';
+        }
+        const sisa = (u.sisa_cuti !== undefined) ? u.sisa_cuti : 7;
+        const warnaBadge = sisa > 2 ? "bg-sky-100 text-sky-800" : (sisa > 0 ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800");
+        return '<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-sky-50/60 border border-sky-200">' +
+          '<span class="font-semibold text-slate-800">' + u.nama + '</span>' +
+          '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ' + warnaBadge + '">Sisa ' + sisa + ' / 7 hr</span>' +
+        '</div>';
+      }).join("");
+    }
+
+    const chkBox = document.getElementById("adm-abs-checklist");
+    if (chkBox && daftarAbsen.length > 0) {
+      chkBox.innerHTML = daftarAbsen.map(u =>
+        '<label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer">' +
+          '<input type="checkbox" class="chk-abs-personil rounded text-emerald-600" value="' + u.id + '">' +
+          '<span class="font-semibold text-slate-800">' + u.nama + '</span>' +
+          '<span class="text-[10px] text-slate-400">(' + u.id + ')</span>' +
+        '</label>'
+      ).join("");
+    }
+
+    const inpTgl = document.getElementById("adm-abs-tgl");
+    if (inpTgl && !inpTgl.value) inpTgl.value = new Date().toISOString().slice(0, 10);
+    const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
+    if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = new Date().toISOString().slice(0, 10);
+
+    if (typeof loadPenilaianBonus === "function") {
+      setTimeout(function() { loadPenilaianBonus(); }, 300);
+    }
+
+  } catch (e) {
+    if (box) box.innerText = "Gagal memuat rekap personil: " + e.message;
+  }
+}
+
 async function simpanAdjustCutiAdmin() {
   const sel = document.getElementById("adm-cuti-user");
   if (!sel || !sel.value) return alert("Pilih anggota terlebih dahulu!");
@@ -2037,36 +2135,9 @@ async function simpanAdjustCutiAdmin() {
   }
 }
 
-async function simpanAdjustCutiAdmin() {
-  const sel = document.getElementById("adm-cuti-user");
-  if (!sel || !sel.value) return alert("Pilih anggota terlebih dahulu!");
-  const idAnggota = sel.value;
-  const namaAnggota = sel.options[sel.selectedIndex].getAttribute("data-nama") || sel.options[sel.selectedIndex].text;
-  const hariTerpakai = Number(document.getElementById("adm-cuti-hari").value) || 0;
-  const keterangan = document.getElementById("adm-cuti-ket").value.trim();
-
-  if (hariTerpakai < 0 || hariTerpakai > 7) return alert("Jumlah hari cuti terpakai harus antara 0 sampai 7 hari!");
-
-  showLoader("Menyimpan penyesuaian cuti...");
-  try {
-    const res = await apiCall({
-      action: "adjust_cuti_admin",
-      id_anggota: idAnggota,
-      nama_anggota: namaAnggota,
-      hari_terpakai: hariTerpakai,
-      keterangan: keterangan
-    });
-    hideLoader();
-    alert(res.message || "Penyesuaian cuti tersimpan!");
-  } catch (e) {
-    hideLoader();
-    alert("Gagal menyimpan penyesuaian cuti.");
-  }
-}
-
 let modeMassalAktif = false;
 
-function toggleModeAbsenManual() {
+    function toggleModeAbsenManual() {
   modeMassalAktif = !modeMassalAktif;
   const boxSatuan = document.getElementById("box-abs-satuan");
   const boxMassal = document.getElementById("box-abs-massal");
@@ -2394,7 +2465,6 @@ async function hapusHariLibur(tanggal) {
       if (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA")) return "KETUA";
       return "NONE";
     }
-
 
           function terapkanUISaklarBonus(isOn, peran) {
       statusPenilaianBonusAktif = isOn;
