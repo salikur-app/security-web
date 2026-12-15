@@ -513,7 +513,7 @@
             <div id="adm-abs-checklist" class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-2 bg-slate-50 space-y-1 text-xs"></div>
           </div>
 
-          <button onclick="simpanAbsenManualAdmin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs">💾 Simpan Absensi Manual</button>
+                  <button onclick="simpanAbsenManualAdmin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs">💾 Simpan Absensi Manual</button>
         </div>
 
         <!-- ADJUST SALDO CUTI ANGGOTA (KHUSUS SUPER ADMIN) -->
@@ -741,7 +741,7 @@
     }
 
     
-       function terapkanHakAksesKetua() {
+        function terapkanHakAksesKetua() {
       if (!currentUser) return;
       const myId = String(currentUser.id || "").trim().toUpperCase();
       const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
@@ -763,14 +763,19 @@
       }
 
       const boxAbs    = document.getElementById("box-admin-absen-manual");
+      const boxCuti   = document.getElementById("box-admin-adjust-cuti");
       const boxGaji   = document.getElementById("box-admin-rekap-gaji");
       const panelJad  = document.getElementById("panel-admin-jadwal");
       const cardLibur = document.getElementById("card-penentuan-hari-libur");
 
-      // Super Admin buka SEMUA panel termasuk Input/Edit Absensi Manual
+      // Super Admin buka SEMUA panel termasuk Input/Edit Absensi Manual & Adjust Cuti
       if (boxAbs) {
         boxAbs.classList.toggle("hidden", !isSuperAdmin);
         boxAbs.style.display = isSuperAdmin ? "block" : "none";
+      }
+      if (boxCuti) {
+        boxCuti.classList.toggle("hidden", !isSuperAdmin);
+        boxCuti.style.display = isSuperAdmin ? "block" : "none";
       }
       if (boxGaji) {
         boxGaji.classList.toggle("hidden", !(isSuperAdmin || isBendahara));
@@ -785,10 +790,10 @@
         cardLibur.style.display = isSuperAdmin ? "block" : "none";
       }
 
-      // Menu Absen & Ajuan: Super Admin tetap bisa melihat untuk kontrol/testing
+      // Menu Absen & Ajuan: Sembunyikan untuk Super Admin, Ketua, Chief & Bendahara
       ["absen", "ajuan"].forEach(function(k) {
         const navBtn = document.getElementById("nav-" + k);
-        const sembunyikan = (isKetua || isChief || isBendahara);
+        const sembunyikan = (isSuperAdmin || isKetua || isChief || isBendahara);
         if (navBtn) {
           navBtn.classList.toggle("hidden", sembunyikan);
           if (navBtn.parentElement) navBtn.parentElement.style.display = sembunyikan ? "none" : "";
@@ -835,10 +840,10 @@
         else if (isBendahara) judulApp.innerText = "💰 Persetujuan Keuangan (Kasbon & Pencairan Soft Loan)";
       }
 
-      // Tombol hijau "Beranda" di header atas tetap muncul untuk Super Admin
+      // Sembunyikan tombol hijau "Beranda" di header atas untuk Super Admin, Ketua, Chief & Bendahara
       document.querySelectorAll("button").forEach(function(b) {
         if (String(b.innerText || "").includes("Beranda")) {
-          b.style.display = (isKetua || isChief || isBendahara) ? "none" : "";
+          b.style.display = (isSuperAdmin || isKetua || isChief || isBendahara) ? "none" : "";
         }
       });
     }
