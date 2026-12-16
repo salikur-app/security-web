@@ -2893,7 +2893,8 @@ async function hapusHariLibur(tanggal) {
     };
   }
 
-  async function cekTampilTombolBpjs() {
+    async function cekTampilTombolBpjs() {
+    return; // Dinonaktifkan sementara menunggu ketuk palu resmi Ketua
     var td = document.getElementById("tdKwitansiBpjs");
     var btn = document.getElementById("btnKwitansiBpjs");
     if (!btn) return;
@@ -3415,7 +3416,7 @@ async function cairkanThrKeGaji() {
     alert("Gagal menyetor THR ke Slip Gaji.");
   }
 }
-  (function pastikanKotakApprovalPengurus() {
+   (function pastikanKotakApprovalPengurus() {
     let sudahLoadAwalBendahara = false;
     setInterval(function() {
       if (!currentUser) return;
@@ -3432,6 +3433,14 @@ async function cairkanThrKeGaji() {
 
       const tabAdm = document.getElementById("tab-admin");
       if (!tabAdm) return;
+
+      // Sembunyikan sementara kotak Verifikasi Kwitansi BPJS menunggu ketuk palu Ketua
+      tabAdm.querySelectorAll("h3, h4, p").forEach(function(el) {
+        if (String(el.innerText || "").toUpperCase().includes("KWITANSI BPJS")) {
+          const cardBpjs = el.closest(".bg-white");
+          if (cardBpjs) cardBpjs.style.setProperty("display", "none", "important");
+        }
+      });
 
       let boxApp = document.getElementById("box-admin-approval");
       if (!boxApp) {
