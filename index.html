@@ -1945,7 +1945,11 @@ async function loadPengajuan() {
     }
 
 
+ let sedangProsesApprove = false;
+
  async function aksiApprove(idReq, statusBaru) {
+   if (sedangProsesApprove) return;
+
    const isChiefAction = (statusBaru === "ACC_CHIEF");
    const isReject = (statusBaru === "DITOLAK");
    let catatan = "";
@@ -1965,21 +1969,39 @@ async function loadPengajuan() {
      if (!confirm("Yakin ingin " + labelKonfirm + "?")) return;
    }
 
+   sedangProsesApprove = true;
    showLoader("Memproses persetujuan...");
    try {
      const res = await apiCall({ action: "proses_pengajuan", id_pengajuan: idReq, id_req: idReq, status: statusBaru, catatan: catatan });
      hideLoader();
-     alert(res.message);
+
      if (res.status === "success") {
-       loadPengajuan();
-       if (typeof loadAdminData === "function") loadAdminData();
+       // Langsung hapus kartu ajuan dari layar seketika agar tidak bisa diklik 2x
+       document.querySelectorAll("#admin-ajuan-list button").forEach(function(btnEl) {
+         if (String(btnEl.getAttribute("onclick") || "").includes("'" + idReq + "'")) {
+           const card = btnEl.closest(".p-3.rounded-xl");
+           if (card) card.remove();
+         }
+       });
+       const boxAdmin = document.getElementById("admin-ajuan-list");
+       if (boxAdmin && boxAdmin.querySelectorAll(".p-3.rounded-xl").length === 0) {
+         boxAdmin.innerHTML = '<p class="text-slate-400 italic mb-2">Tidak ada pengajuan yang sedang menunggu persetujuan.</p>';
+       }
+       alert(res.message);
+       setTimeout(function() {
+         loadPengajuan();
+         if (typeof loadAdminData === "function") loadAdminData();
+       }, 600);
+     } else {
+       alert(res.message || "Gagal memproses pengajuan.");
      }
    } catch (e) {
      hideLoader();
      alert("Gagal memproses pengajuan.");
+   } finally {
+     sedangProsesApprove = false;
    }
  }
-
 
     const rp = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
 
