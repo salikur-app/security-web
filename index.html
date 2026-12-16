@@ -3393,6 +3393,59 @@ async function cairkanThrKeGaji() {
     alert("Gagal menyetor THR ke Slip Gaji.");
   }
 }
+  (function pastikanKotakApprovalPengurus() {
+    let sudahLoadAwalBendahara = false;
+    setInterval(function() {
+      if (!currentUser) return;
+      const myId = String(currentUser.id || "").trim().toUpperCase();
+      const myRole = String(currentUser.role || "").trim().toUpperCase();
+      const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
+      const isBend = (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA"));
+      const isPengurus = (
+        myId === "ADMIN" || myRole === "SUPERADMIN" || myRole === "ADMIN" ||
+        myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA") ||
+        isBend || myRole === "CHIEF" || myJab.includes("CHIEF")
+      );
+      if (!isPengurus) return;
+
+      const tabAdm = document.getElementById("tab-admin");
+      if (!tabAdm) return;
+
+      let boxApp = document.getElementById("box-admin-approval");
+      if (!boxApp) {
+        const divBaru = document.createElement("div");
+        divBaru.id = "box-admin-approval";
+        divBaru.className = "bg-white p-4 rounded-2xl shadow-sm border border-slate-200";
+        divBaru.innerHTML =
+          '<div class="flex justify-between items-center mb-2">' +
+            '<h3 id="judul-box-approval" class="text-xs font-bold text-amber-700 uppercase">💰 Persetujuan Keuangan (Kasbon & Pencairan Soft Loan)</h3>' +
+            '<button onclick="loadPengajuan()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>' +
+          '</div>' +
+          '<div id="box-saklar-softloan" class="hidden mb-3 p-3 rounded-xl border border-indigo-200 bg-indigo-50 flex items-center justify-between gap-2">' +
+            '<div>' +
+              '<p class="text-xs font-bold text-indigo-900">🎛️ Pengaturan Fitur Soft Loan</p>' +
+              '<p id="lbl-status-softloan" class="text-[11px] text-indigo-700">Status: NONAKTIF (OFF)</p>' +
+            '</div>' +
+            '<button id="btn-toggle-softloan" onclick="toggleSoftLoanAdmin()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-600 text-white shadow-sm">Aktifkan (ON)</button>' +
+          '</div>' +
+          '<div id="admin-ajuan-list" class="space-y-2 text-xs text-slate-600">Memuat...</div>';
+        tabAdm.insertBefore(divBaru, tabAdm.children[1] || null);
+        boxApp = divBaru;
+        if (typeof loadPengajuan === "function") loadPengajuan();
+      } else {
+        if (boxApp.parentElement !== tabAdm) {
+          tabAdm.insertBefore(boxApp, tabAdm.children[1] || null);
+        }
+        boxApp.classList.remove("hidden");
+        boxApp.style.setProperty("display", "block", "important");
+      }
+
+      if (isBend && !sudahLoadAwalBendahara) {
+        sudahLoadAwalBendahara = true;
+        if (typeof loadPengajuan === "function") loadPengajuan();
+      }
+    }, 800);
+  })();
 
 </script>
 </body>
