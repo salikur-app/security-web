@@ -3302,7 +3302,12 @@ async function muatDaftarThrBendahara() {
       box.innerHTML = '<p class="text-rose-500">' + (res.message || "Gagal memuat daftar THR") + '</p>';
       return;
     }
-    dataDaftarThr = res.data || [];
+        dataDaftarThr = (res.data || []).filter(function(u) {
+      const idUp = String(u.id || "").toUpperCase();
+      const jabLow = String(u.jabatan || "").toLowerCase();
+      return !idUp.startsWith("GATE-") && !jabLow.includes("barrier gate");
+    });
+
     if (dataDaftarThr.length === 0) {
       box.innerHTML = '<p class="text-slate-400 italic">Tidak ada data personel aktif.</p>';
       return;
