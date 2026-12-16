@@ -841,6 +841,23 @@
         else if (isKetua) judulApp.innerText = "⏳ Persetujuan Ketua (Soft Loan & Final Cuti/Izin)";
         else if (isBendahara) judulApp.innerText = "💰 Persetujuan Keuangan (Kasbon & Pencairan Soft Loan)";
       }
+      // PASTIKAN KOTAK APPROVAL SELALU TAMPIL UNTUK SUPER ADMIN, BENDAHARA, KETUA & CHIEF
+      const boxAjuanList = document.getElementById("admin-ajuan-list");
+      if (boxAjuanList && boxAjuanList.parentElement) {
+        boxAjuanList.parentElement.classList.remove("hidden");
+        boxAjuanList.parentElement.style.display = hasAdminTab ? "block" : "none";
+      }
+
+      // Kotak THR Tahunan: Tampil untuk Super Admin & Bendahara saja
+      const btnThr = document.querySelector("[onclick*='cairkanThr'], [onclick*='setorThr'], #btn-cairkan-thr");
+      if (btnThr) {
+        const cardThr = btnThr.closest(".bg-white");
+        if (cardThr) {
+          const bolehThr = (isSuperAdmin || isBendahara);
+          cardThr.classList.toggle("hidden", !bolehThr);
+          cardThr.style.display = bolehThr ? "block" : "none";
+        }
+      }
 
       document.querySelectorAll("button").forEach(function(b) {
         if (String(b.innerText || "").includes("Beranda")) {
