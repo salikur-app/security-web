@@ -2123,8 +2123,12 @@ async function loadAdminData() {
     const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
     if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = new Date().toISOString().slice(0, 10);
 
-    if (typeof loadPenilaianBonus === "function") {
+     if (typeof loadPenilaianBonus === "function") {
       setTimeout(function() { loadPenilaianBonus(); }, 300);
+    }
+
+    if (typeof muatDaftarThrBendahara === "function") {
+      setTimeout(function() { muatDaftarThrBendahara(); }, 600);
     }
 
   } catch (e) {
@@ -3285,6 +3289,104 @@ function cetakAreaPDF(elementId, judulDokumen) {
     '</body></html>'
   );
   win.document.close();
+}
+let dataDaftarThr = [];
+
+async function muatDaftarThrBendahara() {
+  const box = document.getElementById("list-thr-bendahara");
+  if (!box) return;
+  box.innerHTML = '<p class="text-slate-400 italic">Memuat daftar personel & masa kerja...</p>';
+  try {
+    const res = await apiCall({ action: "get_daftar_thr" });
+    if (res.status !== "success") {
+      box.innerHTML = '<p class="text-rose-500">' + (res.message || "Gagal memuat daftar THR") + '</p>';
+      return;
+    }
+    dataDaftarThr = res.data || [];
+    if (dataDaftarThr.length === 0) {
+      box.innerHTML = '<p class="text-slate-400 italic">Tidak ada data personel aktif.</p>';
+      return;
+    }
+    box.innerHTML = dataDaftarThr.map(function(u) {
+      const thn = Number(u.masa_kerja_thn) || 0;
+      const badgeMasa = thn >= 1
+        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">' + thn + ' Thn (Penuh)</span>'
+        : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">' + thn + ' Thn (Proporsional)</span>';
+      return '<div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">' +
+        '<div>' +
+          '<p class="font-bold text-slate-800">' + u.nama + '</p>' +
+          '<p class="text-[10px] text-slate-500">' + u.id + ' • ' + u.jabatan + ' • ' + badgeMasa + '</p>' +
+        '</div>' +
+        '<div class="w-32">' +
+          '<input type="number" data-id="' + u.id + '" data-nama="' + u.nama + '" data-masa="' + thn + '" value="' + (u.nominal_tersimpan || 0) + '" oninput="updateTotalAnggaranThr()" class="inp-nominal-thr w-full px-2 py-1.5 rounded-lg border border-emerald-300 bg-white text-right font-bold text-slate-900 text-xs">' +
+        '</div>' +
+      '</div>';
+    }).join("");
+    updateTotalAnggaranThr();
+  } catch (e) {
+    box.innerHTML = '<p class="text-rose-500">Gagal terhubung ke server THR.</p>';
+  }
+}
+
+function hitungUlangTabelThr() {
+  const patokan = Number(document.getElementById("thr-nominal-penuh")?.value) || 0;
+  if (patokan <= 0) return alert("Masukkan Patokan THR Penuh terlebih dahulu!");
+  const inputs = document.querySelectorAll(".inp-nominal-thr");
+  if (!inputs.length) return alert("Klik '↻ Muat Daftar' terlebih dahulu!");
+
+  inputs.forEach(function(inp) {
+    const masa = Number(inp.getAttribute("data-masa")) || 0;
+    const rasio = masa >= 1 ? 1 : Math.max(0, masa);
+    const hasil = Math.round((patokan * rasio) / 5000) * 5000;
+    inp.value = hasil;
+  });
+  updateTotalAnggaranThr();
+}
+
+function updateTotalAnggaranThr() {
+  let total = 0;
+  document.querySelectorAll(".inp-nominal-thr").forEach(function(inp) {
+    total += Number(inp.value) || 0;
+  });
+  const elTotal = document.getElementById("total-anggaran-thr");
+  if (elTotal) elTotal.innerText = "Rp " + total.toLocaleString("id-ID");
+}
+
+async function cairkanThrKeGaji() {
+  const inputs = document.querySelectorAll(".inp-nominal-thr");
+  if (!inputs.length) return alert("Klik '↻ Muat Daftar' terlebih dahulu!");
+
+  const daftarSetor = [];
+  let total = 0;
+  inputs.forEach(function(inp) {
+    const nom = Number(inp.value) || 0;
+    if (nom > 0) {
+      daftarSetor.push({
+        id: inp.getAttribute("data-id"),
+        nama: inp.getAttribute("data-nama"),
+        nominal: nom
+      });
+      total += nom;
+    }
+  });
+
+  if (daftarSetor.length === 0) return alert("Isi nominal THR minimal untuk 1 personel!");
+  if (!confirm("Yakin menyetorkan total THR Rp " + total.toLocaleString("id-ID") + " untuk " + daftarSetor.length + " personel ke Slip Gaji periode berjalan?")) return;
+
+  showLoader("Menyetor THR ke Slip Gaji...");
+  try {
+    const res = await apiCall({
+      action: "cairkan_thr_ke_gaji",
+      daftar: daftarSetor,
+      items: daftarSetor
+    });
+    hideLoader();
+    alert(res.message || "THR berhasil disetor ke Slip Gaji!");
+    if (typeof loadAdminData === "function") loadAdminData();
+  } catch (e) {
+    hideLoader();
+    alert("Gagal menyetor THR ke Slip Gaji.");
+  }
 }
 
 </script>
