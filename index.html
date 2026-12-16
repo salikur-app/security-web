@@ -1236,57 +1236,43 @@ function terapkanKunciShiftDanStatus() {
   const jShift = String(dataJadwalAbsenAktif.jadwal_shift || "").toUpperCase();
   const isLibur = (jShift.includes("LIBUR") || jShift === "OFF");
 
-  // 1. Atur pilihan Status Kehadiran berdasarkan jadwal & riwayat absen hari ini
-  Array.from(selStatus.options).forEach(function(opt) {
-    const vUp = String(opt.value || "").toUpperCase();
-    opt.disabled = false;
-    opt.hidden = false;
-
-    if (vUp.startsWith("HADIR") && (dataJadwalAbsenAktif.sudah_reguler || isLibur)) {
-      opt.disabled = true;
-      opt.hidden = true;
+  // 1. Bangun ulang opsi Status Kehadiran sesuai jadwal & riwayat absen hari ini
+  const statusSebelumnya = selStatus.value;
+  let opsiStatus = [];
+  if (!dataJadwalAbsenAktif.sudah_reguler && !isLibur) {
+    opsiStatus.push('<option value="Hadir Reguler">Hadir Reguler</option>');
+  }
+  if (!dataJadwalAbsenAktif.sudah_lembur) {
+    opsiStatus.push('<option value="Lembur Back-up">Lembur Back-up</option>');
+  }
+  if (opsiStatus.length > 0) {
+    selStatus.innerHTML = opsiStatus.join("");
+    if (Array.from(selStatus.options).some(o => o.value === statusSebelumnya)) {
+      selStatus.value = statusSebelumnya;
     }
-    if (vUp.includes("LEMBUR") && dataJadwalAbsenAktif.sudah_lembur) {
-      opt.disabled = true;
-      opt.hidden = true;
-    }
-  });
-
-  // Pastikan opsi status yang terpilih aktif
-  const statusAktif = Array.from(selStatus.options).find(function(o) { return !o.disabled && !o.hidden; });
-  if (statusAktif && (selStatus.options[selStatus.selectedIndex]?.disabled || selStatus.options[selStatus.selectedIndex]?.hidden)) {
-    selStatus.value = statusAktif.value;
   }
 
-  // 2. Kunci pilihan Shift sesuai jadwal & status yang dipilih
+  // 2. Bangun ulang opsi Shift secara eksklusif (anti-bypass di iPhone & Android)
   const stVal = String(selStatus.value || "").toUpperCase();
   const isReguler = stVal.startsWith("HADIR");
   const isLembur = stVal.includes("LEMBUR");
 
-  Array.from(selShift.options).forEach(function(opt) {
-    const oUp = String(opt.value || "").toUpperCase();
-    opt.disabled = false;
-    opt.hidden = false;
+  const optPagi = '<option value="Shift Pagi (08.00 - 20.00)">Shift Pagi (08.00 - 20.00)</option>';
+  const optMalam = '<option value="Shift Malam (20.00 - 08.00)">Shift Malam (20.00 - 08.00)</option>';
 
-    if (!isLibur && jShift) {
-      if (isReguler) {
-        // Hadir Reguler -> Dikunci 100% sesuai jadwal shift hari ini
-        if (jShift.includes("PAGI") && !oUp.includes("PAGI")) { opt.disabled = true; opt.hidden = true; }
-        if (jShift.includes("MALAM") && !oUp.includes("MALAM")) { opt.disabled = true; opt.hidden = true; }
-      } else if (isLembur) {
-        // Lembur Back-up -> Dikunci ke shift lawan dari jadwal regulernya
-        if (jShift.includes("PAGI") && oUp.includes("PAGI")) { opt.disabled = true; opt.hidden = true; }
-        if (jShift.includes("MALAM") && oUp.includes("MALAM")) { opt.disabled = true; opt.hidden = true; }
-      }
+  if (!isLibur && jShift) {
+    if (isReguler) {
+      if (jShift.includes("PAGI")) selShift.innerHTML = optPagi;
+      else if (jShift.includes("MALAM")) selShift.innerHTML = optMalam;
+    } else if (isLembur) {
+      if (jShift.includes("PAGI")) selShift.innerHTML = optMalam;
+      else if (jShift.includes("MALAM")) selShift.innerHTML = optPagi;
     }
-  });
-
-  const shiftAktif = Array.from(selShift.options).find(function(o) { return !o.disabled && !o.hidden; });
-  if (shiftAktif && (selShift.options[selShift.selectedIndex]?.disabled || selShift.options[selShift.selectedIndex]?.hidden)) {
-    selShift.value = shiftAktif.value;
+  } else {
+    selShift.innerHTML = optPagi + optMalam;
   }
 
-  // 3. Jika Hadir Reguler & Lembur sudah terpakai semua hari ini, kunci tombol kirim absen
+  // 3. Kunci tombol kirim jika jatah absen & lembur hari ini sudah penuh
   const btnKirim = document.querySelector("#tab-absen button[onclick*='kirimAbsen']");
   if (btnKirim) {
     const habisJatahHariIni = (dataJadwalAbsenAktif.sudah_reguler && dataJadwalAbsenAktif.sudah_lembur) || (isLibur && dataJadwalAbsenAktif.sudah_lembur);
@@ -1295,12 +1281,6 @@ function terapkanKunciShiftDanStatus() {
     btnKirim.innerText = habisJatahHariIni ? "✅ ABSENSI & LEMBUR HARI INI SUDAH LENGKAP" : "✅ KIRIM ABSENSI SEKARANG";
   }
 }
-
-document.addEventListener("change", function(e) {
-  if (e.target && e.target.id === "absen-status") {
-    terapkanKunciShiftDanStatus();
-  }
-});
 
 async function cekDanTampilkanStatusAbsenHariIni() {
   const box = document.getElementById("box-status-absen-hari-ini");
