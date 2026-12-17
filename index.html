@@ -1272,15 +1272,26 @@ function terapkanKunciShiftDanStatus() {
     selShift.innerHTML = optPagi + optMalam;
   }
 
-  // 3. Kunci tombol kirim jika jatah absen & lembur hari ini sudah penuh
+   // 3. Kunci tombol kamera & kirim jika sudah absen hari ini (anti absen ganda)
+  const sudahAbsenHariIni = Boolean(dataJadwalAbsenAktif.sudah_reguler || dataJadwalAbsenAktif.sudah_lembur);
+  const btnKamera = document.querySelector("#tab-absen button[onclick*='Kamera'], #tab-absen button[onclick*='kamera']");
   const btnKirim = document.querySelector("#tab-absen button[onclick*='kirimAbsen']");
-  if (btnKirim) {
-    const habisJatahHariIni = (dataJadwalAbsenAktif.sudah_reguler && dataJadwalAbsenAktif.sudah_lembur) || (isLibur && dataJadwalAbsenAktif.sudah_lembur);
-    btnKirim.disabled = habisJatahHariIni;
-    btnKirim.style.opacity = habisJatahHariIni ? "0.5" : "1";
-    btnKirim.innerText = habisJatahHariIni ? "✅ ABSENSI & LEMBUR HARI INI SUDAH LENGKAP" : "✅ KIRIM ABSENSI SEKARANG";
+
+  if (btnKamera) {
+    btnKamera.disabled = sudahAbsenHariIni;
+    btnKamera.style.opacity = sudahAbsenHariIni ? "0.5" : "1";
+    btnKamera.style.pointerEvents = sudahAbsenHariIni ? "none" : "auto";
   }
-}
+
+  if (btnKirim) {
+    btnKirim.disabled = sudahAbsenHariIni;
+    btnKirim.style.opacity = sudahAbsenHariIni ? "0.5" : "1";
+    btnKirim.style.pointerEvents = sudahAbsenHariIni ? "none" : "auto";
+    btnKirim.innerText = sudahAbsenHariIni ? "🔒 ANDA SUDAH ABSEN HARI INI" : "✅ KIRIM ABSENSI SEKARANG";
+  }
+
+  selShift.disabled = sudahAbsenHariIni;
+  selStatus.disabled = sudahAbsenHariIni;
 
 async function cekDanTampilkanStatusAbsenHariIni() {
   const box = document.getElementById("box-status-absen-hari-ini");
