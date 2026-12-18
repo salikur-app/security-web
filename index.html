@@ -542,20 +542,17 @@
           </div>
         </div>
 
-        <div id="box-admin-rekap-gaji" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-
-        </div>
-
-        <div id="box-admin-rekap-gaji" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-
-
-        <div id="box-admin-rekap-gaji" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <div class="flex justify-between items-center mb-3">
+           <div id="box-admin-rekap-gaji" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <div>
               <h3 class="text-xs font-bold text-slate-800">Rekap Gaji Seluruh Personil</h3>
               <p class="text-[11px] text-slate-500">Periode Aktif: <strong id="prof-periode">-</strong></p>
             </div>
-            <button onclick="loadAdminData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">↻ Refresh</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="cetakLaporanBulananPDF()" id="btn-cetak-laporan-pdf" style="background-color:#0f172a !important; color:#ffffff !important;" class="hidden text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-sm">🖨️ Cetak PDF</button>
+              <button onclick="exportLaporanBulananCSV()" id="btn-export-laporan-csv" style="background-color:#059669 !important; color:#ffffff !important;" class="hidden text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow-sm">📊 Export Excel</button>
+              <button onclick="loadAdminData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">↻ Refresh</button>
+            </div>
           </div>
           <div id="admin-list" class="space-y-2 text-xs">Memuat data personil...</div>
         </div>
@@ -748,7 +745,7 @@
     }
 
     
-       function terapkanHakAksesKetua() {
+          function terapkanHakAksesKetua() {
       if (!currentUser) return;
       const myId = String(currentUser.id || "").trim().toUpperCase();
       const myJab = String(currentUser.jabatan || currentUser.posisi || "").trim().toUpperCase();
@@ -757,9 +754,10 @@
 
       const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
       const isBendahara  = (!isSuperAdmin && (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA")));
-      const isChief      = (!isSuperAdmin && (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO")));
-      const isKetua      = (!isSuperAdmin && (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA")));
-      const hasAdminTab  = (isSuperAdmin || isBendahara || isChief || isKetua);
+      const isAdminFull  = (isSuperAdmin || isBendahara);
+      const isChief      = (!isAdminFull && (myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO")));
+      const isKetua      = (!isAdminFull && (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA")));
+      const hasAdminTab  = (isAdminFull || isChief || isKetua);
 
       const navBar = document.getElementById("nav-bar-bawah");
       if (navBar) {
@@ -774,36 +772,43 @@
       const panelJad    = document.getElementById("panel-admin-jadwal");
       const cardLibur   = document.getElementById("card-penentuan-hari-libur");
 
+      // Semua menu operasional & keuangan tampil penuh di Super Admin & Bendahara
       if (boxAbs) {
-        boxAbs.classList.toggle("hidden", !isSuperAdmin);
-        boxAbs.style.display = isSuperAdmin ? "block" : "none";
+        boxAbs.classList.toggle("hidden", !isAdminFull);
+        boxAbs.style.display = isAdminFull ? "block" : "none";
       }
       if (boxCuti) {
-        boxCuti.classList.toggle("hidden", !isSuperAdmin);
-        boxCuti.style.display = isSuperAdmin ? "block" : "none";
+        boxCuti.classList.toggle("hidden", !isAdminFull);
+        boxCuti.style.display = isAdminFull ? "block" : "none";
       }
+      // Reset / Ubah PIN (termasuk PIN Super Admin sendiri) KHUSUS Super Admin
       if (boxResetPin) {
         boxResetPin.classList.toggle("hidden", !isSuperAdmin);
         boxResetPin.style.display = isSuperAdmin ? "block" : "none";
       }
-      // Rekap Gaji: Tampil untuk Super Admin, Bendahara & Ketua (Hilang 100% di Chief)
       if (boxGaji) {
-        const bolehLihatGaji = (isSuperAdmin || isBendahara || isKetua);
+        const bolehLihatGaji = (isAdminFull || isKetua);
         boxGaji.classList.toggle("hidden", !bolehLihatGaji);
         boxGaji.style.display = bolehLihatGaji ? "block" : "none";
       }
+      const btnPdf = document.getElementById("btn-cetak-laporan-pdf");
+      const btnCsv = document.getElementById("btn-export-laporan-csv");
+      if (btnPdf) btnPdf.classList.toggle("hidden", !isAdminFull);
+      if (btnCsv) btnCsv.classList.toggle("hidden", !isAdminFull);
+      
       if (panelJad) {
-        panelJad.classList.toggle("hidden", !(isSuperAdmin || isChief));
-        panelJad.style.display = (isSuperAdmin || isChief) ? "block" : "none";
+        const bolehJadwal = (isAdminFull || isChief);
+        panelJad.classList.toggle("hidden", !bolehJadwal);
+        panelJad.style.display = bolehJadwal ? "block" : "none";
       }
       if (cardLibur) {
-        cardLibur.classList.toggle("hidden", !isSuperAdmin);
-        cardLibur.style.display = isSuperAdmin ? "block" : "none";
+        cardLibur.classList.toggle("hidden", !isAdminFull);
+        cardLibur.style.display = isAdminFull ? "block" : "none";
       }
 
       ["absen", "ajuan"].forEach(function(k) {
         const navBtn = document.getElementById("nav-" + k);
-        const sembunyikan = (isSuperAdmin || isKetua || isChief || isBendahara);
+        const sembunyikan = (isAdminFull || isKetua || isChief);
         if (navBtn) {
           navBtn.classList.toggle("hidden", sembunyikan);
           if (navBtn.parentElement) navBtn.parentElement.style.display = sembunyikan ? "none" : "";
@@ -837,31 +842,29 @@
       const judulApp = document.getElementById("judul-box-approval");
       if (judulApp) {
         if (isSuperAdmin) judulApp.innerText = "👑 Kontrol Penuh Sistem & Keuangan (Super Admin)";
+        else if (isBendahara) judulApp.innerText = "💰 Kontrol Penuh Bendahara & Pencairan";
         else if (isChief) judulApp.innerText = "⏳ Persetujuan Level 1 (Cuti / Izin / Dispensasi)";
         else if (isKetua) judulApp.innerText = "⏳ Persetujuan Ketua (Soft Loan & Final Cuti/Izin)";
-        else if (isBendahara) judulApp.innerText = "💰 Persetujuan Keuangan (Kasbon & Pencairan Soft Loan)";
       }
-      // PASTIKAN KOTAK APPROVAL SELALU TAMPIL UNTUK SUPER ADMIN, BENDAHARA, KETUA & CHIEF
+
       const boxAjuanList = document.getElementById("admin-ajuan-list");
       if (boxAjuanList && boxAjuanList.parentElement) {
         boxAjuanList.parentElement.classList.remove("hidden");
         boxAjuanList.parentElement.style.display = hasAdminTab ? "block" : "none";
       }
 
-      // Kotak THR Tahunan: Tampil untuk Super Admin & Bendahara saja
       const btnThr = document.querySelector("[onclick*='cairkanThr'], [onclick*='setorThr'], #btn-cairkan-thr");
       if (btnThr) {
         const cardThr = btnThr.closest(".bg-white");
         if (cardThr) {
-          const bolehThr = (isSuperAdmin || isBendahara);
-          cardThr.classList.toggle("hidden", !bolehThr);
-          cardThr.style.display = bolehThr ? "block" : "none";
+          cardThr.classList.toggle("hidden", !isAdminFull);
+          cardThr.style.display = isAdminFull ? "block" : "none";
         }
       }
 
       document.querySelectorAll("button").forEach(function(b) {
         if (String(b.innerText || "").includes("Beranda")) {
-          b.style.display = (isSuperAdmin || isKetua || isChief || isBendahara) ? "none" : "";
+          b.style.display = hasAdminTab ? "none" : "";
         }
       });
     }
@@ -2141,6 +2144,9 @@ async function loadAdminData() {
     if (elPer) elPer.innerText = res.periode || "-";
 
     const daftar = res.list || res.data || res.personil || res.rekap || [];
+    window._dataRekapLaporan = daftar;
+    window._periodeRekapLaporan = res.periode || "-";
+
     if (box) {
       box.innerHTML = daftar.length === 0
         ? '<p class="text-slate-400 italic">Belum ada data personil.</p>'
@@ -2179,10 +2185,14 @@ async function loadAdminData() {
       selCuti.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '" data-nama="' + u.nama + '">' + u.nama + ' (' + u.id + ')</option>').join("");
     }
 
-    const selResetPin = document.getElementById("adm-reset-pin-user");
-    if (selResetPin && daftar.length > 0) {
-      selResetPin.innerHTML = daftar.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
-    }
+   const selResetPin = document.getElementById("adm-reset-pin-user");
+if (selResetPin) {
+  let opsiPin = daftar.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>');
+  if (isSuperAdmin && !daftar.some(u => String(u.id || "").trim().toUpperCase() === myId)) {
+    opsiPin.unshift('<option value="' + myId + '">👑 ' + (currentUser.nama || "Super Admin") + ' (' + myId + ' - Akun Saya)</option>');
+  }
+  selResetPin.innerHTML = opsiPin.join("");
+}
 
     const boxRekapCuti = document.getElementById("rekap-sisa-cuti-list");
     if (boxRekapCuti && daftarAbsen.length > 0) {
@@ -2229,6 +2239,168 @@ async function loadAdminData() {
   } catch (e) {
     if (box) box.innerText = "Gagal memuat rekap personil: " + e.message;
   }
+}
+    
+function cetakLaporanBulananPDF() {
+  const daftar = window._dataRekapLaporan || [];
+  const periode = window._periodeRekapLaporan || document.getElementById("prof-periode")?.innerText || "-";
+  if (daftar.length === 0) return alert("Data rekap belum dimuat. Klik Refresh terlebih dahulu!");
+
+  let totalGapok = 0, totalTunj = 0, totalLembur = 0, totalPot = 0, totalThp = 0;
+  const rowsHtml = daftar.map((u, idx) => {
+    const gapok = Number(u.gapok || 0);
+    const tunj = Number(u.tjab || 0) + Number(u.tbpjs || 0) + Number(u.patroli || 0) + Number(u.tlain || 0);
+    const lembur = Number(u.nom_lembur || u.lembur_rp || 0);
+    const pot = Number(u.pot_alpa || 0) + Number(u.pot_kasbon || 0);
+    const thp = Number(u.thp ?? u.total_gaji ?? 0);
+    const hadir = u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0;
+
+    totalGapok += gapok;
+    totalTunj += tunj;
+    totalLembur += lembur;
+    totalPot += pot;
+    totalThp += thp;
+
+    return `<tr>
+      <td style="text-align:center;">${idx + 1}</td>
+      <td>${u.id || "-"}</td>
+      <td><b>${u.nama || "-"}</b></td>
+      <td>${u.jabatan || "-"}</td>
+      <td style="text-align:center;">${hadir} hr</td>
+      <td style="text-align:right;">${gapok.toLocaleString("id-ID")}</td>
+      <td style="text-align:right;">${tunj.toLocaleString("id-ID")}</td>
+      <td style="text-align:right;">${lembur.toLocaleString("id-ID")}</td>
+      <td style="text-align:right; color:#b91c1c;">${pot > 0 ? "-" + pot.toLocaleString("id-ID") : "0"}</td>
+      <td style="text-align:right; font-weight:bold;">${thp.toLocaleString("id-ID")}</td>
+    </tr>`;
+  }).join("");
+
+  const tglCetak = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+  const win = window.open("", "_blank");
+  if (!win) return alert("Pop-up diblokir browser. Izinkan pop-up untuk mencetak laporan!");
+
+  win.document.write(`<!DOCTYPE html>
+  <html>
+  <head>
+    <title>Laporan Rekap Gaji Bulanan - ${periode}</title>
+    <style>
+      @page { size: A4 landscape; margin: 12mm; }
+      body { font-family: Arial, sans-serif; color: #1e293b; font-size: 11px; }
+      .header { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 14px; }
+      .header h2 { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+      .header p { margin: 3px 0 0; font-size: 12px; color: #475569; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+      th, td { border: 1px solid #94a3b8; padding: 6px 8px; }
+      th { background-color: #f1f5f9; font-weight: bold; text-align: center; font-size: 10px; text-transform: uppercase; }
+      tfoot td { background-color: #e2e8f0; font-weight: bold; font-size: 11px; }
+      .ttd-wrap { display: flex; justify-content: space-between; margin-top: 24px; padding: 0 30px; }
+      .ttd-box { text-align: center; width: 220px; }
+      .ttd-space { height: 65px; }
+      @media print { .no-print { display: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="no-print" style="background:#fef3c7; padding:8px 12px; border-radius:6px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <span>Pratinjau Laporan Bulanan Siap Cetak / Simpan PDF</span>
+      <button onclick="window.print()" style="background:#0f172a; color:#fff; border:none; padding:6px 14px; border-radius:5px; font-weight:bold; cursor:pointer;">🖨️ Cetak / Save PDF Sekarang</button>
+    </div>
+    <div class="header">
+      <h2>LAPORAN REKAPITULASI GAJI & OPERASIONAL SECURITY DE MARRAKESH</h2>
+      <p>Periode Penggajian: <strong>${periode}</strong> &bull; Dicetak pada: ${tglCetak}</p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28px;">No</th>
+          <th>ID Personil</th>
+          <th>Nama Lengkap</th>
+          <th>Jabatan</th>
+          <th>Hadir</th>
+          <th>Gaji Pokok (Rp)</th>
+          <th>Tunjangan & Bonus (Rp)</th>
+          <th>Lembur (Rp)</th>
+          <th>Potongan (Rp)</th>
+          <th>Total Diterima (Rp)</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5" style="text-align:right;">GRAND TOTAL PENGELUARAN KAS BULAN ${periode}</td>
+          <td style="text-align:right;">${totalGapok.toLocaleString("id-ID")}</td>
+          <td style="text-align:right;">${totalTunj.toLocaleString("id-ID")}</td>
+          <td style="text-align:right;">${totalLembur.toLocaleString("id-ID")}</td>
+          <td style="text-align:right; color:#b91c1c;">-${totalPot.toLocaleString("id-ID")}</td>
+          <td style="text-align:right; font-size:12px;">Rp ${totalThp.toLocaleString("id-ID")}</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="ttd-wrap">
+      <div class="ttd-box">
+        <p>Dibuat Oleh,<br><strong>Bendahara Forum</strong></p>
+        <div class="ttd-space"></div>
+        <p>( ........................................ )</p>
+      </div>
+      <div class="ttd-box">
+        <p>Mengetahui & Menyetujui,<br><strong>Ketua Forum RT De Marrakesh</strong></p>
+        <div class="ttd-space"></div>
+        <p>( ........................................ )</p>
+      </div>
+    </div>
+  </body>
+  </html>`);
+  win.document.close();
+}
+
+function exportLaporanBulananCSV() {
+  const daftar = window._dataRekapLaporan || [];
+  const periode = window._periodeRekapLaporan || document.getElementById("prof-periode")?.innerText || "aktif";
+  if (daftar.length === 0) return alert("Data rekap belum dimuat. Klik Refresh terlebih dahulu!");
+
+  const headers = ["No", "ID Personil", "Nama Lengkap", "Jabatan", "Hadir (Hari)", "Gaji Pokok", "Tunjangan & Bonus", "Lembur", "Potongan", "Total Diterima"];
+  let totalGapok = 0, totalTunj = 0, totalLembur = 0, totalPot = 0, totalThp = 0;
+
+  const lines = [headers.join(";")];
+  daftar.forEach((u, idx) => {
+    const gapok = Number(u.gapok || 0);
+    const tunj = Number(u.tjab || 0) + Number(u.tbpjs || 0) + Number(u.patroli || 0) + Number(u.tlain || 0);
+    const lembur = Number(u.nom_lembur || u.lembur_rp || 0);
+    const pot = Number(u.pot_alpa || 0) + Number(u.pot_kasbon || 0);
+    const thp = Number(u.thp ?? u.total_gaji ?? 0);
+    const hadir = u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0;
+
+    totalGapok += gapok;
+    totalTunj += tunj;
+    totalLembur += lembur;
+    totalPot += pot;
+    totalThp += thp;
+
+    lines.push([
+      idx + 1,
+      `"${u.id || "-"}"`,
+      `"${u.nama || "-"}"`,
+      `"${u.jabatan || "-"}"`,
+      hadir,
+      gapok,
+      tunj,
+      lembur,
+      pot,
+      thp
+    ].join(";"));
+  });
+
+  lines.push(["", "", "", `"GRAND TOTAL PERIODE ${periode}"`, "", totalGapok, totalTunj, totalLembur, totalPot, totalThp].join(";"));
+
+  const csvContent = "\uFEFF" + lines.join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `Laporan_Gaji_Security_${periode}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 async function simpanAdjustCutiAdmin() {
