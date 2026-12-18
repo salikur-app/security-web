@@ -157,22 +157,21 @@
 
   <div id="page-app" class="hidden max-w-md md:max-w-4xl">
     <div class="bg-slate-900 text-white p-5 rounded-b-3xl shadow">
-          <div class="flex justify-between items-center gap-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="relative shrink-0">
-                     <div style="position:relative; flex-shrink:0; width:52px; height:52px;">
+           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+          <div style="position:relative; flex-shrink:0; width:52px; height:52px;">
             <img id="prof-foto" src="" alt="Foto" referrerpolicy="no-referrer" style="width:52px; height:52px; min-width:52px; max-width:52px; border-radius:9999px; object-fit:cover; object-position:top center; border:2px solid #34d399;" class="hidden shadow">
             <div id="prof-inisial" style="width:52px; height:52px; min-width:52px; border-radius:9999px; background-color:#059669; border:2px solid #34d399; display:flex; align-items:center; justify-content:center; font-weight:800; color:#ffffff; font-size:15px;" class="shadow">-</div>
           </div>
-          <div class="min-w-0">
+          <div style="min-width:0; flex:1;">
             <p class="text-[11px] text-emerald-400 font-semibold truncate" id="prof-jabatan">-</p>
             <h2 class="text-base font-bold truncate" id="prof-nama">-</h2>
             <p class="text-[11px] text-slate-400 mt-0.5 truncate">ID: <span id="prof-id">-</span> • <span id="prof-bank">-</span></p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="kembaliKeBeranda()" style="background-color: #059669; color: #ffffff; border: 1px solid #34d399; padding: 7px 12px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;">🏠 Beranda</button>
-          <button onclick="doLogout()" style="background-color: #e11d48; color: #ffffff; border: 1px solid #fb7185; padding: 7px 14px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;">Keluar</button>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button onclick="kembaliKeBeranda()" style="background-color: #059669; color: #ffffff; border: 1px solid #34d399; padding: 7px 10px; border-radius: 10px; font-weight: 700; font-size: 11px; cursor: pointer;">🏠 Beranda</button>
+          <button onclick="doLogout()" style="background-color: #e11d48; color: #ffffff; border: 1px solid #fb7185; padding: 7px 12px; border-radius: 10px; font-weight: 700; font-size: 11px; cursor: pointer;">Keluar</button>
         </div>
       </div> 
     </div>
@@ -3701,7 +3700,7 @@ async function cairkanThrKeGaji() {
         if (iniEl) { iniEl.classList.remove("hidden"); iniEl.style.display = "flex"; }
         if (prevAkun) { prevAkun.classList.add("hidden"); prevAkun.style.display = "none"; }
       }
-
+  }
     function prosesUploadFotoProfil(input) {
       if (!input.files || !input.files[0] || !currentUser) return;
       const reader = new FileReader();
