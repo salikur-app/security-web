@@ -2793,10 +2793,10 @@ async function hapusHariLibur(tanggal) {
       const boxTotal = document.getElementById("box-total-bonus");
       const btnCair = document.getElementById("btn-cairkan-bonus");
 
-      // Saklar ON/OFF khusus SUPERADMIN (ID: ADMIN) saja — hilang total di Ketua, Bendahara & Chief
+           // Saklar ON/OFF tampil untuk Super Admin & Bendahara
       if (boxSaklar) {
-        boxSaklar.classList.toggle("hidden", !isSuperAdmin);
-        boxSaklar.style.display = isSuperAdmin ? "flex" : "none";
+        boxSaklar.classList.toggle("hidden", !isBend);
+        boxSaklar.style.display = isBend ? "flex" : "none";
       }
       if (boxPagu) {
         boxPagu.classList.toggle("hidden", !isBend);
