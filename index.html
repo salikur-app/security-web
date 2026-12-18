@@ -772,20 +772,21 @@
       const panelJad    = document.getElementById("panel-admin-jadwal");
       const cardLibur   = document.getElementById("card-penentuan-hari-libur");
 
-      // Semua menu operasional & keuangan tampil penuh di Super Admin & Bendahara
+        // Semua menu operasional & keuangan tampil penuh di Super Admin & Bendahara
       if (boxAbs) {
         boxAbs.classList.toggle("hidden", !isAdminFull);
-        boxAbs.style.display = isAdminFull ? "block" : "none";
+        boxAbs.style.setProperty("display", isAdminFull ? "block" : "none", "important");
       }
       if (boxCuti) {
         boxCuti.classList.toggle("hidden", !isAdminFull);
-        boxCuti.style.display = isAdminFull ? "block" : "none";
+        boxCuti.style.setProperty("display", isAdminFull ? "block" : "none", "important");
       }
       // Reset / Ubah PIN (termasuk PIN Super Admin sendiri) KHUSUS Super Admin
       if (boxResetPin) {
         boxResetPin.classList.toggle("hidden", !isSuperAdmin);
-        boxResetPin.style.display = isSuperAdmin ? "block" : "none";
+        boxResetPin.style.setProperty("display", isSuperAdmin ? "block" : "none", "important");
       }
+
       if (boxGaji) {
         const bolehLihatGaji = (isAdminFull || isKetua);
         boxGaji.classList.toggle("hidden", !bolehLihatGaji);
