@@ -160,8 +160,9 @@
           <div class="flex justify-between items-center gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <div class="relative shrink-0">
-            <img id="prof-foto" src="" alt="Foto" referrerpolicy="no-referrer" class="hidden w-12 h-12 rounded-full object-cover border-2 border-emerald-400 shadow">
-            <div id="prof-inisial" class="w-12 h-12 rounded-full bg-emerald-600 border-2 border-emerald-400 flex items-center justify-center font-extrabold text-white text-sm shadow">-</div>
+                     <div style="position:relative; flex-shrink:0; width:52px; height:52px;">
+            <img id="prof-foto" src="" alt="Foto" referrerpolicy="no-referrer" style="width:52px; height:52px; min-width:52px; max-width:52px; border-radius:9999px; object-fit:cover; object-position:top center; border:2px solid #34d399;" class="hidden shadow">
+            <div id="prof-inisial" style="width:52px; height:52px; min-width:52px; border-radius:9999px; background-color:#059669; border:2px solid #34d399; display:flex; align-items:center; justify-content:center; font-weight:800; color:#ffffff; font-size:15px;" class="shadow">-</div>
           </div>
           <div class="min-w-0">
             <p class="text-[11px] text-emerald-400 font-semibold truncate" id="prof-jabatan">-</p>
@@ -568,7 +569,7 @@
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
           <h3 class="text-xs font-bold text-slate-800 uppercase">📸 Foto Profil Anggota</h3>
           <div class="flex items-center gap-3">
-            <img id="akun-foto-preview" src="" class="hidden w-16 h-16 rounded-full object-cover border-2 border-emerald-500">
+            <img id="akun-foto-preview" src="" referrerpolicy="no-referrer" style="width:64px; height:64px; min-width:64px; max-width:64px; border-radius:9999px; object-fit:cover; object-position:top center; border:2px solid #10b981;" class="hidden">
             <div class="flex-1">
               <p class="text-[11px] text-slate-500 mb-1.5">Unggah foto wajah yang jelas (otomatis dikompres & langsung tampil di profil).</p>
               <input type="file" id="inp-foto-profil" accept="image/*" onchange="prosesUploadFotoProfil(this)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
@@ -3682,23 +3683,24 @@ async function cairkanThrKeGaji() {
       const inisial = (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
       if (iniEl) iniEl.innerText = inisial;
 
-      if (url && url.startsWith("http")) {
+         if (url && url.startsWith("http")) {
         if (imgEl) {
           imgEl.src = url;
           imgEl.classList.remove("hidden");
+          imgEl.style.display = "block";
           imgEl.onerror = function() {
             imgEl.classList.add("hidden");
-            if (iniEl) iniEl.classList.remove("hidden");
+            imgEl.style.display = "none";
+            if (iniEl) { iniEl.classList.remove("hidden"); iniEl.style.display = "flex"; }
           };
         }
-        if (iniEl) iniEl.classList.add("hidden");
-        if (prevAkun) { prevAkun.src = url; prevAkun.classList.remove("hidden"); }
+        if (iniEl) { iniEl.classList.add("hidden"); iniEl.style.display = "none"; }
+        if (prevAkun) { prevAkun.src = url; prevAkun.classList.remove("hidden"); prevAkun.style.display = "block"; }
       } else {
-        if (imgEl) imgEl.classList.add("hidden");
-        if (iniEl) iniEl.classList.remove("hidden");
-        if (prevAkun) prevAkun.classList.add("hidden");
+        if (imgEl) { imgEl.classList.add("hidden"); imgEl.style.display = "none"; }
+        if (iniEl) { iniEl.classList.remove("hidden"); iniEl.style.display = "flex"; }
+        if (prevAkun) { prevAkun.classList.add("hidden"); prevAkun.style.display = "none"; }
       }
-    }
 
     function prosesUploadFotoProfil(input) {
       if (!input.files || !input.files[0] || !currentUser) return;
