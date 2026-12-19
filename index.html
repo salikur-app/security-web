@@ -1309,7 +1309,12 @@ async function cekDanTampilkanStatusAbsenHariIni() {
   const badge = document.getElementById("badge-status-absen");
   if (!box || !judul || !detail || !badge || !currentUser) return;
 
-  function setUIStatusAbsen(sudah, info) {
+   function setUIStatusAbsen(sudah, info) {
+    const btnKamera = document.querySelector("#tab-absen button[onclick*='Kamera'], #tab-absen button[onclick*='kamera']");
+    const btnKirim = document.querySelector("#tab-absen button[onclick*='kirimAbsen']");
+    const selShift = document.getElementById("absen-shift");
+    const selStatus = document.getElementById("absen-status");
+
     if (sudah) {
       box.style.setProperty("background-color", "#ecfdf5", "important");
       box.style.setProperty("border-color", "#34d399", "important");
@@ -1320,6 +1325,20 @@ async function cekDanTampilkanStatusAbsenHariIni() {
       badge.style.setProperty("background-color", "#a7f3d0", "important");
       badge.style.setProperty("color", "#064e3b", "important");
       badge.innerText = "Sudah Absen";
+
+      if (btnKamera) {
+        btnKamera.disabled = true;
+        btnKamera.style.opacity = "0.5";
+        btnKamera.style.pointerEvents = "none";
+      }
+      if (btnKirim) {
+        btnKirim.disabled = true;
+        btnKirim.style.opacity = "0.5";
+        btnKirim.style.pointerEvents = "none";
+        btnKirim.innerText = "🔒 ANDA SUDAH ABSEN HARI INI";
+      }
+      if (selShift) selShift.disabled = true;
+      if (selStatus) selStatus.disabled = true;
     } else {
       box.style.setProperty("background-color", "#fffbeb", "important");
       box.style.setProperty("border-color", "#fbbf24", "important");
