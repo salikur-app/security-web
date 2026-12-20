@@ -199,8 +199,12 @@
        </span>
      </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+              <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <h3 class="text-xs font-bold text-slate-500 uppercase mb-3">1. Lokasi GPS Pos</h3>
+          <div class="flex items-center justify-between gap-2 p-2.5 mb-3 rounded-xl bg-slate-50 border border-slate-200">
+            <p id="gps-status" class="text-xs text-slate-600 font-semibold">⏳ Menunggu kunci GPS...</p>
+            <button type="button" id="btn-cek-gps" onclick="cekGPS()" class="shrink-0 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[11px] px-2.5 py-1.5 rounded-lg">📍 Refresh GPS</button>
+          </div>
           <video id="video-cam" autoplay playsinline class="hidden w-full rounded-xl bg-black mb-2"></video>
           <img id="foto-preview" class="hidden w-full rounded-xl mb-2 border">
           <canvas id="canvas-cam" class="hidden"></canvas>
