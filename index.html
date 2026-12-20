@@ -3136,60 +3136,71 @@ async function hapusHariLibur(tanggal) {
         loadPenilaianBonus();
       }
     }, 600);
-      
-</script>
-    function paksaCekGPSPos() {
-      const st = document.getElementById("gps-status");
-      const btn = document.getElementById("btn-cek-gps");
-      if (st) {
-        st.innerText = "⏳ Sedang mengunci satelit GPS...";
-        st.className = "text-xs text-amber-600 font-semibold";
-      }
-      if (btn) btn.disabled = true;
-
-      if (!navigator.geolocation) {
-        if (btn) btn.disabled = false;
-        if (st) {
-          st.innerText = "❌ Browser tidak mendukung GPS.";
-          st.className = "text-xs text-rose-600 font-semibold";
-        }
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        function(pos) {
-          if (btn) btn.disabled = false;
-          const akurasi = Math.round(pos.coords.accuracy || 0);
-          userLat = pos.coords.latitude;
-          userLng = pos.coords.longitude;
-
-          if (akurasi > 150) {
-            if (st) {
-              st.innerText = "⚠️ GPS kurang akurat (±" + akurasi + "m). Buka Google Maps sebentar lalu tekan Refresh GPS lagi!";
-              st.className = "text-xs text-amber-700 font-semibold";
-            }
-          } else {
-            if (st) {
-              st.innerText = "✅ Terkunci (" + userLat.toFixed(5) + ", " + userLng.toFixed(5) + " • ±" + akurasi + "m)";
-              st.className = "text-xs text-emerald-700 font-semibold";
-            }
-          }
-        },
-        function(err) {
-          if (btn) btn.disabled = false;
-          let msg = "Gagal membaca GPS. Pastikan Lokasi HP aktif!";
-          if (err && err.code === 1) msg = "Izin lokasi ditolak browser! Aktifkan izin Lokasi di pengaturan browser.";
-          else if (err && err.code === 2) msg = "Sinyal satelit tidak terbaca. Geser sebentar ke depan pos jaga.";
-          else if (err && err.code === 3) msg = "Timeout GPS. Buka Google Maps sebentar lalu tekan Refresh GPS lagi.";
-
-          if (st) {
-            st.innerText = "❌ " + msg;
-            st.className = "text-xs text-rose-600 font-semibold";
-          }
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
+</script>      
+<script>
+     function paksaCekGPSPos() {
+    const st = document.getElementById("gps-status");
+    const btn = document.getElementById("btn-cek-gps");
+    if (st) {
+      st.innerText = "⏳ Sedang mengunci lokasi GPS...";
+      st.className = "text-xs text-amber-600 font-semibold";
     }
+    if (btn) btn.disabled = true;
+
+    if (!navigator.geolocation) {
+      if (btn) btn.disabled = false;
+      if (st) {
+        st.innerText = "❌ Browser tidak mendukung GPS.";
+        st.className = "text-xs text-rose-600 font-semibold";
+      }
+      return;
+    }
+
+    const prosesKoordinat = function(pos) {
+      if (btn) btn.disabled = false;
+      const akurasi = Math.round(pos.coords.accuracy || 0);
+      userLat = pos.coords.latitude;
+      userLng = pos.coords.longitude;
+
+      if (akurasi > 150) {
+        if (st) {
+          st.innerText = "⚠️ Sinyal kasar (±" + akurasi + "m). Buka Google Maps sebentar lalu tekan Refresh GPS!";
+          st.className = "text-xs text-amber-700 font-semibold";
+        }
+      } else {
+        if (st) {
+          st.innerText = "✅ Terkunci (" + userLat.toFixed(5) + ", " + userLng.toFixed(5) + " • ±" + akurasi + "m)";
+          st.className = "text-xs text-emerald-700 font-semibold";
+        }
+      }
+    };
+
+    const gagalTotal = function(err) {
+      if (btn) btn.disabled = false;
+      let msg = "Gagal membaca GPS. Pastikan Lokasi HP/Browser aktif!";
+      if (err && err.code === 1) msg = "Izin lokasi ditolak browser! Aktifkan izin Lokasi di pengaturan browser.";
+      else if (err && err.code === 2) msg = "Sinyal lokasi tidak terbaca. Pastikan GPS HP menyala.";
+      else if (err && err.code === 3) msg = "Sinyal GPS lambat. Buka Google Maps sebentar lalu tekan Refresh GPS.";
+
+      if (st) {
+        st.innerText = "❌ " + msg;
+        st.className = "text-xs text-rose-600 font-semibold";
+      }
+    };
+
+    // Tahap 1: Coba satelit presisi (8 detik), jika timeout otomatis lanjut Tahap 2 (WiFi/Jaringan)
+    navigator.geolocation.getCurrentPosition(
+      prosesKoordinat,
+      function() {
+        navigator.geolocation.getCurrentPosition(
+          prosesKoordinat,
+          gagalTotal,
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 15000 }
+        );
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  }
 
 <div id="modalBpjs" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:9999; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#fff; color:#222; border-radius:12px; padding:18px; width:100%; max-width:380px;">
