@@ -2285,11 +2285,11 @@ function cetakLaporanBulananPDF() {
   let totalGapok = 0, totalTunj = 0, totalLembur = 0, totalPot = 0, totalThp = 0;
   const rowsHtml = daftar.map((u, idx) => {
     const gapok = Number(u.gapok || 0);
-    const tunj = Number(u.tjab || 0) + Number(u.tbpjs || 0) + Number(u.patroli || 0) + Number(u.tlain || 0);
-    const lembur = Number(u.nom_lembur || u.lembur_rp || 0);
+    const tunj = Number(u.tunj_jabatan || 0) + Number(u.tunj_bpjs || 0) + Number(u.uang_patroli || 0) + Number(u.tunj_lain || 0);
+    const lembur = Number(u.nominal_lembur || 0);
     const pot = Number(u.pot_alpa || 0) + Number(u.pot_kasbon || 0);
-    const thp = Number(u.thp ?? u.total_gaji ?? 0);
-    const hadir = u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0;
+    const thp = Number(u.total_gaji ?? u.thp ?? 0);
+    const hadir = u.jml_hadir ?? u.hari_hadir ?? u.hadir ?? 0;
 
     totalGapok += gapok;
     totalTunj += tunj;
@@ -2399,11 +2399,11 @@ function exportLaporanBulananCSV() {
   const lines = [headers.join(";")];
   daftar.forEach((u, idx) => {
     const gapok = Number(u.gapok || 0);
-    const tunj = Number(u.tjab || 0) + Number(u.tbpjs || 0) + Number(u.patroli || 0) + Number(u.tlain || 0);
-    const lembur = Number(u.nom_lembur || u.lembur_rp || 0);
+    const tunj = Number(u.tunj_jabatan || 0) + Number(u.tunj_bpjs || 0) + Number(u.uang_patroli || 0) + Number(u.tunj_lain || 0);
+    const lembur = Number(u.nominal_lembur || 0);
     const pot = Number(u.pot_alpa || 0) + Number(u.pot_kasbon || 0);
-    const thp = Number(u.thp ?? u.total_gaji ?? 0);
-    const hadir = u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0;
+    const thp = Number(u.total_gaji ?? u.thp ?? 0);
+    const hadir = u.jml_hadir ?? u.hari_hadir ?? u.hadir ?? 0;
 
     totalGapok += gapok;
     totalTunj += tunj;
@@ -2438,6 +2438,7 @@ function exportLaporanBulananCSV() {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
 
 async function simpanAdjustCutiAdmin() {
   const sel = document.getElementById("adm-cuti-user");
