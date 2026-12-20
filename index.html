@@ -1017,11 +1017,15 @@ function switchTab(t, skipLoadSlip = false) {
     targetTab.style.display = "";
   }
   if (targetNav) targetNav.classList.replace("text-slate-500", "text-emerald-600");
-    if (t === "absen") {
+      if (t === "absen") {
     cekDanTampilkanStatusAbsenHariIni();
-    if (!userLat || !userLng) paksaCekGPSPos();
+    if (!userLat || !userLng) {
+      if (typeof paksaCekGPSPos === "function") paksaCekGPSPos();
+      else if (typeof cekGPS === "function") cekGPS();
+    }
     loadPengajuan();
   }
+
 
   if (t === "jadwal") loadJadwalKalender();
   if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
