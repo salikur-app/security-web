@@ -203,7 +203,7 @@
           <h3 class="text-xs font-bold text-slate-500 uppercase mb-3">1. Lokasi GPS Pos</h3>
           <div class="flex items-center justify-between gap-2 p-2.5 mb-3 rounded-xl bg-slate-50 border border-slate-200">
             <p id="gps-status" class="text-xs text-slate-600 font-semibold">⏳ Menunggu kunci GPS...</p>
-            <button type="button" id="btn-cek-gps" onclick="cekGPS()" class="shrink-0 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[11px] px-2.5 py-1.5 rounded-lg">📍 Refresh GPS</button>
+          <button type="button" id="btn-cek-gps" onclick="paksaCekGPSPos()" class="shrink-0 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[11px] px-2.5 py-1.5 rounded-lg">📍 Refresh GPS</button>
           </div>
           <video id="video-cam" autoplay playsinline class="hidden w-full rounded-xl bg-black mb-2"></video>
           <img id="foto-preview" class="hidden w-full rounded-xl mb-2 border">
@@ -1017,11 +1017,12 @@ function switchTab(t, skipLoadSlip = false) {
     targetTab.style.display = "";
   }
   if (targetNav) targetNav.classList.replace("text-slate-500", "text-emerald-600");
-  if (t === "absen") {
-  cekDanTampilkanStatusAbsenHariIni();
-  if (!userLat || !userLng) cekGPS();
-  loadPengajuan();
-}
+    if (t === "absen") {
+    cekDanTampilkanStatusAbsenHariIni();
+    if (!userLat || !userLng) paksaCekGPSPos();
+    loadPengajuan();
+  }
+
   if (t === "jadwal") loadJadwalKalender();
   if (t === "ajuan") { ubahFormAjuan(); loadPengajuan(); }
   if (t === "slip" && !skipLoadSlip) loadSlipGaji();
@@ -3133,6 +3134,58 @@ async function hapusHariLibur(tanggal) {
     }, 600);
       
 </script>
+    function paksaCekGPSPos() {
+      const st = document.getElementById("gps-status");
+      const btn = document.getElementById("btn-cek-gps");
+      if (st) {
+        st.innerText = "⏳ Sedang mengunci satelit GPS...";
+        st.className = "text-xs text-amber-600 font-semibold";
+      }
+      if (btn) btn.disabled = true;
+
+      if (!navigator.geolocation) {
+        if (btn) btn.disabled = false;
+        if (st) {
+          st.innerText = "❌ Browser tidak mendukung GPS.";
+          st.className = "text-xs text-rose-600 font-semibold";
+        }
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          if (btn) btn.disabled = false;
+          const akurasi = Math.round(pos.coords.accuracy || 0);
+          userLat = pos.coords.latitude;
+          userLng = pos.coords.longitude;
+
+          if (akurasi > 150) {
+            if (st) {
+              st.innerText = "⚠️ GPS kurang akurat (±" + akurasi + "m). Buka Google Maps sebentar lalu tekan Refresh GPS lagi!";
+              st.className = "text-xs text-amber-700 font-semibold";
+            }
+          } else {
+            if (st) {
+              st.innerText = "✅ Terkunci (" + userLat.toFixed(5) + ", " + userLng.toFixed(5) + " • ±" + akurasi + "m)";
+              st.className = "text-xs text-emerald-700 font-semibold";
+            }
+          }
+        },
+        function(err) {
+          if (btn) btn.disabled = false;
+          let msg = "Gagal membaca GPS. Pastikan Lokasi HP aktif!";
+          if (err && err.code === 1) msg = "Izin lokasi ditolak browser! Aktifkan izin Lokasi di pengaturan browser.";
+          else if (err && err.code === 2) msg = "Sinyal satelit tidak terbaca. Geser sebentar ke depan pos jaga.";
+          else if (err && err.code === 3) msg = "Timeout GPS. Buka Google Maps sebentar lalu tekan Refresh GPS lagi.";
+
+          if (st) {
+            st.innerText = "❌ " + msg;
+            st.className = "text-xs text-rose-600 font-semibold";
+          }
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    }
 
 <div id="modalBpjs" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:9999; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#fff; color:#222; border-radius:12px; padding:18px; width:100%; max-width:380px;">
