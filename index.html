@@ -295,8 +295,8 @@
        <div id="print-area" style="display:block !important;" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-3">
           <div>
-            <h3 class="text-xs font-extrabold text-slate-900">RINCIAN GAJI (CUT-OFF 21-20)</h3>
-            <p class="text-[11px] text-slate-500">Periode: <strong id="slip-periode">-</strong></p>
+            <h3 id="judul-rincian-gaji" class="text-xs font-extrabold text-slate-900 uppercase">RINCIAN GAJI</h3>
+            <p class="text-[11px] text-slate-500">Cut-off: <strong id="slip-periode">-</strong></p>
             <p class="text-[11px] text-slate-700 font-bold mt-0.5"><span id="slip-nama">-</span> (<span id="slip-id">-</span>)</p>
           </div>
           <div class="flex items-center gap-1.5">
@@ -2114,6 +2114,26 @@ async function loadPengajuan() {
  }
 
     const rp = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
+function formatLabelPeriodeGaji(periodeStr) {
+  const m = String(periodeStr || "").trim().match(/^(\d{4})-(\d{2})$/);
+  const judulEl = document.getElementById("judul-rincian-gaji");
+  if (!m) {
+    if (judulEl) judulEl.innerText = "RINCIAN GAJI";
+    return periodeStr || "-";
+  }
+  const tahun = Number(m.at(1));
+  const bulanIdx = Number(m.at(2)) - 1;
+  const namaBulanPenuh = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
+  const namaBulanSingkat = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+  const bulanLaluIdx = (bulanIdx === 0) ? 11 : (bulanIdx - 1);
+  const tahunLalu = (bulanIdx === 0) ? (tahun - 1) : tahun;
+
+  if (judulEl) {
+    judulEl.innerText = "RINCIAN GAJI " + namaBulanPenuh.at(bulanIdx) + " " + tahun;
+  }
+  return "21 " + namaBulanSingkat.at(bulanLaluIdx) + (tahunLalu !== tahun ? " " + tahunLalu : "") + " – 20 " + namaBulanSingkat.at(bulanIdx) + " " + tahun;
+}
 
     async function loadSlipGaji(targetId = null) {
   const idCek = targetId || currentUser.id;
@@ -2123,7 +2143,7 @@ async function loadPengajuan() {
     hideLoader();
     if (res.status !== "success") return alert(res.message);
     const s = res.slip;
-    document.getElementById("slip-periode").innerText = s.periode || "-";
+    document.getElementById("slip-periode").innerText = formatLabelPeriodeGaji(s.periode);
     document.getElementById("slip-nama").innerText = s.nama || (idCek === currentUser.id ? currentUser.nama : idCek);
     document.getElementById("slip-id").innerText = s.id || idCek;
     document.getElementById("slip-hadir").innerText = (s.hadir ?? s.jml_hadir ?? s.hari_hadir ?? 0) + " Hari";
