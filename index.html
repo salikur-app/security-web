@@ -1526,7 +1526,7 @@ async function kirimAbsen() {
         inp.value = "";
         info.innerText = "Wajib diajukan minimal H-3 sebelum tanggal cuti (dibayar penuh).";
         boxSkd.classList.add("hidden");
-      } else if (j === "Cuti Mendadak (CM)" || j === "Izin") {
+        } else if (j === "Cuti Mendadak (CM)" || j === "Izin") {
         inpTgl.value = hariIni;
         inpTgl.min = hariIni;
         inpTgl.max = hariIni;
@@ -1539,8 +1539,8 @@ async function kirimAbsen() {
         inp.value = 1;
         inp.readOnly = true;
         inp.classList.add("bg-slate-100");
-        info.innerText = `Hanya berlaku hari-H (${hariIni}) dan memotong upah (Gapok ÷ Hari Kerja).`;
-        boxSkd.classList.add("hidden");
+        info.innerText = `Hanya berlaku hari-H (${hariIni}) dan memotong upah (Gapok ÷ Hari Kerja). Bisa lampirkan foto bukti kondisi lapangan (opsional).`;
+        boxSkd.classList.remove("hidden");
       } else if (jatahHariAuto > 0) {
         if (isTerencana) {
           inpTgl.min = hariIni;
