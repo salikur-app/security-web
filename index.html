@@ -1843,7 +1843,7 @@ if (typeof loadAdminData === "function") loadAdminData();
       const sudahTerhitung = ["DISETUJUI", "APPROVED", "ACC_CHIEF", "ACC_KETUA"].includes(st);
       const totalDiTanggal = (!isUang && x.tgl_mulai) ? (tanggalTerpakai[x.tgl_mulai] || 0) : 0;
       const jmlBentrok = Math.max(0, totalDiTanggal - (sudahTerhitung ? 1 : 0));
-      const infoBentrok = jmlBentrok > 0 ? '<div class="mt-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">⚠️ Info Kekuatan Pos: Sudah ada ' + jmlBentrok + ' personil lain izin/cuti pada ' + x.tgl_mulai + '</div>' : '';
+      const infoBentrok = jmlBentrok > 0 ? '<div class="mt-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">⚠️ Peringatan: Sudah ada ' + jmlBentrok + ' personil lain izin/cuti pada ' + x.tgl_mulai + '</div>' : '';
 
       let badge = "", tombol = "", bisaCentang = false;
       function btn(aksi, warna, teks) { return '<button onclick="aksiApprove(\'' + reqId + '\', \'' + aksi + '\')" style="background-color:' + warna + ' !important; color:#ffffff !important;" class="flex-1 font-bold py-1.5 rounded-lg text-[11px]">' + teks + '</button>'; }
