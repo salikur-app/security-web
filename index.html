@@ -2307,10 +2307,11 @@ if (selResetPin) {
       ).join("");
     }
 
-    const inpTgl = document.getElementById("adm-abs-tgl");
-    if (inpTgl && !inpTgl.value) inpTgl.value = new Date().toISOString().slice(0, 10);
-    const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
-    if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = new Date().toISOString().slice(0, 10);
+ const tglLokal = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+const inpTgl = document.getElementById("adm-abs-tgl");
+if (inpTgl && !inpTgl.value) inpTgl.value = tglLokal;
+const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
+if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = tglLokal;
 
      if (typeof loadPenilaianBonus === "function") {
       setTimeout(function() { loadPenilaianBonus(); }, 300);
@@ -2411,7 +2412,7 @@ async function simpanAbsenManualAdmin() {
   let cur = new Date(tglMulai + "T08:00:00");
   const end = new Date(tglAkhir + "T08:00:00");
   while (cur <= end) {
-    const tStr = cur.toISOString().slice(0, 10);
+    const tStr = cur.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
     targetIds.forEach(idU => items.push({ id: idU, tanggal: tStr }));
     cur.setDate(cur.getDate() + 1);
   }
@@ -2528,7 +2529,7 @@ function badgeShift(sh) {
 async function loadJadwalKalender() {
   const inpBln = document.getElementById("jadwal-bulan");
   if (inpBln && !inpBln.value) {
-    inpBln.value = new Date().toISOString().slice(0, 7);
+    inpBln.value = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }).slice(0, 7);
   }
   const panelAdm = document.getElementById("panel-admin-jadwal");
   if (panelAdm && currentUser && String(currentUser.role || "").toLowerCase().includes("admin")) {
@@ -2556,7 +2557,7 @@ async function loadJadwalKalender() {
     try { renderDaftarGrupUI(res); } catch (e) {}
 
     const namaHari = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 
     const htmlRows = (res.kalender || []).map(row => {
       const dt = new Date(row.tanggal + "T00:00:00");
