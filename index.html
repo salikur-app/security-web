@@ -944,11 +944,14 @@
         }
       });
 
-      const navSlip = document.getElementById("nav-slip");
+           const navSlip = document.getElementById("nav-slip");
       if (navSlip) {
         const sembunyiSlip = (isKetua || isChief);
         navSlip.classList.toggle("hidden", sembunyiSlip);
         if (navSlip.parentElement) navSlip.parentElement.style.display = sembunyiSlip ? "none" : "";
+        if (myId.startsWith("FRM-") || myId.startsWith("GATE-")) {
+          navSlip.innerHTML = "&#128181;<br>Insentif";
+        }
       }
 
       const navAdm = document.getElementById("nav-admin");
