@@ -4151,7 +4151,12 @@ async function cairkanThrKeGaji() {
     }
     _origKembaliKeBeranda();
   };
-</script>
+    // Paksa langsung pindah ke tab Cek Alat jika halaman terlanjur membuka tab Absen (saat refresh/auto-login)
+  if (isAkunPicBarrierGate()) {
+    terapkanModePicBarrierGate();
+    switchTab("gate-cek");
+  }
 
+</script>
 </body>
 </html>
