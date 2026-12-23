@@ -233,6 +233,121 @@
           <button onclick="kirimAbsen()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs shadow">✅ KIRIM ABSENSI SEKARANG</button>
         </div>
       </div>
+               <!-- TAB 1 KHUSUS PIC BARRIER GATE: CEK ALAT & PM 3 BULANAN -->
+      <div id="tab-gate-cek" class="hidden space-y-4">
+        <div class="p-3.5 rounded-2xl border border-indigo-200 bg-indigo-50 flex items-center justify-between gap-2 shadow-sm">
+          <div>
+            <p class="text-xs font-extrabold text-indigo-950">📅 Jadwal Preventive Maintenance (3 Bulanan)</p>
+            <p class="text-[11px] text-indigo-700 mt-0.5">Berikutnya: <strong id="lbl-jadwal-pm-gate">Memuat...</strong></p>
+          </div>
+          <button type="button" onclick="setSemuaAlatNormal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold shadow-sm">⚡ Set Semua Normal</button>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-800 uppercase">🛠️ Checklist Perangkat & Sistem Pos</h3>
+
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2">
+              <div><p class="font-bold text-slate-800">1. Barrier Gate</p><p class="text-[10px] text-slate-500">Palang, mekanik, sensor loop, reader</p></div>
+              <select id="cek-st-gate" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs"><option value="Normal">✅ Normal</option><option value="Kendala">⚠️ Kendala</option></select>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2">
+              <div><p class="font-bold text-slate-800">2. Aplikasi Gate & Log Server</p><p class="text-[10px] text-slate-500">Interface PC server & kapasitas log transaksi</p></div>
+              <select id="cek-st-server" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs"><option value="Normal">✅ Normal</option><option value="Kendala">⚠️ Kendala</option></select>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2">
+              <div><p class="font-bold text-slate-800">3. Kartu RFID (Warga & Security)</p><p class="text-[10px] text-slate-500">Sinkronisasi kartu aktif/blokir & stok cadangan</p></div>
+              <select id="cek-st-rfid" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs"><option value="Normal">✅ Normal</option><option value="Kendala">⚠️ Kendala</option></select>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2">
+              <div><p class="font-bold text-slate-800">4. UPS Pos Utama</p><p class="text-[10px] text-slate-500">Daya backup baterai & tegangan listrik</p></div>
+              <select id="cek-st-ups" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs"><option value="Normal">✅ Normal</option><option value="Kendala">⚠️ Kendala</option></select>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2">
+              <div><p class="font-bold text-slate-800">5. CCTV Area Pos</p><p class="text-[10px] text-slate-500">Rekaman NVR/DVR & kejernihan kamera</p></div>
+              <select id="cek-st-cctv" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs"><option value="Normal">✅ Normal</option><option value="Kendala">⚠️ Kendala</option></select>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center gap-2">
+              <div><p class="font-bold text-slate-800">6. Mesin Fingerprint</p><p class="text-[10px] text-slate-500">Sensor sidik jari & koneksi tarik data log</p></div>
+              <select id="cek-st-finger" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs"><option value="Normal">✅ Normal</option><option value="Kendala">⚠️ Kendala</option></select>
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer">
+            <input type="checkbox" id="cek-is-pm" class="w-4 h-4 mt-0.5 accent-emerald-600">
+            <span class="text-[11px] text-amber-950 font-semibold">Ini adalah laporan <strong>Preventive Maintenance (3 Bulanan)</strong> — hasil pengecekan & pembersihan log akan otomatis dikirim via WA ke Ketua & Bendahara.</span>
+          </label>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Pengecekan / Housekeeping Log</label>
+            <input type="text" id="cek-catatan" placeholder="Contoh: Log server sudah dibersihkan, semua perangkat normal..." class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Dokumentasi (Opsional)</label>
+            <input type="file" id="cek-file" accept="image/*" onchange="bacaFotoGate(this, 'cek')" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50">
+            <p id="status-foto-cek" class="text-[11px] font-semibold mt-1 text-slate-500"></p>
+          </div>
+
+          <button onclick="kirimChecklistAlat()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs shadow">✅ SIMPAN LAPORAN CEK ALAT</button>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs font-bold text-slate-800">Riwayat Pengecekan Terakhir</h3>
+            <button onclick="loadDataPicGate()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
+          </div>
+          <div id="list-riwayat-cek-gate" class="space-y-2 text-xs text-slate-600">Memuat riwayat...</div>
+        </div>
+      </div>
+
+      <!-- TAB 2 KHUSUS PIC BARRIER GATE: LAPOR ERROR / LOG MAINTENANCE -->
+      <div id="tab-gate-error" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-xs font-extrabold text-rose-800 uppercase">🚨 Lapor Error / Catatan Perbaikan Alat</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Perangkat Terkait</label>
+            <select id="err-perangkat" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+              <option value="Barrier Gate">Barrier Gate</option>
+              <option value="Aplikasi Gate / PC Server">Aplikasi Gate / PC Server</option>
+              <option value="Kartu RFID Warga / Security">Kartu RFID Warga / Security</option>
+              <option value="UPS Pos Utama">UPS Pos Utama</option>
+              <option value="CCTV Pos">CCTV Pos</option>
+              <option value="Mesin Fingerprint">Mesin Fingerprint</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Detail Masalah / Gejala Kerusakan (Wajib)</label>
+            <input type="text" id="err-gejala" placeholder="Contoh: Mesin fingerprint hang / palang tidak mau turun otomatis..." class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tindakan Perbaikan yang Dilakukan (Wajib)</label>
+            <input type="text" id="err-tindakan" placeholder="Contoh: Restart controller, bersihkan sensor, tarik ulang log..." class="w-full p-2.5 border border-slate-300 rounded-xl text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Penanganan</label>
+            <select id="err-status" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+              <option value="Selesai Ditangani">✅ Selesai Ditangani</option>
+              <option value="Butuh Sparepart / Teknisi Luar">⚠️ Butuh Sparepart / Teknisi Luar</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Kondisi / Perbaikan (Opsional)</label>
+            <input type="file" id="err-file" accept="image/*" onchange="bacaFotoGate(this, 'err')" class="w-full text-xs border border-slate-300 rounded-xl p-2 bg-slate-50">
+            <p id="status-foto-err" class="text-[11px] font-semibold mt-1 text-slate-500"></p>
+          </div>
+          <button onclick="kirimLogMaintenance()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs shadow">🛠️ SIMPAN LOG PERBAIKAN</button>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs font-bold text-slate-800">Riwayat Kerusakan & Maintenance</h3>
+            <button onclick="loadDataPicGate()" class="text-xs text-emerald-600 font-bold">↻ Refresh</button>
+          </div>
+          <div id="list-riwayat-error-gate" class="space-y-2 text-xs text-slate-600">Memuat riwayat...</div>
+        </div>
+      </div>
+
       <div id="tab-ajuan" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
           <h3 class="text-xs font-bold text-slate-800 uppercase">Form Pengajuan Personil</h3>
@@ -692,6 +807,8 @@
         <td id="tdKwitansiBpjs" style="padding:8px 0; display:none;"><button id="btnKwitansiBpjs" type="button" onclick="bukaModalBpjs()" class="text-slate-500 text-[11px] font-bold">🧾<br>BPJS</button></td>
         <td style="padding:8px 0;"><button onclick="switchTab('admin')" id="nav-admin" class="hidden text-slate-500 text-[11px] font-bold">⚙️<br>Admin</button></td>
         <td style="padding:8px 0;"><button onclick="switchTab('akun')" id="nav-akun" class="text-slate-500 text-[11px] font-bold">🔑<br>PIN</button></td>
+        <td style="padding:8px 0; display:none;"><button onclick="switchTab('gate-cek')" id="nav-gate-cek" class="text-slate-500 text-[11px] font-bold">🛠️<br>Cek Alat</button></td>
+        <td style="padding:8px 0; display:none;"><button onclick="switchTab('gate-error')" id="nav-gate-error" class="text-slate-500 text-[11px] font-bold">🚨<br>Lapor Error</button></td>
       </tr>
     </table>
   </div>
@@ -3762,6 +3879,273 @@ async function cairkanThrKeGaji() {
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   }
+</script>
+<script>
+  let fotoGateCekBase64 = null;
+  let fotoGateErrBase64 = null;
+
+  function isAkunPicBarrierGate() {
+    if (!currentUser) return false;
+    const id = String(currentUser.id || "").trim().toUpperCase();
+    const jab = String(currentUser.jabatan || "").trim().toUpperCase();
+    return id.startsWith("GATE-") || jab.includes("BARRIER GATE");
+  }
+
+  function setSemuaAlatNormal() {
+    ["cek-st-gate", "cek-st-server", "cek-st-rfid", "cek-st-ups", "cek-st-cctv", "cek-st-finger"].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.value = "Normal";
+    });
+  }
+
+  function bacaFotoGate(input, tipe) {
+    const st = document.getElementById("status-foto-" + tipe);
+    if (tipe === "cek") fotoGateCekBase64 = null; else fotoGateErrBase64 = null;
+    if (!input.files || !input.files[0]) { if (st) st.innerText = ""; return; }
+    if (st) { st.innerText = "Memproses foto..."; st.className = "text-[11px] font-semibold mt-1 text-amber-600"; }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxW = 800;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const b64 = canvas.toDataURL("image/jpeg", 0.75);
+        if (tipe === "cek") fotoGateCekBase64 = b64; else fotoGateErrBase64 = b64;
+        if (st) { st.innerText = "Foto siap dikirim!"; st.className = "text-[11px] font-semibold mt-1 text-emerald-600"; }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+
+  async function loadDataPicGate() {
+    if (!isAkunPicBarrierGate()) return;
+    try {
+      const res = await apiCall({ action: "get_data_pic_gate", id: currentUser.id });
+      if (res && res.status === "success") {
+        const lblPm = document.getElementById("lbl-jadwal-pm-gate");
+        if (lblPm) lblPm.innerText = res.jadwal_pm_berikutnya || "-";
+
+        const boxCek = document.getElementById("list-riwayat-cek-gate");
+        if (boxCek) {
+          const listCek = res.riwayat_cek || [];
+          boxCek.innerHTML = listCek.length === 0
+            ? '<p class="text-slate-400 italic">Belum ada riwayat pengecekan alat.</p>'
+            : listCek.map(function(c) {
+                const isPm = String(c.jenis || "").includes("3 BULANAN");
+                const badge = isPm
+                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">PM 3 Bulanan</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Cek Rutin</span>';
+                return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">' +
+                  '<div class="flex justify-between items-center"><span class="font-bold text-slate-800">' + c.waktu + '</span>' + badge + '</div>' +
+                  '<p class="text-[11px] text-slate-600">Gate: <b>' + c.gate + '</b> | Server: <b>' + c.server + '</b> | RFID: <b>' + c.rfid + '</b> | UPS: <b>' + c.ups + '</b> | CCTV: <b>' + c.cctv + '</b> | Finger: <b>' + c.finger + '</b></p>' +
+                  '<p class="text-[11px] text-slate-500 italic">' + c.catatan + '</p>' +
+                '</div>';
+              }).join("");
+        }
+
+        const boxErr = document.getElementById("list-riwayat-error-gate");
+        if (boxErr) {
+          const listErr = res.riwayat_error || [];
+          boxErr.innerHTML = listErr.length === 0
+            ? '<p class="text-slate-400 italic">Belum ada catatan kerusakan.</p>'
+            : listErr.map(function(e) {
+                const selesai = String(e.status || "").toLowerCase().includes("selesai");
+                const badge = selesai
+                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Selesai</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Butuh Part/Teknisi</span>';
+                const btnSelesai = !selesai
+                  ? '<button onclick="tandaiTiketSelesai(\'' + e.id_tiket + '\')" class="mt-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">Tandai Selesai</button>'
+                  : '';
+                return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">' +
+                  '<div class="flex justify-between items-center"><span class="font-bold text-slate-800">' + e.perangkat + ' <span class="text-[10px] font-normal text-slate-400">(' + e.tanggal + ')</span></span>' + badge + '</div>' +
+                  '<p class="text-[11px] text-rose-700 font-semibold">Masalah: ' + e.gejala + '</p>' +
+                  '<p class="text-[11px] text-slate-600">Tindakan: ' + e.tindakan + '</p>' + btnSelesai +
+                '</div>';
+              }).join("");
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function kirimChecklistAlat() {
+    const isPm = document.getElementById("cek-is-pm").checked;
+    if (isPm && !confirm("Kirim sebagai Laporan Preventive Maintenance (3 Bulanan)? Hasilnya akan langsung dikirim ke WhatsApp Ketua & Bendahara.")) return;
+
+    showLoader("Menyimpan checklist perangkat...");
+    try {
+      const res = await apiCall({
+        action: "simpan_checklist_alat",
+        id: currentUser.id,
+        nama: currentUser.nama,
+        is_pm_3bulanan: isPm,
+        st_gate: document.getElementById("cek-st-gate").value,
+        st_server: document.getElementById("cek-st-server").value,
+        st_rfid: document.getElementById("cek-st-rfid").value,
+        st_ups: document.getElementById("cek-st-ups").value,
+        st_cctv: document.getElementById("cek-st-cctv").value,
+        st_finger: document.getElementById("cek-st-finger").value,
+        catatan: document.getElementById("cek-catatan").value.trim(),
+        foto_base64: fotoGateCekBase64
+      });
+      hideLoader();
+      alert(res.message);
+      if (res.status === "success") {
+        document.getElementById("cek-is-pm").checked = false;
+        document.getElementById("cek-catatan").value = "";
+        document.getElementById("cek-file").value = "";
+        document.getElementById("status-foto-cek").innerText = "";
+        fotoGateCekBase64 = null;
+        loadDataPicGate();
+      }
+    } catch (e) {
+      hideLoader();
+      alert("Gagal menyimpan checklist.");
+    }
+  }
+
+  async function kirimLogMaintenance() {
+    const perangkat = document.getElementById("err-perangkat").value;
+    const gejala = document.getElementById("err-gejala").value.trim();
+    const tindakan = document.getElementById("err-tindakan").value.trim();
+    const statusTiket = document.getElementById("err-status").value;
+    if (!gejala || !tindakan) return alert("Detail masalah dan tindakan perbaikan wajib diisi!");
+
+    showLoader("Menyimpan log maintenance...");
+    try {
+      const res = await apiCall({
+        action: "simpan_log_maintenance",
+        id: currentUser.id,
+        nama: currentUser.nama,
+        perangkat: perangkat,
+        gejala: gejala,
+        tindakan: tindakan,
+        status_tiket: statusTiket,
+        foto_base64: fotoGateErrBase64
+      });
+      hideLoader();
+      alert(res.message);
+      if (res.status === "success") {
+        document.getElementById("err-gejala").value = "";
+        document.getElementById("err-tindakan").value = "";
+        document.getElementById("err-file").value = "";
+        document.getElementById("status-foto-err").innerText = "";
+        fotoGateErrBase64 = null;
+        loadDataPicGate();
+      }
+    } catch (e) {
+      hideLoader();
+      alert("Gagal menyimpan log maintenance.");
+    }
+  }
+
+  async function tandaiTiketSelesai(idTiket) {
+    if (!confirm("Tandai tiket " + idTiket + " sudah selesai ditangani?")) return;
+    showLoader("Memperbarui status...");
+    const res = await apiCall({ action: "update_status_maintenance", id_tiket: idTiket });
+    hideLoader();
+    alert(res.message);
+    loadDataPicGate();
+  }
+  function terapkanModePicBarrierGate() {
+    if (!isAkunPicBarrierGate()) return;
+
+    ["absen", "jadwal", "admin"].forEach(function(k) {
+      const btn = document.getElementById("nav-" + k);
+      if (btn && btn.parentElement) btn.parentElement.style.display = "none";
+    });
+    ["gate-cek", "gate-error"].forEach(function(k) {
+      const btn = document.getElementById("nav-" + k);
+      if (btn && btn.parentElement) btn.parentElement.style.display = "table-cell";
+    });
+    const navAjuan = document.getElementById("nav-ajuan");
+    if (navAjuan) navAjuan.innerHTML = "Ajuan Beli";
+
+    const selJenis = document.getElementById("ajuan-jenis");
+    if (selJenis && !selJenis.dataset.gateReady) {
+      selJenis.dataset.gateReady = "1";
+      const daftarOpsi = [
+        ["Sparepart - Barrier Gate", "Beli Sparepart - Barrier Gate"],
+        ["Sparepart - PC Server / App", "Beli Sparepart - PC Server / App Gate"],
+        ["Sparepart - Kartu RFID", "Beli Stok - Kartu RFID Warga / Security"],
+        ["Sparepart - UPS Pos", "Beli Sparepart - UPS Pos"],
+        ["Sparepart - CCTV Pos", "Beli Sparepart - CCTV Pos"],
+        ["Sparepart - Mesin Fingerprint", "Beli Sparepart - Mesin Fingerprint"],
+        ["Reimburse Pembelian Alat", "Reimburse - Sudah Beli Pakai Uang Pribadi (Wajib Nota)"],
+        ["Servis / Teknisi Luar", "Biaya Servis / Teknisi Luar"]
+      ];
+      selJenis.innerHTML = "";
+      daftarOpsi.forEach(function(item) {
+        const opt = document.createElement("option");
+        opt.value = item[0];
+        opt.textContent = item[1];
+        selJenis.appendChild(opt);
+      });
+
+      const judulForm = document.querySelector("#tab-ajuan h3");
+      if (judulForm) judulForm.innerText = "Form Ajuan Sparepart / Reimburse Pos";
+    }
+  }
+
+  const _origSwitchTab = switchTab;
+  switchTab = function(t, skipLoadSlip) {
+    ["gate-cek", "gate-error"].forEach(function(k) {
+      const elTab = document.getElementById("tab-" + k);
+      const elNav = document.getElementById("nav-" + k);
+      if (elTab) elTab.classList.add("hidden");
+      if (elNav) elNav.classList.replace("text-emerald-600", "text-slate-500");
+    });
+
+    if (t === "gate-cek" || t === "gate-error") {
+      _origSwitchTab("akun", true);
+      document.getElementById("tab-akun").classList.add("hidden");
+      document.getElementById("nav-akun").classList.replace("text-emerald-600", "text-slate-500");
+
+      const target = document.getElementById("tab-" + t);
+      const nav = document.getElementById("nav-" + t);
+      if (target) target.classList.remove("hidden");
+      if (nav) nav.classList.replace("text-slate-500", "text-emerald-600");
+      loadDataPicGate();
+      return;
+    }
+
+    _origSwitchTab(t, skipLoadSlip);
+    terapkanModePicBarrierGate();
+
+    if (t === "ajuan" && isAkunPicBarrierGate()) {
+      document.getElementById("label-nominal-hari").innerText = "Estimasi / Total Biaya (Rp)";
+      document.getElementById("ajuan-nominal-hari").readOnly = false;
+      document.getElementById("ajuan-nominal-hari").classList.remove("bg-slate-100");
+      document.getElementById("ajuan-nominal-hari").placeholder = "Contoh: 350000";
+      document.getElementById("box-rentang-tgl").classList.add("hidden");
+      document.getElementById("box-upload-skd").classList.remove("hidden");
+      const lblFile = document.querySelector("#box-upload-skd label");
+      if (lblFile) lblFile.innerText = "Upload Foto Nota / Kondisi Barang (Wajib untuk Reimburse)";
+    }
+  };
+
+  const _origTampilkanDashboard = tampilkanDashboard;
+  tampilkanDashboard = function() {
+    _origTampilkanDashboard();
+    if (isAkunPicBarrierGate()) {
+      terapkanModePicBarrierGate();
+      switchTab("gate-cek");
+    }
+  };
+
+  const _origKembaliKeBeranda = kembaliKeBeranda;
+  kembaliKeBeranda = function() {
+    if (isAkunPicBarrierGate()) {
+      switchTab("gate-cek");
+      return;
+    }
+    _origKembaliKeBeranda();
+  };
 </script>
 
 </body>
