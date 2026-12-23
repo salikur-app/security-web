@@ -2280,13 +2280,13 @@ function formatLabelPeriodeGaji(periodeStr) {
       if (periodeAktif) sel.value = periodeAktif;
     }
 
-    async function loadSlipGaji(targetId = null) {
+     async function loadSlipGaji(targetId = null) {
       if (targetId) targetSlipUserId = targetId;
       const idCek = targetId || targetSlipUserId || currentUser.id;
       const selPeriode = document.getElementById("pilih-periode-slip");
       const periodeDipilih = (selPeriode && selPeriode.value) ? selPeriode.value : "";
 
-      showLoader("Memuat rincian gaji...");
+      showLoader("Memuat rincian penerimaan...");
       try {
         const payload = { action: "get_slip", id: idCek };
         if (periodeDipilih) payload.periode = periodeDipilih;
@@ -2296,6 +2296,9 @@ function formatLabelPeriodeGaji(periodeStr) {
         const s = res.slip;
         isiDropdownPeriodeSlip(s.periode);
         if (selPeriode && s.periode) selPeriode.value = s.periode;
+
+        const idFinal = String(s.id || idCek || "").trim().toUpperCase();
+        const isInsentifPengurus = (idFinal.startsWith("FRM-") || idFinal.startsWith("GATE-"));
 
         document.getElementById("slip-periode").innerText = formatLabelPeriodeGaji(s.periode);
         document.getElementById("slip-nama").innerText = s.nama || (idCek === currentUser.id ? currentUser.nama : idCek);
@@ -2318,9 +2321,40 @@ function formatLabelPeriodeGaji(periodeStr) {
         if (elLblPot) elLblPot.innerText = s.label_pot_kasbon || "Potongan Kasbon";
         document.getElementById("slip-pot-kasbon").innerText = "- " + rp(s.pot_kasbon ?? s.potongan_kasbon);
         document.getElementById("slip-thp").innerText = rp(s.thp ?? s.total_gaji);
+
+        // Penyesuaian tampilan khusus Insentif Pengurus (FRM-01, FRM-02, GATE-01)
+        const judulEl = document.getElementById("judul-rincian-gaji");
+        const boxShift = document.querySelector("#print-area .grid.grid-cols-2");
+        const lblGapok = document.getElementById("slip-gapok")?.previousElementSibling;
+        const barisPotAbsen = document.getElementById("slip-pot-absen")?.parentElement;
+        const btnCetak = document.querySelector("#tab-slip button[onclick*='print']");
+
+        if (isInsentifPengurus) {
+          if (judulEl) judulEl.innerText = judulEl.innerText.replace("RINCIAN GAJI", "RINCIAN INSENTIF PENGURUS");
+          if (boxShift) boxShift.classList.add("hidden");
+          if (lblGapok) lblGapok.innerText = "Insentif / Honorarium Bulanan";
+          if (barisPotAbsen) barisPotAbsen.classList.add("hidden");
+          if (btnCetak) btnCetak.innerText = "📄 CETAK / SIMPAN TANDA TERIMA INSENTIF (PDF)";
+
+          ["slip-tjab", "slip-tbpjs", "slip-patroli", "slip-lembur", "slip-tlain", "slip-pot-kasbon"].forEach(function(idNom) {
+            const elNom = document.getElementById(idNom);
+            if (!elNom || !elNom.parentElement) return;
+            const valAngka = Number(String(elNom.innerText || "0").replace(/[^0-9]/g, "")) || 0;
+            elNom.parentElement.classList.toggle("hidden", valAngka === 0);
+          });
+        } else {
+          if (boxShift) boxShift.classList.remove("hidden");
+          if (lblGapok) lblGapok.innerText = "Gaji Pokok";
+          if (barisPotAbsen) barisPotAbsen.classList.remove("hidden");
+          if (btnCetak) btnCetak.innerText = "📄 CETAK / SIMPAN SLIP GAJI (PDF)";
+          ["slip-tjab", "slip-tbpjs", "slip-patroli", "slip-lembur", "slip-tlain", "slip-pot-kasbon"].forEach(function(idNom) {
+            const elNom = document.getElementById(idNom);
+            if (elNom && elNom.parentElement) elNom.parentElement.classList.remove("hidden");
+          });
+        }
       } catch (e) {
         hideLoader();
-        alert("Gagal memuat slip gaji.");
+        alert("Gagal memuat rincian penerimaan.");
       }
     }
 
