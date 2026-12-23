@@ -4156,6 +4156,15 @@ async function cairkanThrKeGaji() {
     terapkanModePicBarrierGate();
     switchTab("gate-cek");
   }
+  const _origTerapkanHakAksesKetua = terapkanHakAksesKetua;
+  terapkanHakAksesKetua = function() {
+    _origTerapkanHakAksesKetua();
+    if (isAkunPicBarrierGate()) {
+      terapkanModePicBarrierGate();
+      const tabAbs = document.getElementById("tab-absen");
+      if (tabAbs) tabAbs.classList.add("hidden");
+    }
+  };
 
 </script>
 </body>
