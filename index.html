@@ -804,6 +804,9 @@
   <div id="nav-bar-bawah" style="position:fixed !important; bottom:0 !important; left:0 !important; right:0 !important; width:100% !important; background:#ffffff !important; border-top:1px solid #cbd5e1 !important; z-index:2147483647 !important; box-shadow:0 -4px 12px rgba(0,0,0,0.08); padding-bottom:env(safe-area-inset-bottom);">
     <table style="width:100%; max-width:56rem; margin:0 auto; border-collapse:collapse; text-align:center;">
       <tr>
+              <tr>
+        <td style="padding:8px 0; display:none;"><button onclick="switchTab('gate-cek')" id="nav-gate-cek" class="text-slate-500 text-[11px] font-bold">🛠️<br>Cek Alat</button></td>
+        <td style="padding:8px 0; display:none;"><button onclick="switchTab('gate-error')" id="nav-gate-error" class="text-slate-500 text-[11px] font-bold">🚨<br>Lapor Error</button></td>
         <td style="padding:8px 0;"><button onclick="switchTab('absen')" id="nav-absen" class="text-emerald-600 text-[11px] font-bold">📍<br>Absen</button></td>
         <td style="padding:8px 0;"><button onclick="switchTab('jadwal')" id="nav-jadwal" class="text-slate-500 text-[11px] font-bold">📅<br>Jadwal</button></td>
         <td style="padding:8px 0;"><button onclick="switchTab('ajuan')" id="nav-ajuan" class="text-slate-500 text-[11px] font-bold">📝<br>Ajuan</button></td>
@@ -811,8 +814,6 @@
         <td id="tdKwitansiBpjs" style="padding:8px 0; display:none;"><button id="btnKwitansiBpjs" type="button" onclick="bukaModalBpjs()" class="text-slate-500 text-[11px] font-bold">🧾<br>BPJS</button></td>
         <td style="padding:8px 0;"><button onclick="switchTab('admin')" id="nav-admin" class="hidden text-slate-500 text-[11px] font-bold">⚙️<br>Admin</button></td>
         <td style="padding:8px 0;"><button onclick="switchTab('akun')" id="nav-akun" class="text-slate-500 text-[11px] font-bold">🔑<br>PIN</button></td>
-        <td style="padding:8px 0; display:none;"><button onclick="switchTab('gate-cek')" id="nav-gate-cek" class="text-slate-500 text-[11px] font-bold">🛠️<br>Cek Alat</button></td>
-        <td style="padding:8px 0; display:none;"><button onclick="switchTab('gate-error')" id="nav-gate-error" class="text-slate-500 text-[11px] font-bold">🚨<br>Lapor Error</button></td>
       </tr>
     </table>
   </div>
@@ -4068,7 +4069,7 @@ async function cairkanThrKeGaji() {
       if (btn && btn.parentElement) btn.parentElement.style.display = "table-cell";
     });
     const navAjuan = document.getElementById("nav-ajuan");
-    if (navAjuan) navAjuan.innerHTML = "Ajuan Beli";
+      if (navAjuan) navAjuan.innerHTML = "&#128722;<br>Ajuan Beli";
 
     const selJenis = document.getElementById("ajuan-jenis");
     if (selJenis && !selJenis.dataset.gateReady) {
