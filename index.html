@@ -669,18 +669,20 @@
           </div>
         </div>
 
-           <div id="box-admin-rekap-gaji" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <div id="box-admin-rekap-gaji" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <div>
               <h3 class="text-xs font-bold text-slate-800">Rekap Gaji Seluruh Personil</h3>
-              <p class="text-[11px] text-slate-500">Periode Aktif: <strong id="prof-periode">-</strong></p>
+              <p class="text-[11px] text-slate-500">Periode: <strong id="prof-periode">-</strong></p>
             </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-             <button onclick="loadAdminData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">↻ Refresh</button>
+            <div class="flex items-center gap-1.5">
+              <select id="pilih-periode-admin" onchange="loadAdminData()" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-bold"></select>
+              <button onclick="loadAdminData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">↻ Refresh</button>
             </div>
           </div>
           <div id="admin-list" class="space-y-2 text-xs">Memuat data personil...</div>
         </div>
+
       </div>
 
       <div id="tab-akun" class="hidden space-y-3">
@@ -2377,14 +2379,38 @@ async function loadAdminData() {
     return;
   }
 
-  const box = document.getElementById("admin-list");
+   const box = document.getElementById("admin-list");
   if (box) box.innerText = "Memuat data personil...";
   try {
-    const res = await apiCall({ action: "get_admin_data" });
+    const selAdmPer = document.getElementById("pilih-periode-admin");
+    const periodeAdmDipilih = (selAdmPer && selAdmPer.value) ? selAdmPer.value : "";
+    const payloadAdm = { action: "get_admin_data" };
+    if (periodeAdmDipilih) payloadAdm.periode = periodeAdmDipilih;
+
+    const res = await apiCall(payloadAdm);
     if (res.status !== "success") {
       if (box) box.innerText = "Gagal: " + (res.message || "Respon server tidak valid");
       return;
     }
+
+    if (selAdmPer && selAdmPer.options.length === 0 && res.periode) {
+      const m = String(res.periode).trim().match(/^(\d{4})-(\d{2})$/);
+      const now = new Date();
+      let thn = m ? Number(m.at(1)) : now.getFullYear();
+      let bln = m ? Number(m.at(2)) : (now.getMonth() + 1);
+      const namaBln = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      while (thn > 2026 || (thn === 2026 && bln >= 12)) {
+        const val = thn + "-" + String(bln).padStart(2, "0");
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.text = namaBln.at(bln - 1) + " " + thn;
+        selAdmPer.appendChild(opt);
+        bln--;
+        if (bln < 1) { bln = 12; thn--; }
+      }
+      selAdmPer.value = res.periode;
+    }
+
     const elPer = document.getElementById("prof-periode");
     if (elPer) elPer.innerText = res.periode || "-";
 
