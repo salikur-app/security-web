@@ -225,7 +225,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kehadiran</label>
-            <select id="absen-status" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+            <select id="absen-status" onchange="terapkanKunciShiftDanStatus()" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
               <option value="Hadir Reguler">Hadir Reguler</option>
               <option value="Lembur Back-up">Lembur Back-up</option>
             </select>
@@ -1290,6 +1290,50 @@ async function kirimAbsen() {
     alert("Gagal mengirim absensi. Periksa koneksi internet.");
   }
 }
+    
+function aturOpsiShiftLembur() {
+  const selShift = document.getElementById("absen-shift");
+  const selStatus = document.getElementById("absen-status");
+  if (!selShift || !selStatus) return;
+
+  const st = selStatus.value;
+  const jadwalHariIni = String(window._jadwalShiftHariIni || "").toUpperCase();
+
+  const optPagi = '<option value="Shift Pagi (08.00 - 20.00)">Shift Pagi (08.00 - 20.00)</option>';
+  const optMalam = '<option value="Shift Malam (20.00 - 08.00)">Shift Malam (20.00 - 08.00)</option>';
+
+  if (st === "Lembur Back-up") {
+    if (jadwalHariIni.includes("MALAM")) {
+      // Reguler Malam -> otomatis terkunci ke Lembur Shift Pagi
+      selShift.innerHTML = optPagi;
+      selShift.value = "Shift Pagi (08.00 - 20.00)";
+      selShift.disabled = true;
+    } else if (jadwalHariIni.includes("PAGI")) {
+      // Reguler Pagi -> otomatis terkunci ke Lembur Shift Malam
+      selShift.innerHTML = optMalam;
+      selShift.value = "Shift Malam (20.00 - 08.00)";
+      selShift.disabled = true;
+    } else {
+      // Jadwal sedang Libur -> boleh pilih mem-backup Pagi atau Malam
+      selShift.innerHTML = optPagi + optMalam;
+      selShift.disabled = false;
+    }
+  } else {
+    // Hadir Reguler -> tetap terkunci sesuai jadwal hari ini
+    if (jadwalHariIni.includes("MALAM")) {
+      selShift.innerHTML = optMalam;
+      selShift.value = "Shift Malam (20.00 - 08.00)";
+      selShift.disabled = true;
+    } else if (jadwalHariIni.includes("PAGI")) {
+      selShift.innerHTML = optPagi;
+      selShift.value = "Shift Pagi (08.00 - 20.00)";
+      selShift.disabled = true;
+    } else {
+      selShift.innerHTML = optPagi + optMalam;
+      selShift.disabled = false;
+    }
+  }
+}
 
 
     async function bukaKamera() {
@@ -1413,27 +1457,31 @@ function terapkanKunciShiftDanStatus() {
     selShift.innerHTML = optPagi + optMalam;
   }
 
-   // 3. Kunci tombol kamera & kirim jika sudah absen hari ini (anti absen ganda)
-  const sudahAbsenHariIni = Boolean(dataJadwalAbsenAktif.sudah_reguler || dataJadwalAbsenAktif.sudah_lembur);
-  const btnKamera = document.querySelector("#tab-absen button[onclick*='Kamera'], #tab-absen button[onclick*='kamera']");
-  const btnKirim = document.querySelector("#tab-absen button[onclick*='kirimAbsen']");
+   // 3. Kunci tombol hanya jika semua jatah absen yang tersedia hari ini sudah terpakai
+const habisJatahHariIni = isLibur
+  ? Boolean(dataJadwalAbsenAktif.sudah_lembur)
+  : Boolean(dataJadwalAbsenAktif.sudah_reguler && dataJadwalAbsenAktif.sudah_lembur);
 
-  if (btnKamera) {
-    btnKamera.disabled = sudahAbsenHariIni;
-    btnKamera.style.opacity = sudahAbsenHariIni ? "0.5" : "1";
-    btnKamera.style.pointerEvents = sudahAbsenHariIni ? "none" : "auto";
-  }
+const btnKamera = document.querySelector("#tab-absen button[onclick*='Kamera'], #tab-absen button[onclick*='kamera']");
+const btnKirim = document.querySelector("#tab-absen button[onclick*='kirimAbsen']");
 
-  if (btnKirim) {
-    btnKirim.disabled = sudahAbsenHariIni;
-    btnKirim.style.opacity = sudahAbsenHariIni ? "0.5" : "1";
-    btnKirim.style.pointerEvents = sudahAbsenHariIni ? "none" : "auto";
-    btnKirim.innerText = sudahAbsenHariIni ? "🔒 ANDA SUDAH ABSEN HARI INI" : "✅ KIRIM ABSENSI SEKARANG";
-  }
-
-  selShift.disabled = sudahAbsenHariIni;
-  selStatus.disabled = sudahAbsenHariIni;
+if (btnKamera) {
+  btnKamera.disabled = habisJatahHariIni;
+  btnKamera.style.opacity = habisJatahHariIni ? "0.5" : "1";
+  btnKamera.style.pointerEvents = habisJatahHariIni ? "none" : "auto";
 }
+
+if (btnKirim) {
+  btnKirim.disabled = habisJatahHariIni;
+  btnKirim.style.opacity = habisJatahHariIni ? "0.5" : "1";
+  btnKirim.style.pointerEvents = habisJatahHariIni ? "none" : "auto";
+  btnKirim.innerText = habisJatahHariIni ? "🔒 ABSENSI HARI INI SUDAH LENGKAP" : "✅ KIRIM ABSENSI SEKARANG";
+}
+
+selShift.disabled = habisJatahHariIni;
+selStatus.disabled = habisJatahHariIni;
+}
+    
 async function cekDanTampilkanStatusAbsenHariIni() {
   const box = document.getElementById("box-status-absen-hari-ini");
   const judul = document.getElementById("lbl-status-absen-judul");
