@@ -1489,7 +1489,7 @@ async function cekDanTampilkanStatusAbsenHariIni() {
   const badge = document.getElementById("badge-status-absen");
   if (!box || !judul || !detail || !badge || !currentUser) return;
 
-   function setUIStatusAbsen(sudah, info) {
+      function setUIStatusAbsen(sudah, info) {
     const btnKamera = document.querySelector("#tab-absen button[onclick*='Kamera'], #tab-absen button[onclick*='kamera']");
     const btnKirim = document.querySelector("#tab-absen button[onclick*='kirimAbsen']");
     const selShift = document.getElementById("absen-shift");
@@ -1499,11 +1499,42 @@ async function cekDanTampilkanStatusAbsenHariIni() {
       box.style.setProperty("background-color", "#ecfdf5", "important");
       box.style.setProperty("border-color", "#34d399", "important");
       judul.style.setProperty("color", "#065f46", "important");
-      judul.innerText = "✅ Status Hari Ini: SUDAH ABSEN";
       detail.style.setProperty("color", "#047857", "important");
-      detail.innerText = "Masuk pukul " + (info.jam || "-") + " WIB • " + (info.shift || "-") + " (" + (info.status || "Hadir") + ")";
       badge.style.setProperty("background-color", "#a7f3d0", "important");
       badge.style.setProperty("color", "#064e3b", "important");
+
+      const jShift = String(dataJadwalAbsenAktif?.jadwal_shift || "").toUpperCase();
+      const isLibur = (jShift.includes("LIBUR") || jShift === "OFF");
+      const stInfo = String(info?.status || "").toUpperCase();
+      const baruLemburSaja = !isLibur && (
+        Boolean(dataJadwalAbsenAktif?.sudah_lembur && !dataJadwalAbsenAktif?.sudah_reguler) ||
+        (stInfo.includes("LEMBUR") && !dataJadwalAbsenAktif?.sudah_reguler)
+      );
+
+      if (baruLemburSaja) {
+        judul.innerText = "✅ Lembur Back-up Tercatat • Lanjut Absen Reguler";
+        detail.innerText = "Lembur masuk pukul " + (info.jam || "-") + " WIB (" + (info.shift || "-") + "). Silakan lanjut absen Hadir Reguler untuk shift Anda.";
+        badge.innerText = "1/2 Selesai";
+
+        if (btnKamera) {
+          btnKamera.disabled = false;
+          btnKamera.style.opacity = "1";
+          btnKamera.style.pointerEvents = "auto";
+        }
+        if (btnKirim) {
+          btnKirim.disabled = false;
+          btnKirim.style.opacity = "1";
+          btnKirim.style.pointerEvents = "auto";
+          btnKirim.innerText = "✅ KIRIM ABSENSI REGULER";
+        }
+        if (selShift) selShift.disabled = false;
+        if (selStatus) selStatus.disabled = false;
+        if (typeof terapkanKunciShiftDanStatus === "function") terapkanKunciShiftDanStatus();
+        return;
+      }
+
+      judul.innerText = "✅ Status Hari Ini: SUDAH ABSEN";
+      detail.innerText = "Masuk pukul " + (info.jam || "-") + " WIB • " + (info.shift || "-") + " (" + (info.status || "Hadir") + ")";
       badge.innerText = "Sudah Absen";
 
       if (btnKamera) {
