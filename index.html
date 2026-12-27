@@ -1503,17 +1503,22 @@ async function cekDanTampilkanStatusAbsenHariIni() {
       badge.style.setProperty("background-color", "#a7f3d0", "important");
       badge.style.setProperty("color", "#064e3b", "important");
 
-      const jShift = String(dataJadwalAbsenAktif?.jadwal_shift || "").toUpperCase();
+          const jShift = String(dataJadwalAbsenAktif?.jadwal_shift || "").toUpperCase();
       const isLibur = (jShift.includes("LIBUR") || jShift === "OFF");
       const stInfo = String(info?.status || "").toUpperCase();
-      const baruLemburSaja = !isLibur && (
-        Boolean(dataJadwalAbsenAktif?.sudah_lembur && !dataJadwalAbsenAktif?.sudah_reguler) ||
-        (stInfo.includes("LEMBUR") && !dataJadwalAbsenAktif?.sudah_reguler)
-      );
 
-      if (baruLemburSaja) {
-        judul.innerText = "✅ Lembur Back-up Tercatat • Lanjut Absen Reguler";
-        detail.innerText = "Lembur masuk pukul " + (info.jam || "-") + " WIB (" + (info.shift || "-") + "). Silakan lanjut absen Hadir Reguler untuk shift Anda.";
+      const baruLemburSaja = Boolean(dataJadwalAbsenAktif?.sudah_lembur && !dataJadwalAbsenAktif?.sudah_reguler) ||
+        (stInfo.includes("LEMBUR") && !dataJadwalAbsenAktif?.sudah_reguler);
+      const baruRegulerSaja = Boolean(dataJadwalAbsenAktif?.sudah_reguler && !dataJadwalAbsenAktif?.sudah_lembur) ||
+        (stInfo.startsWith("HADIR") && !dataJadwalAbsenAktif?.sudah_lembur);
+
+      const masihBisaAbsenKedua = !isLibur && (baruLemburSaja || baruRegulerSaja);
+
+      if (masihBisaAbsenKedua) {
+        judul.innerText = baruRegulerSaja
+          ? "✅ Hadir Reguler Tercatat • Siap Lembur Back-up"
+          : "✅ Lembur Back-up Tercatat • Lanjut Absen Reguler";
+        detail.innerText = "Absen ke-1 pukul " + (info.jam || "-") + " WIB (" + (info.shift || "-") + "). Jika lembur/lanjut shift ke-2, silakan ambil selfie & kirim.";
         badge.innerText = "1/2 Selesai";
 
         if (btnKamera) {
@@ -1525,7 +1530,7 @@ async function cekDanTampilkanStatusAbsenHariIni() {
           btnKirim.disabled = false;
           btnKirim.style.opacity = "1";
           btnKirim.style.pointerEvents = "auto";
-          btnKirim.innerText = "✅ KIRIM ABSENSI REGULER";
+          btnKirim.innerText = baruRegulerSaja ? "✅ KIRIM LEMBUR BACK-UP" : "✅ KIRIM ABSENSI REGULER";
         }
         if (selShift) selShift.disabled = false;
         if (selStatus) selStatus.disabled = false;
