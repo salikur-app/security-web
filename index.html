@@ -2331,7 +2331,7 @@ async function loadPengajuan() {
    const isReject = (statusBaru === "DITOLAK");
    let catatan = "";
 
-   if (isChiefAction || isReject) {
+  if (isChiefAction || isReject) {
      const promptMsg = isReject
        ? "Masukkan alasan penolakan (wajib agar anggota tahu):"
        : "Catatan pertimbangan Chief untuk Ketua & Bendahara (opsional):";
@@ -2345,38 +2345,26 @@ async function loadPengajuan() {
        : "mengeksekusi & menyetujui FINAL pengajuan ini";
      if (!confirm("Yakin ingin " + labelKonfirm + "?")) return;
    }
-    if (String(statusBaru || "").toUpperCase() === "DITOLAK" && !String(catatan || "").trim()) {
-      const alasanInput = prompt("Wajib isi alasan penolakan pengajuan ini:");
-      if (alasanInput === null) return;
-      if (!alasanInput.trim()) return alert("Alasan penolakan wajib diisi!");
-      catatan = alasanInput.trim();
-    }
 
-    const myIdAp = String(currentUser?.id || "").trim().toUpperCase();
-    const myRoleAp = String(currentUser?.role || "").trim().toUpperCase();
-    const myJabAp = String(currentUser?.jabatan || currentUser?.posisi || "").trim().toUpperCase();
-    const myNamaAp = String(currentUser?.nama || "").trim().toUpperCase();
-    const peranApprover = (myIdAp === "FRM-01" || myRoleAp === "KETUA" || myJabAp.includes("KETUA")) ? "Ketua Forum"
-      : ((myIdAp === "FRM-02" || myRoleAp === "BENDAHARA" || myJabAp.includes("BENDAHARA")) ? "Bendahara"
-      : ((myRoleAp === "CHIEF" || myJabAp.includes("CHIEF") || myNamaAp.includes("MUDJIONO")) ? "Chief" : "Super Admin"));
-
-    sedangProsesApprove = true;
-    showLoader("Memproses persetujuan...");
-    try {
-      const res = await apiCall({
-        action: "proses_pengajuan",
-        id_pengajuan: idReq,
-        id_req: idReq,
-        status: statusBaru,
-        catatan: catatan,
-        approver_role: peranApprover
-      });
-      hideLoader();
+   const myIdAp = String(currentUser?.id || "").trim().toUpperCase();
+   const myRoleAp = String(currentUser?.role || "").trim().toUpperCase();
+   const myJabAp = String(currentUser?.jabatan || currentUser?.posisi || "").trim().toUpperCase();
+   const myNamaAp = String(currentUser?.nama || "").trim().toUpperCase();
+   const peranApprover = (myIdAp === "FRM-01" || myRoleAp === "KETUA" || myJabAp.includes("KETUA")) ? "Ketua Forum"
+     : ((myIdAp === "FRM-02" || myRoleAp === "BENDAHARA" || myJabAp.includes("BENDAHARA")) ? "Bendahara"
+     : ((myRoleAp === "CHIEF" || myJabAp.includes("CHIEF") || myNamaAp.includes("MUDJIONO")) ? "Chief" : "Super Admin"));
 
    sedangProsesApprove = true;
    showLoader("Memproses persetujuan...");
    try {
-     const res = await apiCall({ action: "proses_pengajuan", id_pengajuan: idReq, id_req: idReq, status: statusBaru, catatan: catatan });
+     const res = await apiCall({
+       action: "proses_pengajuan",
+       id_pengajuan: idReq,
+       id_req: idReq,
+       status: statusBaru,
+       catatan: catatan,
+       approver_role: peranApprover
+     });
      hideLoader();
 
      if (res.status === "success") {
@@ -2406,8 +2394,7 @@ async function loadPengajuan() {
      sedangProsesApprove = false;
    }
  }
-
-    const rp = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
+    
 function formatLabelPeriodeGaji(periodeStr) {
   const m = String(periodeStr || "").trim().match(/^(\d{4})-(\d{2})$/);
   const judulEl = document.getElementById("judul-rincian-gaji");
