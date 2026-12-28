@@ -2019,8 +2019,9 @@ if (typeof loadAdminData === "function") loadAdminData();
                 statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ Masuk ' + p.detail.jam_masuk + (p.detail.jam_pulang !== "-" ? " • Plg " + p.detail.jam_pulang : "") + '</span>' + fotoIn;
               } else if (p.kondisi === "IZIN_CUTI") {
                 statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">📝 ' + p.detail.jenis + '</span>';
-              } else if (p.kondisi === "LIBUR") {
-                statusHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">🏖️ Libur</span>';
+              } else if (p.kondisi === "IZIN_CUTI") {
+                const fotoIn = (p.detail && p.detail.foto_masuk) ? ' <a href="' + p.detail.foto_masuk + '" target="_blank" class="text-blue-600 underline font-semibold">📷</a>' : "";
+                statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">📝 ' + p.detail.jenis + '</span>' + fotoIn;
               } else {
                 statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">⚠️ Belum Absen</span>';
               }
