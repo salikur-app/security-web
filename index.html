@@ -2814,17 +2814,31 @@ async function loadJadwalKalender() {
   const semuaTbody = document.querySelectorAll('[id="tabel-jadwal-body"]');
   semuaTbody.forEach(el => el.innerHTML = '<tr><td colspan="4" class="py-4 text-slate-400">Memuat jadwal...</td></tr>');
 
-  const buatBadgeShift = (s) => {
+  const buatBadgeShift = (s, listCatatan) => {
     const u = String(s || "-").trim().toUpperCase();
-    if (u.includes("PAGI")) return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">🌅 Pagi</span>';
-    if (u.includes("MALAM") || u.includes("SIANG")) return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">🌙 ' + s + '</span>';
-    if (u.includes("LIBUR") || u === "OFF") return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">🏖️ Libur</span>';
-    return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">' + s + '</span>';
+    let badgeUtama = '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">' + s + '</span>';
+    if (u.includes("PAGI")) badgeUtama = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">🌅 Pagi</span>';
+    else if (u.includes("MALAM") || u.includes("SIANG")) badgeUtama = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">🌙 ' + s + '</span>';
+    else if (u.includes("LIBUR") || u === "OFF") badgeUtama = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">🏖️ Libur</span>';
+
+    const arr = Array.isArray(listCatatan) ? listCatatan : [];
+    if (arr.length === 0) return badgeUtama;
+
+    const subHtml = arr.map(c => {
+      const stLow = String(c.status || "").toLowerCase();
+      let cls = "bg-amber-100 text-amber-800 border-amber-200";
+      let ico = "📝";
+      if (stLow.includes("lembur")) { cls = "bg-cyan-100 text-cyan-800 border-cyan-200"; ico = "⚡"; }
+      else if (stLow.includes("alpa") || stLow.includes("mangkir")) { cls = "bg-rose-100 text-rose-800 border-rose-200"; ico = "❌"; }
+      return '<div class="mt-1 px-1.5 py-0.5 rounded border text-[9px] font-bold leading-tight ' + cls + '">' + ico + ' ' + c.nama + ' (' + c.status + ')</div>';
+    }).join("");
+
+    return '<div class="flex flex-col items-center">' + badgeUtama + subHtml + '</div>';
   };
 
   try {
     const res = await apiCall({ action: "get_jadwal_data", bulan: inpBln.value });
-        if (!res || res.status !== "success") {
+    if (!res || res.status !== "success") {
       const pesanErr = res && res.message ? res.message : JSON.stringify(res);
       semuaTbody.forEach(el => el.innerHTML = '<tr><td colspan="4" class="py-4 text-rose-600 font-semibold">Gagal: ' + pesanErr + '</td></tr>');
       return;
@@ -2842,16 +2856,16 @@ async function loadJadwalKalender() {
       const rowBg = isToday ? "bg-emerald-50 font-semibold" : (isLiburNas ? "bg-rose-50/70" : "");
 
       return '<tr class="' + rowBg + ' border-b border-slate-100">' +
-        '<td class="py-2 px-2 text-left">' +
+        '<td class="py-2 px-2 text-left align-top">' +
           '<div class="font-bold ' + (isLiburNas ? 'text-rose-700' : 'text-slate-800') + '">' +
             String(row.hari).padStart(2, "0") + ' (' + hr + ')' + (isToday ? ' <span class="text-[9px] bg-emerald-600 text-white px-1 rounded">HARI INI</span>' : '') +
           '</div>' +
           (isLiburNas ? '<div class="text-[10px] font-bold text-rose-600">🚩 ' + row.liburNasional.nama + '</div>' : '') +
           (row.revisi ? '<div class="text-[10px] text-amber-700">✏️ ' + (row.catatan || 'Revisi manual') + '</div>' : '') +
         '</td>' +
-        '<td class="py-2 px-1">' + buatBadgeShift(row.A) + '</td>' +
-        '<td class="py-2 px-1">' + buatBadgeShift(row.B) + '</td>' +
-        '<td class="py-2 px-1">' + buatBadgeShift(row.C) + '</td>' +
+        '<td class="py-2 px-1 align-top">' + buatBadgeShift(row.A, row.absenA) + '</td>' +
+        '<td class="py-2 px-1 align-top">' + buatBadgeShift(row.B, row.absenB) + '</td>' +
+        '<td class="py-2 px-1 align-top">' + buatBadgeShift(row.C, row.absenC) + '</td>' +
       '</tr>';
     }).join("");
 
