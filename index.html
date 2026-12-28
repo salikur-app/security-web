@@ -1814,6 +1814,7 @@ async function kirimAbsen() {
       };
       reader.readAsDataURL(input.files[0]);
     }
+    
     async function kirimPengajuan() {
       const jenis = document.getElementById("ajuan-jenis").value;
       const val = document.getElementById("ajuan-nominal-hari").value;
@@ -1885,8 +1886,24 @@ async function kirimAbsen() {
  async function prosesApproveMassal(modeAksi) {
    const terpilih = Array.from(document.querySelectorAll(".chk-ajuan-massal:checked"));
    if (terpilih.length === 0) return alert("Centang minimal 1 pengajuan terlebih dahulu!");
-   const labelAksi = modeAksi === "DITOLAK" ? "TOLAK terpilih" : (modeAksi === "CHIEF_PROSES" ? "ACC Chief" : (modeAksi === "KETUA_PROSES" ? "ACC Ketua" : "Eksekusi Final Bendahara"));
-   if (!confirm("Proses " + terpilih.length + " pengajuan sekaligus (" + labelAksi + ")?")) return;
+
+   let catatanTolak = "";
+   if (modeAksi === "DITOLAK") {
+     catatanTolak = prompt("Wajib isi alasan penolakan untuk " + terpilih.length + " pengajuan terpilih:");
+     if (catatanTolak === null) return;
+     if (!catatanTolak.trim()) return alert("Alasan penolakan wajib diisi!");
+   } else {
+     const labelAksi = modeAksi === "CHIEF_PROSES" ? "ACC Chief" : (modeAksi === "KETUA_PROSES" ? "ACC Ketua" : "Eksekusi Final Bendahara");
+     if (!confirm("Proses " + terpilih.length + " pengajuan sekaligus (" + labelAksi + ")?")) return;
+   }
+
+   const myId = String(currentUser?.id || "").trim().toUpperCase();
+   const myRole = String(currentUser?.role || "").trim().toUpperCase();
+   const myJab = String(currentUser?.jabatan || currentUser?.posisi || "").trim().toUpperCase();
+   const myNama = String(currentUser?.nama || "").trim().toUpperCase();
+   const peranApprover = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA")) ? "Ketua Forum"
+     : ((myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA")) ? "Bendahara"
+     : ((myRole === "CHIEF" || myJab.includes("CHIEF") || myNama.includes("MUDJIONO")) ? "Chief" : "Super Admin"));
 
    let sukses = 0, gagal = 0;
    for (let i = 0; i < terpilih.length; i++) {
@@ -1894,17 +1911,23 @@ async function kirimAbsen() {
      const statusKirim = modeAksi === "DITOLAK" ? "DITOLAK" : (modeAksi === "CHIEF_PROSES" ? "ACC_CHIEF" : (modeAksi === "KETUA_PROSES" ? "ACC_KETUA" : "DISETUJUI"));
      showLoader("Memproses " + (i + 1) + " dari " + terpilih.length + " ajuan...");
      try {
-       const res = await apiCall({ action: "proses_pengajuan", id_pengajuan: idAjuan, id_req: idAjuan, status: statusKirim });
+       const res = await apiCall({
+         action: "proses_pengajuan",
+         id_pengajuan: idAjuan,
+         id_req: idAjuan,
+         status: statusKirim,
+         catatan: catatanTolak.trim(),
+         approver_role: peranApprover
+       });
        if (res && res.status === "success") sukses++;
        else gagal++;
      } catch (e) { gagal++; }
    }
-   hideLoader
+   hideLoader();
    alert("Selesai! Berhasil diproses: " + sukses + " ajuan" + (gagal > 0 ? ", Gagal: " + gagal : ""));
-   
-   if (typeof loadAdminData === "function") loadAdminData
+   if (typeof loadPengajuan === "function") loadPengajuan();
+   if (typeof loadAdminData === "function") loadAdminData();
  }
-
 
     function toggleCentangSemuaAjuan(src) {
       document.querySelectorAll(".chk-ajuan-massal").forEach(function(cb) {
@@ -2322,6 +2345,33 @@ async function loadPengajuan() {
        : "mengeksekusi & menyetujui FINAL pengajuan ini";
      if (!confirm("Yakin ingin " + labelKonfirm + "?")) return;
    }
+    if (String(statusBaru || "").toUpperCase() === "DITOLAK" && !String(catatan || "").trim()) {
+      const alasanInput = prompt("Wajib isi alasan penolakan pengajuan ini:");
+      if (alasanInput === null) return;
+      if (!alasanInput.trim()) return alert("Alasan penolakan wajib diisi!");
+      catatan = alasanInput.trim();
+    }
+
+    const myIdAp = String(currentUser?.id || "").trim().toUpperCase();
+    const myRoleAp = String(currentUser?.role || "").trim().toUpperCase();
+    const myJabAp = String(currentUser?.jabatan || currentUser?.posisi || "").trim().toUpperCase();
+    const myNamaAp = String(currentUser?.nama || "").trim().toUpperCase();
+    const peranApprover = (myIdAp === "FRM-01" || myRoleAp === "KETUA" || myJabAp.includes("KETUA")) ? "Ketua Forum"
+      : ((myIdAp === "FRM-02" || myRoleAp === "BENDAHARA" || myJabAp.includes("BENDAHARA")) ? "Bendahara"
+      : ((myRoleAp === "CHIEF" || myJabAp.includes("CHIEF") || myNamaAp.includes("MUDJIONO")) ? "Chief" : "Super Admin"));
+
+    sedangProsesApprove = true;
+    showLoader("Memproses persetujuan...");
+    try {
+      const res = await apiCall({
+        action: "proses_pengajuan",
+        id_pengajuan: idReq,
+        id_req: idReq,
+        status: statusBaru,
+        catatan: catatan,
+        approver_role: peranApprover
+      });
+      hideLoader();
 
    sedangProsesApprove = true;
    showLoader("Memproses persetujuan...");
