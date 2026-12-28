@@ -1948,6 +1948,29 @@ async function kirimAbsen() {
       const lbl = document.getElementById("lbl-count-massal");
       if (lbl) lbl.innerText = terpilih > 0 ? "(" + terpilih + " dipilih)" : "";
     }
+
+    async function prosesApproveMassal(statusTarget) {
+      const terpilih = Array.from(document.querySelectorAll(".chk-ajuan-massal:checked")).map(function(cb) { return cb.value; });
+      if (terpilih.length === 0) return alert("Centang minimal 1 pengajuan terlebih dahulu!");
+      const labelAksi = statusTarget === "ACC_KETUA" ? "ACC Ketua & teruskan ke Bendahara" : "Eksekusi / Cairkan";
+      if (!confirm("Yakin ingin memproses " + terpilih.length + " pengajuan sekaligus (" + labelAksi + ")?")) return;
+
+      let sukses = 0, gagal = 0;
+      for (let i = 0; i < terpilih.length; i++) {
+        showLoader("Memproses " + (i + 1) + " dari " + terpilih.length + " ajuan...");
+        try {
+          const res = await apiCall({ action: "proses_pengajuan", id_pengajuan: terpilih.at(i), id_req: terpilih.at(i), status: statusTarget });
+          if (res && res.status === "success") sukses++;
+          else gagal++;
+        } catch (e) {
+          gagal++;
+        }
+      }
+      hideLoader();
+    alert("Selesai! Berhasil diproses: " + sukses + " ajuan" + (gagal > 0 ? ", Gagal: " + gagal : ""));
+loadPengajuan();
+if (typeof loadAdminData === "function") loadAdminData();
+    }
       
     async function loadMonitoringAbsen() {
       const inpTgl = document.getElementById("mon-absen-tgl");
