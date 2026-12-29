@@ -2468,17 +2468,24 @@ async function loadAdminData() {
   const isSuperAdmin = (myId === "ADMIN" || myRole === "SUPERADMIN");
   const isBendahara  = (myId === "FRM-02" || myRole === "BENDAHARA" || myJab.includes("BENDAHARA"));
   const isKetua      = (myId === "FRM-01" || myRole === "KETUA" || myJab.includes("KETUA"));
+  const bolehLihatGaji = (isSuperAdmin || isBendahara || isKetua);
 
-  // Kunci Privasi: Selain Super Admin, Bendahara & Ketua (misal Chief), HAPUS total kotak Rekap Gaji!
+  // Kunci Privasi: Selain Super Admin, Bendahara & Ketua, HAPUS total kotak Rekap Gaji!
   const boxGajiWrap = document.getElementById("box-admin-rekap-gaji");
-  if (!isSuperAdmin && !isBendahara && !isKetua) {
-    if (boxGajiWrap) boxGajiWrap.remove();
-    if (typeof loadPenilaianBonus === "function") loadPenilaianBonus();
-    return;
+  if (!bolehLihatGaji && boxGajiWrap) {
+    boxGajiWrap.remove();
   }
 
-   const box = document.getElementById("admin-list");
-  if (box) box.innerText = "Memuat data personil...";
+  // Isi tanggal default hari ini pada form Absensi Manual
+  const tglLokal = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const inpTgl = document.getElementById("adm-abs-tgl");
+  if (inpTgl && !inpTgl.value) inpTgl.value = tglLokal;
+  const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
+  if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = tglLokal;
+
+  const box = document.getElementById("admin-list");
+  if (box && bolehLihatGaji) box.innerText = "Memuat data personil...";
+
   try {
     const selAdmPer = document.getElementById("pilih-periode-admin");
     const periodeAdmDipilih = (selAdmPer && selAdmPer.value) ? selAdmPer.value : "";
@@ -2487,81 +2494,43 @@ async function loadAdminData() {
 
     const res = await apiCall(payloadAdm);
     if (res.status !== "success") {
-      if (box) box.innerText = "Gagal: " + (res.message || "Respon server tidak valid");
+      if (box && bolehLihatGaji) box.innerText = "Gagal: " + (res.message || "Respon server tidak valid");
       return;
     }
 
-    if (selAdmPer && selAdmPer.options.length === 0 && res.periode) {
-      const m = String(res.periode).trim().match(/^(\d{4})-(\d{2})$/);
-      const now = new Date();
-      let thn = m ? Number(m.at(1)) : now.getFullYear();
-      let bln = m ? Number(m.at(2)) : (now.getMonth() + 1);
-      const namaBln = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-      while (thn > 2026 || (thn === 2026 && bln >= 12)) {
-        const val = thn + "-" + String(bln).padStart(2, "0");
-        const opt = document.createElement("option");
-        opt.value = val;
-        opt.text = namaBln.at(bln - 1) + " " + thn;
-        selAdmPer.appendChild(opt);
-        bln--;
-        if (bln < 1) { bln = 12; thn--; }
-      }
-      selAdmPer.value = res.periode;
-    }
-
-    const elPer = document.getElementById("prof-periode");
-    if (elPer) elPer.innerText = res.periode || "-";
-
     const daftar = res.list || res.data || res.personil || res.rekap || [];
-    window._dataRekapLaporan = daftar;
-    window._periodeRekapLaporan = res.periode || "-";
 
-    if (box) {
-      box.innerHTML = daftar.length === 0
-        ? '<p class="text-slate-400 italic">Belum ada data personil.</p>'
-        : daftar.map(u => {
-          const infoCutiHtml = (u.boleh_cuti === false)
-            ? '<span class="text-slate-400">• Cuti: &lt;1 Thn</span>'
-            : (u.sisa_cuti !== undefined
-                ? '• Sisa Cuti: <strong class="text-sky-700">' + u.sisa_cuti + '/7 hr</strong>'
-                : '');
-
-          return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2">' +
-            '<div>' +
-              '<p class="font-bold text-slate-900">' + u.nama + '</p>' +
-              '<p class="text-[11px] text-slate-500">' + u.id + ' • Hadir: ' + (u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0) + ' hr ' + infoCutiHtml + ' • THP: <strong class="text-emerald-700">' + rp(u.thp ?? u.total_gaji) + '</strong></p>' +
-            '</div>' +
-            '<div class="flex gap-1.5">' +
-              '<button onclick="bukaSlipPersonil(\'' + u.id + '\')" class="bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">📄 Slip</button>' +
-              '<button onclick="bukaModalEdit(\'' + u.id + '\', \'' + u.nama + '\', ' + (u.tlain || 0) + ')" class="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Edit</button>' +
-            '</div>' +
-          '</div>';
-        }).join("");
-    }
-
+    // Filter personil operasional (exclude pengurus, PIC, Babinsa, Babinmas)
     const daftarAbsen = daftar.filter(u => {
       const teks = (String(u.id || "") + " " + String(u.nama || "") + " " + String(u.jabatan || "") + " " + String(u.role || "")).toLowerCase();
       return !/ketua|bendahara|chief|mudjiono|dms25-0475016|pic|barrier|babinsa|babinmas|frm-|gate-/.test(teks);
     });
 
+    // 1. Isi Dropdown Pilih Personil (Satuan)
     const selAbs = document.getElementById("adm-abs-user");
-    if (selAbs && daftarAbsen.length > 0) {
-      selAbs.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("");
+    if (selAbs) {
+      selAbs.innerHTML = daftarAbsen.length > 0
+        ? daftarAbsen.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>').join("")
+        : '<option value="">-- Tidak ada data personil --</option>';
     }
 
+    // 2. Isi Checklist Mode Massal
+    const chkBox = document.getElementById("adm-abs-checklist");
+    if (chkBox && daftarAbsen.length > 0) {
+      chkBox.innerHTML = daftarAbsen.map(u =>
+        '<label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer">' +
+          '<input type="checkbox" class="chk-abs-personil rounded text-emerald-600" value="' + u.id + '">' +
+          '<span class="font-semibold text-slate-800">' + u.nama + '</span>' +
+          '<span class="text-[10px] text-slate-400">(' + u.id + ')</span>' +
+        '</label>'
+      ).join("");
+    }
+
+    // 3. Isi Dropdown Cuti & Rekap Sisa Cuti
     const selCuti = document.getElementById("adm-cuti-user");
     if (selCuti && daftarAbsen.length > 0) {
       selCuti.innerHTML = daftarAbsen.map(u => '<option value="' + u.id + '" data-nama="' + u.nama + '">' + u.nama + ' (' + u.id + ')</option>').join("");
     }
-
-   const selResetPin = document.getElementById("adm-reset-pin-user");
-if (selResetPin) {
-  let opsiPin = daftar.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>');
-  if (isSuperAdmin && !daftar.some(u => String(u.id || "").trim().toUpperCase() === myId)) {
-    opsiPin.unshift('<option value="' + myId + '">👑 ' + (currentUser.nama || "Super Admin") + ' (' + myId + ' - Akun Saya)</option>');
-  }
-  selResetPin.innerHTML = opsiPin.join("");
-}
 
     const boxRekapCuti = document.getElementById("rekap-sisa-cuti-list");
     if (boxRekapCuti && daftarAbsen.length > 0) {
@@ -2581,33 +2550,75 @@ if (selResetPin) {
       }).join("");
     }
 
-    const chkBox = document.getElementById("adm-abs-checklist");
-    if (chkBox && daftarAbsen.length > 0) {
-      chkBox.innerHTML = daftarAbsen.map(u =>
-        '<label class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white cursor-pointer">' +
-          '<input type="checkbox" class="chk-abs-personil rounded text-emerald-600" value="' + u.id + '">' +
-          '<span class="font-semibold text-slate-800">' + u.nama + '</span>' +
-          '<span class="text-[10px] text-slate-400">(' + u.id + ')</span>' +
-        '</label>'
-      ).join("");
+    // Khusus Super Admin, Bendahara & Ketua: Tampilkan Rekap Gaji & Reset PIN
+    if (bolehLihatGaji) {
+      if (selAdmPer && selAdmPer.options.length === 0 && res.periode) {
+        const m = String(res.periode).trim().match(/^(\d{4})-(\d{2})$/);
+        const now = new Date();
+        let thn = m ? Number(m.at(1)) : now.getFullYear();
+        let bln = m ? Number(m.at(2)) : (now.getMonth() + 1);
+        const namaBln = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        while (thn > 2026 || (thn === 2026 && bln >= 12)) {
+          const val = thn + "-" + String(bln).padStart(2, "0");
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.text = namaBln.at(bln - 1) + " " + thn;
+          selAdmPer.appendChild(opt);
+          bln--;
+          if (bln < 1) { bln = 12; thn--; }
+        }
+        selAdmPer.value = res.periode;
+      }
+
+      const elPer = document.getElementById("prof-periode");
+      if (elPer) elPer.innerText = res.periode || "-";
+
+      window._dataRekapLaporan = daftar;
+      window._periodeRekapLaporan = res.periode || "-";
+
+      if (box) {
+        box.innerHTML = daftar.length === 0
+          ? '<p class="text-slate-400 italic">Belum ada data personil.</p>'
+          : daftar.map(u => {
+            const infoCutiHtml = (u.boleh_cuti === false)
+              ? '<span class="text-slate-400">• Cuti: &lt;1 Thn</span>'
+              : (u.sisa_cuti !== undefined
+                  ? '• Sisa Cuti: <strong class="text-sky-700">' + u.sisa_cuti + '/7 hr</strong>'
+                  : '');
+
+            return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2">' +
+              '<div>' +
+                '<p class="font-bold text-slate-900">' + u.nama + '</p>' +
+                '<p class="text-[11px] text-slate-500">' + u.id + ' • Hadir: ' + (u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0) + ' hr ' + infoCutiHtml + ' • THP: <strong class="text-emerald-700">' + rp(u.thp ?? u.total_gaji) + '</strong></p>' +
+              '</div>' +
+              '<div class="flex gap-1.5">' +
+                '<button onclick="bukaSlipPersonil(\'' + u.id + '\')" class="bg-slate-800 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">📄 Slip</button>' +
+                '<button onclick="bukaModalEdit(\'' + u.id + '\', \'' + u.nama + '\', ' + (u.tlain || 0) + ')" class="bg-amber-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Edit</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+      }
+
+      const selResetPin = document.getElementById("adm-reset-pin-user");
+      if (selResetPin) {
+        let opsiPin = daftar.map(u => '<option value="' + u.id + '">' + u.nama + ' (' + u.id + ')</option>');
+        if (isSuperAdmin && !daftar.some(u => String(u.id || "").trim().toUpperCase() === myId)) {
+          opsiPin.unshift('<option value="' + myId + '">👑 ' + (currentUser.nama || "Super Admin") + ' (' + myId + ' - Akun Saya)</option>');
+        }
+        selResetPin.innerHTML = opsiPin.join("");
+      }
+
+      if (typeof muatDaftarThrBendahara === "function") {
+        setTimeout(function() { muatDaftarThrBendahara(); }, 600);
+      }
     }
 
- const tglLokal = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-const inpTgl = document.getElementById("adm-abs-tgl");
-if (inpTgl && !inpTgl.value) inpTgl.value = tglLokal;
-const inpTglAkhir = document.getElementById("adm-abs-tgl-akhir");
-if (inpTglAkhir && !inpTglAkhir.value) inpTglAkhir.value = tglLokal;
-
-     if (typeof loadPenilaianBonus === "function") {
+    if (typeof loadPenilaianBonus === "function") {
       setTimeout(function() { loadPenilaianBonus(); }, 300);
     }
 
-    if (typeof muatDaftarThrBendahara === "function") {
-      setTimeout(function() { muatDaftarThrBendahara(); }, 600);
-    }
-
   } catch (e) {
-    if (box) box.innerText = "Gagal memuat rekap personil: " + e.message;
+    if (box && bolehLihatGaji) box.innerText = "Gagal memuat rekap personil: " + e.message;
   }
 }
 
