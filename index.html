@@ -1,5 +1,38 @@
 <!DOCTYPE html>
 <html lang="id">
+  <!-- PWA & Web Push OneSignal -->
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<script>
+  (function() {
+    var s = document.createElement("script");
+    s.src = "https://" + "cdn." + "onesignal.com" + "/sdks/web/v16/OneSignalSDK.page.js";
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
+
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "b1a8322c-cf55-48f2-82c4-a25f0c33c1f3",
+      safari_web_id: "web.onesignal.auto.43f3e2d2-3818-43ea-aa50-e469d0e1e106",
+      serviceWorkerPath: "security-web/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/security-web/" }
+    });
+  });
+
+  async function aktifkanNotifikasi() {
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.Notifications.requestPermission();
+      if (OneSignal.Notifications.permission) {
+        alert("Notifikasi approval berhasil diaktifkan di HP ini!");
+      }
+    });
+  }
+</script>
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -4450,5 +4483,9 @@ async function cairkanThrKeGaji() {
   };
 
 </script>
+    <button onclick="aktifkanNotifikasi()" style="padding:10px 15px; background:#0d6efd; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">
+  🔔 Aktifkan Notifikasi Approval
+</button>
+
 </body>
 </html>
