@@ -1,16 +1,16 @@
 {
-  "name": "Security De Marrakesh",
-  "short_name": "Security DM",
-  "start_url": "./index.html",
+  "name": "Salikur Security",
+  "short_name": "Security",
+  "start_url": "/security-web/index.html",
+  "scope": "/security-web/",
   "display": "standalone",
-  "background_color": "#1e2230",
-  "theme_color": "#1e2230",
+  "background_color": "#ffffff",
+  "theme_color": "#0d6efd",
   "icons": [
     {
-      "src": "logo.png",
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230d6efd'/><path fill='%23ffffff' d='M256 64L96 128v112c0 105.5 68.3 203.8 160 232 91.7-28.2 160-126.5 160-232V128L256 64z'/></svg>",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }
