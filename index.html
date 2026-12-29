@@ -2640,14 +2640,20 @@ function cetakRekapTransferMassal() {
     const thp = Number(u.thp ?? u.total_gaji ?? 0);
     totalTransfer += thp;
     const hadir = u.hadir ?? u.jml_hadir ?? u.hari_hadir ?? 0;
-    const bankRek = u.rekening || u.no_rek || u.bank || "-";
+
+    const bankNama = u.nama_bank && u.nama_bank !== "-" ? u.nama_bank : "";
+    const noRek = u.no_rek && u.no_rek !== "-" ? u.no_rek : "";
+    const atasNama = u.nama_pemilik && u.nama_pemilik !== "-" ? u.nama_pemilik : "";
+    const bankRek = (bankNama || noRek)
+      ? `<strong>${bankNama} - ${noRek}</strong><br><span style="font-size:10px;color:#475569;">a.n. ${atasNama}</span>`
+      : "-";
 
     return `
       <tr>
         <td style="text-align:center;">${idx + 1}</td>
         <td><strong>${u.nama || "-"}</strong><br><span style="font-size:10px;color:#555;">${u.id || "-"}</span></td>
         <td style="text-align:center;">${hadir} hr</td>
-        <td style="text-align:center;">${bankRek}</td>
+        <td style="text-align:left;">${bankRek}</td>
         <td style="text-align:right;font-weight:bold;">Rp ${thp.toLocaleString("id-ID")}</td>
       </tr>
     `;
@@ -2681,9 +2687,9 @@ function cetakRekapTransferMassal() {
           <tr>
             <th style="width:35px;text-align:center;">No</th>
             <th>Nama Personil / ID</th>
-            <th style="width:70px;text-align:center;">Hadir</th>
-            <th style="width:140px;text-align:center;">Bank / No. Rek</th>
-            <th style="width:130px;text-align:right;">Nominal Transfer</th>
+            <th style="width:65px;text-align:center;">Hadir</th>
+            <th style="width:185px;text-align:left;">Bank / No. Rek / Pemilik</th>
+            <th style="width:125px;text-align:right;">Nominal Transfer</th>
           </tr>
         </thead>
         <tbody>
