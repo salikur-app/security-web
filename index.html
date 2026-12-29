@@ -1942,7 +1942,7 @@ async function kirimAbsen() {
    if (lbl) lbl.innerText = terpilih > 0 ? "(" + terpilih + " dipilih)" : "";
  }
       
-    async function loadMonitoringAbsen() {
+   async function loadMonitoringAbsen() {
       const inpTgl = document.getElementById("mon-absen-tgl");
       const boxRingkas = document.getElementById("mon-absen-ringkasan");
       const boxDetail = document.getElementById("mon-absen-detail");
@@ -1961,18 +1961,7 @@ async function kirimAbsen() {
           return;
         }
 
-
-        const r = res.ringkasan || { hadir: 0, izin: 0, belum: 0, libur: 0 };
-        if (boxRingkas) {
-          boxRingkas.innerHTML =
-            '<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200"><p class="font-extrabold text-emerald-700 text-sm">' + r.hadir + '</p><p class="text-[10px] text-emerald-800 font-semibold">✅ Hadir</p></div>' +
-            '<div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><p class="font-extrabold text-amber-700 text-sm">' + r.izin + '</p><p class="text-[10px] text-amber-800 font-semibold">📝 Izin/Cuti</p></div>' +
-            '<div class="p-2 rounded-xl bg-rose-50 border border-rose-200"><p class="font-extrabold text-rose-700 text-sm">' + r.belum + '</p><p class="text-[10px] text-rose-800 font-semibold">⚠️ Blm Absen</p></div>' +
-            '<div class="p-2 rounded-xl bg-slate-100 border border-slate-200"><p class="font-extrabold text-slate-700 text-sm">' + r.libur + '</p><p class="text-[10px] text-slate-600 font-semibold">🏖️ Libur</p></div>';
-        }
-
         const daftarGrup = res.grup || [];
-        // Urutkan agar regu yang berdinas (Pagi dulu, lalu Siang/Malam) tampil di atas, Libur di bawah
         const urutan = function(g) {
           const s = String(g.shift || "").toUpperCase();
           if (s.includes("PAGI")) return 1;
@@ -1981,10 +1970,11 @@ async function kirimAbsen() {
         };
         daftarGrup.sort(function(a, b) { return urutan(a) - urutan(b); });
 
+        let cntHadir = 0, cntIzin = 0, cntBelum = 0, cntLibur = 0;
         let html = "";
         daftarGrup.forEach(function(g) {
           const sUp = String(g.shift || "").toUpperCase();
-          const isLibur = sUp.includes("LIBUR") || sUp === "OFF";
+          const isLibur = sUp.includes("LIBUR") || sUp === "OFF" || sUp === "-" || (!sUp.includes("PAGI") && !sUp.includes("SIANG") && !sUp.includes("MALAM"));
           const isPagi = sUp.includes("PAGI");
 
           const cardClass = isLibur
@@ -2006,16 +1996,23 @@ async function kirimAbsen() {
           } else {
             html += '<div class="space-y-1.5">';
             g.personil.forEach(function(p) {
+              const kondisiAktual = (p.kondisi === "BELUM_ABSEN" && isLibur) ? "LIBUR" : p.kondisi;
               let statusHtml = "";
-              if (p.kondisi === "HADIR") {
+              if (kondisiAktual === "HADIR") {
+                cntHadir++;
                 const fotoIn = p.detail.foto_masuk ? ' <a href="' + p.detail.foto_masuk + '" target="_blank" class="text-blue-600 underline font-semibold">📷</a>' : "";
-                statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ Masuk ' + p.detail.jam_masuk + (p.detail.jam_pulang !== "-" ? " • Plg " + p.detail.jam_pulang : "") + '</span>' + fotoIn;
-              } else if (p.kondisi === "IZIN_CUTI") {
-                statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">📝 ' + p.detail.jenis + '</span>';
-              } else if (p.kondisi === "IZIN_CUTI") {
+                const fotoLmb = p.detail.foto_lembur ? ' <a href="' + p.detail.foto_lembur + '" target="_blank" class="text-amber-600 underline font-semibold">📷</a>' : "";
+                const labelExtra = (p.detail.jenis && p.detail.jenis.toLowerCase().includes("lembur")) ? " • " + p.detail.jenis : "";
+                statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ Masuk ' + p.detail.jam_masuk + labelExtra + '</span>' + fotoIn + fotoLmb;
+              } else if (kondisiAktual === "IZIN_CUTI") {
+                cntIzin++;
                 const fotoIn = (p.detail && p.detail.foto_masuk) ? ' <a href="' + p.detail.foto_masuk + '" target="_blank" class="text-blue-600 underline font-semibold">📷</a>' : "";
                 statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">📝 ' + p.detail.jenis + '</span>' + fotoIn;
+              } else if (kondisiAktual === "LIBUR") {
+                cntLibur++;
+                statusHtml = '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">🏖️ Libur</span>';
               } else {
+                cntBelum++;
                 statusHtml = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">⚠️ Belum Absen</span>';
               }
 
@@ -2029,12 +2026,19 @@ async function kirimAbsen() {
           html += '</div>';
         });
 
+        if (boxRingkas) {
+          boxRingkas.innerHTML =
+            '<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200"><p class="font-extrabold text-emerald-700 text-sm">' + cntHadir + '</p><p class="text-[10px] text-emerald-800 font-semibold">✅ Hadir</p></div>' +
+            '<div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><p class="font-extrabold text-amber-700 text-sm">' + cntIzin + '</p><p class="text-[10px] text-amber-800 font-semibold">📝 Izin/Cuti</p></div>' +
+            '<div class="p-2 rounded-xl bg-rose-50 border border-rose-200"><p class="font-extrabold text-rose-700 text-sm">' + cntBelum + '</p><p class="text-[10px] text-rose-800 font-semibold">⚠️ Blm Absen</p></div>' +
+            '<div class="p-2 rounded-xl bg-slate-100 border border-slate-200"><p class="font-extrabold text-slate-700 text-sm">' + cntLibur + '</p><p class="text-[10px] text-slate-600 font-semibold">🏖️ Libur</p></div>';
+        }
+
         boxDetail.innerHTML = html;
       } catch (e) {
         boxDetail.innerHTML = '<p class="text-rose-500">Terjadi kesalahan saat memuat monitoring absensi.</p>';
       }
     }
-
       function renderKartuApprovalAdmin(x, isChief, isBendahara, isKetua, tanggalTerpakai) {
       const st = String(x.status || "").trim().toUpperCase();
       const jnsLow = String(x.jenis || "").trim().toLowerCase();
