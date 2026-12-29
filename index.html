@@ -2460,9 +2460,10 @@ function formatLabelPeriodeGaji(periodeStr) {
         alert("Gagal memuat slip gaji.");
       }
     }
-const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
 
 async function loadAdminData() {
+  const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
   const myId = String(currentUser?.id || "").trim().toUpperCase();
   const myRole = String(currentUser?.role || "").trim().toUpperCase();
   const myJab = String(currentUser?.jabatan || currentUser?.posisi || "").trim().toUpperCase();
