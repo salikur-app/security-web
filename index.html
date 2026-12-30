@@ -622,6 +622,37 @@
 
           <button onclick="cairkanThrKeGaji()" style="background-color:#059669 !important; color:#ffffff !important;" class="w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">🎁 Setor THR ke Slip Gaji Bulan Ini</button>
         </div>
+        <!-- KARTU INPUT INSENTIF HARI BESAR / LIBUR NASIONAL (KHUSUS BENDAHARA) -->
+        <div id="card-insentif-haribesar" class="bg-white p-4 rounded-2xl shadow-sm border border-sky-300 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold text-sky-900 uppercase">🎊 Input & Edit Insentif Hari Besar</h3>
+              <p class="text-[11px] text-slate-500">Khusus Bendahara • Nominal bisa diatur berbeda per personel & langsung masuk Slip Gaji</p>
+            </div>
+            <button onclick="muatDaftarInsentifHariBesar()" style="background-color:#0284c7 !important; color:#ffffff !important;" class="px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm">↻ Muat Daftar</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 bg-sky-50/80 p-2.5 rounded-xl border border-sky-200 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Patokan Insentif Rata (Rp)</label>
+              <input type="number" id="insentif-hb-patokan" value="50000" class="w-full px-2 py-1 rounded-lg border border-sky-300 bg-white font-bold text-slate-800">
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="isiRataInsentifHariBesar()" style="background-color:#0369a1 !important; color:#ffffff !important;" class="w-full py-1.5 rounded-lg font-bold text-xs shadow-sm">⚡ Isi Rata Semua (Bisa Diedit)</button>
+            </div>
+          </div>
+
+          <div id="list-insentif-haribesar" class="space-y-1.5 max-h-80 overflow-y-auto pr-1 text-xs">
+            <p class="text-slate-400 italic">Klik "↻ Muat Daftar" untuk menampilkan daftar personel...</p>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-900 text-white flex justify-between items-center text-xs">
+            <span class="font-semibold">Total Insentif Hari Besar:</span>
+            <span id="total-anggaran-insentif-hb" class="text-sm font-extrabold text-sky-400">Rp 0</span>
+          </div>
+
+          <button onclick="simpanInsentifHariBesarKeGaji()" style="background-color:#0284c7 !important; color:#ffffff !important;" class="w-full py-2.5 rounded-xl font-bold text-xs shadow-sm">🎊 Simpan & Setor ke Slip Gaji Bulan Ini</button>
+        </div>
 
 
                 <!-- KOREKSI / INPUT ABSENSI MANUAL ADMIN -->
@@ -3981,66 +4012,157 @@ async function muatDaftarThrBendahara() {
   }
 }
 
-function hitungUlangTabelThr() {
-  const patokan = Number(document.getElementById("thr-nominal-penuh")?.value) || 0;
-  if (patokan <= 0) return alert("Masukkan Patokan THR Penuh terlebih dahulu!");
-  const inputs = document.querySelectorAll(".inp-nominal-thr");
+  function hitungUlangTabelThr() {
+    const patokan = Number(document.getElementById("thr-nominal-penuh")?.value) || 0;
+    if (patokan <= 0) return alert("Masukkan Patokan THR Penuh terlebih dahulu!");
+    const inputs = document.querySelectorAll(".inp-nominal-thr");
+    if (!inputs.length) return alert("Klik '↻ Muat Daftar' terlebih dahulu!");
+  
+    inputs.forEach(function(inp) {
+      const masa = Number(inp.getAttribute("data-masa")) || 0;
+      const rasio = masa >= 1 ? 1 : Math.max(0, masa);
+      const hasil = Math.round((patokan * rasio) / 5000) * 5000;
+      inp.value = hasil;
+    });
+    updateTotalAnggaranThr();
+  }
+  
+  function updateTotalAnggaranThr() {
+    let total = 0;
+    document.querySelectorAll(".inp-nominal-thr").forEach(function(inp) {
+      total += Number(inp.value) || 0;
+    });
+    const elTotal = document.getElementById("total-anggaran-thr");
+    if (elTotal) elTotal.innerText = "Rp " + total.toLocaleString("id-ID");
+  }
+  
+  async function cairkanThrKeGaji() {
+    const inputs = document.querySelectorAll(".inp-nominal-thr");
+    if (!inputs.length) return alert("Klik '↻ Muat Daftar' terlebih dahulu!");
+  
+    const daftarSetor = [];
+    let total = 0;
+    inputs.forEach(function(inp) {
+      const nom = Number(inp.value) || 0;
+      if (nom > 0) {
+        daftarSetor.push({
+          id: inp.getAttribute("data-id"),
+          nama: inp.getAttribute("data-nama"),
+          nominal: nom
+        });
+        total += nom;
+      }
+    });
+  
+    if (daftarSetor.length === 0) return alert("Isi nominal THR minimal untuk 1 personel!");
+    if (!confirm("Yakin menyetorkan total THR Rp " + total.toLocaleString("id-ID") + " untuk " + daftarSetor.length + " personel ke Slip Gaji periode berjalan?")) return;
+  
+    showLoader("Menyetor THR ke Slip Gaji...");
+    try {
+      const res = await apiCall({
+        action: "cairkan_thr_ke_gaji",
+        daftar: daftarSetor,
+        items: daftarSetor
+      });
+      hideLoader();
+      alert(res.message || "THR berhasil disetor ke Slip Gaji!");
+      if (typeof loadAdminData === "function") loadAdminData();
+    } catch (e) {
+      hideLoader();
+      alert("Gagal menyetor THR ke Slip Gaji.");
+    }
+  }
+  async function muatDaftarInsentifHariBesar() {
+  const box = document.getElementById("list-insentif-haribesar");
+  if (!box) return;
+  box.innerHTML = '<p class="text-slate-400 italic">Memuat daftar personel & nominal tersimpan...</p>';
+  try {
+    const res = await apiCall({ action: "get_daftar_insentif_haribesar" });
+    if (res.status !== "success") {
+      box.innerHTML = '<p class="text-rose-500">' + (res.message || "Gagal memuat daftar personel") + '</p>';
+      return;
+    }
+    const list = (res.data || []).filter(function(u) {
+      const idUp = String(u.id || "").toUpperCase();
+      const jabLow = String(u.jabatan || "").toLowerCase();
+      return !idUp.startsWith("GATE-") && !jabLow.includes("barrier gate");
+    });
+
+    if (list.length === 0) {
+      box.innerHTML = '<p class="text-slate-400 italic">Tidak ada data personel aktif.</p>';
+      return;
+    }
+    box.innerHTML = list.map(function(u) {
+      return '<div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">' +
+        '<div>' +
+          '<p class="font-bold text-slate-800">' + u.nama + '</p>' +
+          '<p class="text-[10px] text-slate-500">' + u.id + ' • ' + u.jabatan + '</p>' +
+        '</div>' +
+        '<div class="w-32">' +
+          '<input type="number" data-id="' + u.id + '" data-nama="' + u.nama + '" value="' + (u.nominal_tersimpan || 0) + '" oninput="updateTotalInsentifHariBesar()" class="inp-nominal-insentif-hb w-full px-2 py-1.5 rounded-lg border border-sky-300 bg-white text-right font-bold text-slate-900 text-xs">' +
+        '</div>' +
+      '</div>';
+    }).join("");
+    updateTotalInsentifHariBesar();
+  } catch (e) {
+    box.innerHTML = '<p class="text-rose-500">Gagal terhubung ke server.</p>';
+  }
+}
+
+function isiRataInsentifHariBesar() {
+  const patokan = Number(document.getElementById("insentif-hb-patokan")?.value) || 0;
+  if (patokan <= 0) return alert("Masukkan Patokan Insentif Rata terlebih dahulu!");
+  const inputs = document.querySelectorAll(".inp-nominal-insentif-hb");
   if (!inputs.length) return alert("Klik '↻ Muat Daftar' terlebih dahulu!");
 
   inputs.forEach(function(inp) {
-    const masa = Number(inp.getAttribute("data-masa")) || 0;
-    const rasio = masa >= 1 ? 1 : Math.max(0, masa);
-    const hasil = Math.round((patokan * rasio) / 5000) * 5000;
-    inp.value = hasil;
+    inp.value = patokan;
   });
-  updateTotalAnggaranThr();
+  updateTotalInsentifHariBesar();
 }
 
-function updateTotalAnggaranThr() {
+function updateTotalInsentifHariBesar() {
   let total = 0;
-  document.querySelectorAll(".inp-nominal-thr").forEach(function(inp) {
+  document.querySelectorAll(".inp-nominal-insentif-hb").forEach(function(inp) {
     total += Number(inp.value) || 0;
   });
-  const elTotal = document.getElementById("total-anggaran-thr");
+  const elTotal = document.getElementById("total-anggaran-insentif-hb");
   if (elTotal) elTotal.innerText = "Rp " + total.toLocaleString("id-ID");
 }
 
-async function cairkanThrKeGaji() {
-  const inputs = document.querySelectorAll(".inp-nominal-thr");
+async function simpanInsentifHariBesarKeGaji() {
+  const inputs = document.querySelectorAll(".inp-nominal-insentif-hb");
   if (!inputs.length) return alert("Klik '↻ Muat Daftar' terlebih dahulu!");
 
   const daftarSetor = [];
   let total = 0;
   inputs.forEach(function(inp) {
-    const nom = Number(inp.value) || 0;
-    if (nom > 0) {
-      daftarSetor.push({
-        id: inp.getAttribute("data-id"),
-        nama: inp.getAttribute("data-nama"),
-        nominal: nom
-      });
-      total += nom;
-    }
+    const nom = Math.max(0, Number(inp.value) || 0);
+    daftarSetor.push({
+      id: inp.getAttribute("data-id"),
+      nama: inp.getAttribute("data-nama"),
+      nominal: nom
+    });
+    total += nom;
   });
 
-  if (daftarSetor.length === 0) return alert("Isi nominal THR minimal untuk 1 personel!");
-  if (!confirm("Yakin menyetorkan total THR Rp " + total.toLocaleString("id-ID") + " untuk " + daftarSetor.length + " personel ke Slip Gaji periode berjalan?")) return;
+  if (!confirm("Yakin menyimpan total Insentif Hari Besar Rp " + total.toLocaleString("id-ID") + " ke Slip Gaji periode berjalan?")) return;
 
-  showLoader("Menyetor THR ke Slip Gaji...");
+  showLoader("Menyimpan Insentif Hari Besar ke Slip Gaji...");
   try {
     const res = await apiCall({
-      action: "cairkan_thr_ke_gaji",
-      daftar: daftarSetor,
-      items: daftarSetor
+      action: "simpan_insentif_hari_besar",
+      daftar: daftarSetor
     });
     hideLoader();
-    alert(res.message || "THR berhasil disetor ke Slip Gaji!");
+    alert(res.message || "Insentif Hari Besar berhasil disimpan ke Slip Gaji!");
     if (typeof loadAdminData === "function") loadAdminData();
   } catch (e) {
     hideLoader();
-    alert("Gagal menyetor THR ke Slip Gaji.");
+    alert("Gagal menyimpan Insentif Hari Besar.");
   }
 }
+
    (function pastikanKotakApprovalPengurus() {
     let sudahLoadAwalBendahara = false;
     setInterval(function() {
