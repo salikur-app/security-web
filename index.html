@@ -4628,6 +4628,55 @@ async function simpanInsentifHariBesarKeGaji() {
       if (tabAbs) tabAbs.classList.add("hidden");
     }
   };
+// Otomatis pasang pemilih periode gaji (YYYY-MM) pada 3 kartu Bendahara
+(function() {
+  function getDefaultPeriodeCutOff() {
+    const now = new Date();
+    let y = now.getFullYear();
+    let m = now.getMonth() + 1;
+    if (now.getDate() >= 21) { m += 1; if (m > 12) { m = 1; y += 1; } }
+    return y + "-" + String(m).padStart(2, "0");
+  }
+
+  function pasangPemilihPeriodeBendahara() {
+    const defPer = getDefaultPeriodeCutOff();
+
+    // 1. Kartu THR Tahunan (sisipkan kotak bulan di sebelah tombol Muat Daftar)
+    const btnThr = document.querySelector('#card-thr-bendahara button[onclick="muatDaftarThrBendahara()"]');
+    if (btnThr && !document.getElementById("thr-periode-gaji")) {
+      const inp = document.createElement("input");
+      inp.type = "month";
+      inp.id = "thr-periode-gaji";
+      inp.value = defPer;
+      inp.className = "px-2 py-1 rounded-lg border border-emerald-300 bg-white text-xs font-bold text-slate-800 mr-1.5";
+      btnThr.parentNode.insertBefore(inp, btnThr);
+    }
+
+    // 2. Kartu Insentif Hari Besar (sisipkan kotak bulan di sebelah tombol Muat Daftar)
+    const btnHb = document.querySelector('#card-insentif-haribesar button[onclick="muatDaftarInsentifHariBesar()"]');
+    if (btnHb && !document.getElementById("insentif-hb-periode")) {
+      const inp = document.createElement("input");
+      inp.type = "month";
+      inp.id = "insentif-hb-periode";
+      inp.value = defPer;
+      inp.onchange = function() { if (typeof muatDaftarInsentifHariBesar === "function") muatDaftarInsentifHariBesar(); };
+      inp.className = "px-2 py-1 rounded-lg border border-sky-300 bg-white text-xs font-bold text-slate-800 mr-1.5";
+      btnHb.parentNode.insertBefore(inp, btnHb);
+    }
+
+    // 3. Kartu Bonus Tahunan (sisipkan kotak bulan tepat di atas tombol Setor Bonus)
+    const btnBonus = document.getElementById("btn-cairkan-bonus");
+    if (btnBonus && !document.getElementById("bonus-periode-gaji")) {
+      const wrap = document.createElement("div");
+      wrap.className = "flex items-center justify-between gap-2 bg-emerald-50 p-2 rounded-xl border border-emerald-200 mt-1";
+      wrap.innerHTML = '<span class="text-[11px] font-bold text-emerald-900">Periode Slip Gaji Setor Bonus:</span>' +
+        '<input type="month" id="bonus-periode-gaji" value="' + defPer + '" class="px-2 py-1 rounded-lg border border-emerald-300 bg-white text-xs font-bold text-slate-800">';
+      btnBonus.parentNode.insertBefore(wrap, btnBonus);
+    }
+  }
+
+  setTimeout(pasangPemilihPeriodeBendahara, 1000);
+})();
 
 </script>
   <div id="wadahBtnNotif" style="text-align: center; margin: 20px 0 80px 0;">
