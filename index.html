@@ -1143,6 +1143,12 @@
       if (typeof renderFotoProfilHeader === "function") renderFotoProfilHeader();
 
       const myId = String(currentUser.id || "").trim().toUpperCase();
+      if (myId) {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+          await OneSignal.login(myId);
+        });
+      }
       const myJab = String(currentUser.jabatan || "").trim().toUpperCase();
       const myRole = String(currentUser.role || "").trim().toUpperCase();
       const statusApp = String(currentUser.status_app || "SHIFT").toUpperCase();
