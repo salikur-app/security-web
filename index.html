@@ -21,13 +21,32 @@
       serviceWorkerPath: "OneSignalSDKWorker.js",
       serviceWorkerParam: { scope: "/security-web/" }
     });
+
+    // Cek apakah HP ini sudah mengizinkan notifikasi
+    if (OneSignal.Notifications.permission) {
+      var wadah = document.getElementById("wadahBtnNotif");
+      if (wadah) wadah.style.display = "none";
+    } else {
+      // Jika Android / Non-iOS & belum aktif, langsung munculkan pop-up izin otomatis!
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (!isIOS) {
+        await OneSignal.Notifications.requestPermission();
+        if (OneSignal.Notifications.permission) {
+          var wadah = document.getElementById("wadahBtnNotif");
+          if (wadah) wadah.style.display = "none";
+        }
+      }
+    }
   });
 
+  // Fungsi cadangan jika diklik manual (untuk iPhone atau jika Android tadi terlanjur klik Block/Tutup)
   async function aktifkanNotifikasi() {
     window.OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.Notifications.requestPermission();
       if (OneSignal.Notifications.permission) {
         alert("Notifikasi approval berhasil diaktifkan di HP ini!");
+        var wadah = document.getElementById("wadahBtnNotif");
+        if (wadah) wadah.style.display = "none";
       }
     });
   }
@@ -4483,9 +4502,10 @@ async function cairkanThrKeGaji() {
   };
 
 </script>
-    <button onclick="aktifkanNotifikasi()" style="padding:10px 15px; background:#0d6efd; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">
-  🔔 Aktifkan Notifikasi Approval
-</button>
-
+  <div id="wadahBtnNotif" style="text-align: center; margin: 20px 0 80px 0;">
+    <button onclick="aktifkanNotifikasi()" style="padding:12px 18px; background:#0d6efd; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+      🔔 Aktifkan Notifikasi Approval
+    </button>
+  </div>
 </body>
 </html>
