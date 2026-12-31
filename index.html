@@ -22,31 +22,35 @@
       serviceWorkerParam: { scope: "/security-web/" }
     });
 
-    // Cek apakah HP ini sudah mengizinkan notifikasi
+    // Sembunyikan tombol biru HANYA jika izin notifikasi benar-benar sudah aktif
     if (OneSignal.Notifications.permission) {
       var wadah = document.getElementById("wadahBtnNotif");
       if (wadah) wadah.style.display = "none";
-    } else {
-      // Jika Android / Non-iOS & belum aktif, langsung munculkan pop-up izin otomatis!
-      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      if (!isIOS) {
-        await OneSignal.Notifications.requestPermission();
-        if (OneSignal.Notifications.permission) {
-          var wadah = document.getElementById("wadahBtnNotif");
-          if (wadah) wadah.style.display = "none";
-        }
-      }
     }
   });
 
-  // Fungsi cadangan jika diklik manual (untuk iPhone atau jika Android tadi terlanjur klik Block/Tutup)
   async function aktifkanNotifikasi() {
+    // Cek jika browser Chrome Android terlanjur memblokir notifikasi secara diam-diam
+    if ("Notification" in window && Notification.permission === "denied") {
+      alert(
+        "Izin notifikasi terblokir oleh browser HP Anda.\n\n" +
+        "Cara membukanya (10 detik):\n" +
+        "1. Buka aplikasi Google Chrome, kunjungi alamat web aplikasi.\n" +
+        "2. Ketuk ikon pengaturan/gembok di sebelah kiri alamat website (salikur-app.github.io).\n" +
+        "3. Pilih 'Izin (Permissions)' > 'Notifikasi (Notifications)' > ubah menjadi 'Izinkan (Allow)'.\n" +
+        "4. Refresh halaman."
+      );
+      return;
+    }
+
     window.OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.Notifications.requestPermission();
       if (OneSignal.Notifications.permission) {
-        alert("Notifikasi approval berhasil diaktifkan di HP ini!");
+        alert("✅ Mantap! Notifikasi approval berhasil diaktifkan di HP ini.");
         var wadah = document.getElementById("wadahBtnNotif");
         if (wadah) wadah.style.display = "none";
+      } else {
+        alert("⚠️ Pop-up izin notifikasi ditutup atau diblokir. Silakan tekan tombol ini sekali lagi dan pilih 'Izinkan (Allow)'.");
       }
     });
   }
