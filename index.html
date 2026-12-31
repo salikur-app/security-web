@@ -4692,10 +4692,37 @@ async function simpanInsentifHariBesarKeGaji() {
 })();
 
 </script>
-  <div id="wadahBtnNotif" style="text-align: center; margin: 20px 0 80px 0;">
+    <div id="wadahBtnNotif" style="text-align: center; margin: 20px 0 10px 0;">
     <button onclick="aktifkanNotifikasi()" style="padding:12px 18px; background:#0d6efd; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
       🔔 Aktifkan Notifikasi Approval
     </button>
   </div>
+
+  <div id="wadahBtnInstall" style="display:none; text-align:center; margin: 10px 0 85px 0;">
+    <button onclick="pasangAplikasiPWA()" style="padding:12px 18px; background:#0f172a; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
+      📲 Instal Aplikasi ke Layar Utama HP
+    </button>
+  </div>
+
+  <script>
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const wadah = document.getElementById("wadahBtnInstall");
+      if (wadah) wadah.style.display = "block";
+    });
+
+    async function pasangAplikasiPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        document.getElementById("wadahBtnInstall").style.display = "none";
+      }
+      deferredInstallPrompt = null;
+    }
+  </script>
+
 </body>
 </html>
