@@ -204,7 +204,7 @@
             <button type="button" onclick="toggleLihatPin('login-pin', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-base select-none">👁️</button>
           </div>
           <p id="login-error-box" class="hidden text-xs text-red-600 font-semibold mt-2 bg-red-50 border border-red-200 p-2.5 rounded-xl">
-            PIN salah! <button type="button" onclick="lupaPinEmail()" class="underline font-bold text-red-700">Klik di sini untuk kirim PIN baru ke WhatsApp Anda.</button>
+            PIN salah! <button type="button" onclick="lupaPinEmail()" class="underline font-bold text-red-700">Klik di sini untuk ajukan reset PIN ke Admin.</button>
           </p>
         </div>
         <button onclick="doLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-sm transition">MASUK</button>
@@ -1104,22 +1104,25 @@
       }
     }
 
-    async function lupaPinEmail() {
+       async function lupaPinEmail() {
       const idVal = document.getElementById("login-id").value.trim().toUpperCase();
       if (!idVal) {
         alert("Ketik ID Personil Anda terlebih dahulu di kolom atas (contoh: DMS24-0887008), lalu klik Lupa PIN!");
         document.getElementById("login-id").focus();
         return;
       }
-      if (!confirm("Kirim PIN akses baru untuk ID " + idVal + " ke WhatsApp yang terdaftar?")) return;
-      showLoader("Mengirim PIN baru ke WhatsApp...");
+      if (!confirm("Ajukan reset PIN baru untuk ID " + idVal + " ke Admin?\n\nSistem akan membuat PIN baru dan mengirimkan notifikasi langsung ke HP Admin.")) return;
+      showLoader("Mengirim permintaan reset PIN ke Admin...");
       try {
         const res = await apiCall({ action: "reset_pin_email", id: idVal });
         hideLoader();
+        const waAdmin = "6281220818101";
         if (res.status === "success") {
-          alert(res.message);
+          const teksWa = encodeURIComponent("Halo Admin, saya baru saja mengajukan reset PIN aplikasi Security De Marrakesh.\nID Personil: " + idVal + "\nMohon infokan PIN baru saya. Terima kasih.");
+          if (confirm(res.message + "\n\nKlik OK jika ingin langsung chat WhatsApp Admin untuk meminta PIN baru tersebut.")) {
+            window.open("https://wa.me" + waAdmin + "?text=" + teksWa, "_blank");
+          }
         } else {
-          const waAdmin = "6281220818101";
           const teksWa = encodeURIComponent("Halo Admin, saya lupa PIN akses aplikasi Security De Marrakesh.\nID Personil: " + idVal + "\nMohon bantu reset PIN saya. Terima kasih.");
           if (confirm(res.message + "\n\nKlik OK untuk langsung chat WhatsApp Admin agar PIN segera di-reset.")) {
             window.open("https://wa.me" + waAdmin + "?text=" + teksWa, "_blank");
@@ -1130,7 +1133,6 @@
         alert("Gagal terhubung ke server. Periksa koneksi internet Anda.");
       }
     }
-
 
     async function doLogin() {
       const id = document.getElementById("login-id").value.trim().toUpperCase();
