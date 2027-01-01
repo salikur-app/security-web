@@ -4644,6 +4644,30 @@ async function simpanInsentifHariBesarKeGaji() {
   }
 
   function pasangPemilihPeriodeBendahara() {
+      function pasangPemilihPeriodeBendahara() {
+    // Sembunyikan kartu Insentif Hari Besar jika yang login BUKAN Super Admin atau Bendahara
+    const cardHb = document.getElementById("card-insentif-haribesar");
+    if (cardHb && typeof currentUser !== "undefined" && currentUser) {
+      const myId = String(currentUser.id || "").trim().toUpperCase();
+      const myRole = String(currentUser.role || "").trim().toUpperCase();
+      const myJab = String(currentUser.jabatan || "").trim().toUpperCase();
+      const bolehAksesBendahara = (
+        myId === "ADMIN" ||
+        myRole === "SUPERADMIN" ||
+        myId === "FRM-02" ||
+        myRole === "BENDAHARA" ||
+        myJab.includes("BENDAHARA")
+      );
+      if (!bolehAksesBendahara) {
+        cardHb.style.display = "none";
+        return;
+      } else {
+        cardHb.style.display = "";
+      }
+    }
+
+    const defPer = getDefaultPeriodeCutOff();
+
     const defPer = getDefaultPeriodeCutOff();
 
        // 1. Kartu THR Tahunan (rapatkan kotak bulan tepat di sebelah tombol Muat Daftar)
