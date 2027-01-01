@@ -2633,7 +2633,8 @@ async function loadAdminData() {
 
     const boxRekapCuti = document.getElementById("rekap-sisa-cuti-list");
     if (boxRekapCuti && daftarAbsen.length > 0) {
-      boxRekapCuti.innerHTML = daftarAbsen.map(u => {
+          boxRekapCuti.innerHTML = daftarAbsen.map(u => {
+      if (!u || !String(u.nama || "").trim()) return "";
         if (u.boleh_cuti === false) {
           return '<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200">' +
             '<span class="font-semibold text-slate-700">' + u.nama + '</span>' +
